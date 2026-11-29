@@ -518,3 +518,59 @@
 .task-left-panel .tl-head {
   padding: var(--space-5) var(--space-5) var(--space-4);
 }
+
+/* ==========================================================================
+   11. 表格（文件面板、设置页里的 el-table）：补齐之前完全没被主题覆盖的部分
+   ========================================================================== */
+
+:root {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-border-color: var(--border);
+  --el-table-text-color: var(--fg-2);
+  --el-table-header-text-color: var(--muted);
+  --el-table-row-hover-bg-color: color-mix(in oklch, var(--fg) 5%, transparent);
+  --el-table-current-row-bg-color: color-mix(in oklch, var(--accent) 10%, transparent);
+}
+
+.el-table {
+  font-size: var(--type-body-size);
+  letter-spacing: var(--type-body-track);
+  background: transparent;
+}
+
+.el-table th.el-table__cell {
+  font-size: var(--type-callout-size);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: var(--space-3) 0;
+}
+
+.el-table td.el-table__cell {
+  padding: var(--space-4) 0;
+}
+
+.el-table .cell {
+  padding: 0 var(--space-5);
+  line-height: var(--type-body-line);
+}
+
+/* 行悬停只在精确指针下生效，并统一过渡时长 */
+@media (hover: hover) and (pointer: fine) {
+  .el-table tbody tr {
+    transition: background-color var(--motion-instant) var(--ease-standard);
+  }
+}
+
+/* 表格外框：与卡片同一圆角与描边，避免「表格浮在页面里」 */
+.el-table--border,
+.el-table--group {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* 单元格内的小按钮/图标：按下反馈与全局一致 */
+.el-table .el-button:active:not(.is-disabled) {
+  transform: scale(0.96);
+}

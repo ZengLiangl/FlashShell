@@ -2669,23 +2669,25 @@ export default {
 }
 
 .height-handle:hover {
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 8%, transparent);
+  background: color-mix(in srgb, var(--app-accent-color, var(--accent)) 8%, transparent);
 }
 
 .file-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px 6px 10px;
-  min-height: 32px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  min-height: 36px;
   flex-shrink: 0;
+  /* 内嵌分隔线：只画内容区的线，不贴面板边缘 */
+  box-shadow: inset 0 -1px 0 var(--border);
 }
 
 .toolbar-left {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   min-width: 0;
   flex: 1;
 }
@@ -2693,20 +2695,20 @@ export default {
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-1);
   flex-shrink: 0;
-  margin-left: 4px;
+  margin-left: var(--space-2);
 }
 
 .name-filter {
   width: 140px;
-  margin-right: 4px;
+  margin-right: var(--space-2);
 }
 
 .name-filter :deep(.el-input__wrapper) {
   min-height: 26px;
   height: 26px;
-  font-size: 12px;
+  font-size: var(--type-callout-size);
 }
 
 .sortable-th {
@@ -2714,15 +2716,15 @@ export default {
   user-select: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .sortable-th:hover {
-  color: var(--app-accent-color, #409eff);
+  color: var(--app-accent-color, var(--accent));
 }
 
 .sort-ind {
-  font-size: 11px;
+  font-size: var(--type-footnote-size);
   opacity: 0.85;
 }
 
@@ -2733,37 +2735,37 @@ export default {
   min-width: 26px;
   padding: 0;
   margin: 0;
-  border-radius: var(--app-radius-sm, 6px);
+  border-radius: var(--radius-sm);
   color: var(--app-text-secondary);
 }
 
 .tool-icon-btn :deep(.el-icon) {
-  font-size: 14px;
+  font-size: var(--type-headline-size);
 }
 
 .tool-icon-btn:hover {
-  color: var(--app-accent-color, #409eff);
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 12%, transparent);
+  color: var(--app-accent-color, var(--accent));
+  background: color-mix(in srgb, var(--app-accent-color, var(--accent)) 12%, transparent);
 }
 
 .hidden-check {
-  margin: 0 4px 0 6px;
+  margin: 0 var(--space-2) 0 var(--space-3);
   height: 26px;
   display: inline-flex;
   align-items: center;
 }
 
 .hidden-check :deep(.el-checkbox__label) {
-  font-size: 12px;
-  padding-left: 6px;
+  font-size: var(--type-callout-size);
+  padding-left: var(--space-3);
   line-height: 26px;
 }
 
 .search-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px 6px 10px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-4);
   min-height: 32px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--shell-chrome-divider, var(--app-border));
@@ -2776,9 +2778,9 @@ export default {
 }
 
 .search-count {
-  font-size: 12px;
+  font-size: var(--type-callout-size);
   font-weight: 600;
-  color: var(--app-accent-color, #409eff);
+  color: var(--app-accent-color, var(--accent));
   white-space: nowrap;
   min-width: 2.5em;
 }
@@ -2786,7 +2788,7 @@ export default {
 .search-actions {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-1);
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -2796,8 +2798,8 @@ export default {
 .search-sep {
   width: 1px;
   height: 12px;
-  margin: 0 2px;
-  background: color-mix(in srgb, var(--app-text-muted, #909399) 35%, transparent);
+  margin: 0 var(--space-1);
+  background: color-mix(in srgb, var(--app-text-muted, var(--muted)) 35%, transparent);
 }
 
 .search-icon-btn {
@@ -2808,16 +2810,16 @@ export default {
   height: 26px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--app-text-secondary, #909399);
+  color: var(--app-text-secondary, var(--muted));
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--motion-base) var(--ease-standard), background var(--motion-base) var(--ease-standard);
 }
 
 .search-icon-btn:hover {
-  color: var(--app-accent-color, #409eff);
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 14%, transparent);
+  color: var(--app-accent-color, var(--accent));
+  background: color-mix(in srgb, var(--app-accent-color, var(--accent)) 14%, transparent);
 }
 
 .search-icon-btn:active {
@@ -2825,7 +2827,7 @@ export default {
 }
 
 .search-close:hover {
-  color: #f56c6c;
+  color: var(--danger);
   background: rgba(245, 108, 108, 0.12);
 }
 
@@ -2854,12 +2856,12 @@ export default {
   top: calc(100% + 2px);
   z-index: 30;
   margin: 0;
-  padding: 4px 0;
+  padding: var(--space-2) 0;
   list-style: none;
   max-height: 220px;
   overflow: auto;
-  border-radius: 6px;
-  border: 1px solid var(--app-border, #e4e7ed);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--app-border, var(--border));
   background: var(--app-card-bg, #fff);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
@@ -2867,39 +2869,39 @@ export default {
 .path-suggest li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--type-callout-size);
 }
 
 .path-suggest li.active,
 .path-suggest li:hover {
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 12%, transparent);
+  background: color-mix(in srgb, var(--app-accent-color, var(--accent)) 12%, transparent);
 }
 
 .path-suggest-type {
   flex-shrink: 0;
-  color: var(--app-text-muted, #909399);
+  color: var(--app-text-muted, var(--muted));
   min-width: 2.5em;
 }
 
 .path-suggest-path {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: var(--app-text, #303133);
+  color: var(--app-text, var(--fg));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tool-icon-btn.is-bookmarked {
-  color: var(--el-color-warning, #e6a23c);
+  color: var(--el-color-warning, var(--warning));
 }
 
 .bm-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   max-width: 320px;
 }
 
@@ -2911,12 +2913,12 @@ export default {
 
 .bm-tag {
   flex-shrink: 0;
-  font-size: 11px;
-  color: var(--app-text-muted, #909399);
+  font-size: var(--type-footnote-size);
+  color: var(--app-text-muted, var(--muted));
 }
 
 .follow-check {
-  margin-left: 4px;
+  margin-left: var(--space-2);
   white-space: nowrap;
 }
 
@@ -2927,16 +2929,16 @@ export default {
 .follow-resume-btn {
   margin-left: 0;
   height: 26px;
-  padding: 0 6px;
-  font-size: 12px;
+  padding: 0 var(--space-3);
+  font-size: var(--type-callout-size);
 }
 
 .cwd-input :deep(.el-input__wrapper) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: var(--type-callout-size);
   min-height: 26px;
   height: 26px;
-  padding: 0 8px;
+  padding: 0 var(--space-4);
 }
 
 .file-body {
@@ -2951,7 +2953,7 @@ export default {
 .tree-pane {
   flex-shrink: 0;
   overflow: auto;
-  padding: 6px;
+  padding: var(--space-3);
   box-sizing: border-box;
 }
 
@@ -2963,7 +2965,7 @@ export default {
 }
 
 .tree-pane :deep(.el-tree-node__content) {
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   height: 28px;
 }
 
@@ -2987,8 +2989,8 @@ export default {
 }
 
 .split-handle:hover {
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 25%, transparent);
-  border-right-color: color-mix(in srgb, var(--app-accent-color, #409eff) 35%, transparent);
+  background: color-mix(in srgb, var(--app-accent-color, var(--accent)) 25%, transparent);
+  border-right-color: color-mix(in srgb, var(--app-accent-color, var(--accent)) 35%, transparent);
 }
 
 .list-pane {
@@ -3000,7 +3002,7 @@ export default {
 }
 
 .list-pane.drag-over {
-  outline: 2px dashed var(--app-accent-color, #409eff);
+  outline: 2px dashed var(--app-accent-color, var(--accent));
   outline-offset: -4px;
 }
 
@@ -3011,9 +3013,9 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 12%, transparent);
-  color: var(--app-accent-color, #409eff);
-  font-size: 14px;
+  background: color-mix(in srgb, var(--app-accent-color, var(--accent)) 12%, transparent);
+  color: var(--app-accent-color, var(--accent));
+  font-size: var(--type-headline-size);
   font-weight: 600;
   pointer-events: none;
 }
@@ -3021,12 +3023,12 @@ export default {
 .name-cell {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
   min-width: 0;
 }
 .link-target {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--type-callout-size);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -3036,8 +3038,8 @@ export default {
 }
 
 .empty, .error {
-  padding: 16px;
-  font-size: 12px;
+  padding: var(--space-6);
+  font-size: var(--type-callout-size);
   color: var(--app-text-muted);
 }
 
@@ -3049,18 +3051,18 @@ export default {
   position: fixed;
   z-index: 5000;
   margin: 0;
-  padding: 4px 0;
+  padding: var(--space-2) 0;
   list-style: none;
   min-width: 140px;
   background: var(--app-card-bg);
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 
 .ctx-menu li {
-  padding: 8px 14px;
-  font-size: 13px;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--type-body-size);
   color: var(--app-text);
   cursor: pointer;
 }
@@ -3081,20 +3083,21 @@ export default {
 
 .ctx-menu li.ctx-sep {
   height: 1px;
-  margin: 4px 8px;
+  margin: var(--space-2) var(--space-4);
   padding: 0;
-  background: var(--app-border, #e4e7ed);
+  background: var(--app-border, var(--border));
   pointer-events: none;
   cursor: default;
 }
 
 .ctx-menu li.ctx-sep:hover {
-  background: var(--app-border, #e4e7ed);
+  background: var(--app-border, var(--border));
   color: inherit;
 }
 
 .ctx-menu li.ctx-has-sub {
   position: relative;
+  /* 28px：为覆盖层滚动条预留，不是间距阶值 */
   padding-right: 28px;
 }
 
@@ -3111,21 +3114,21 @@ export default {
   position: absolute;
   left: 100%;
   top: -4px;
-  margin: 0 0 0 2px;
-  padding: 4px 0;
+  margin: 0 0 0 var(--space-1);
+  padding: var(--space-2) 0;
   list-style: none;
   min-width: 200px;
   max-width: 360px;
   background: var(--app-card-bg);
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   z-index: 5001;
 }
 
 .ctx-submenu li {
-  padding: 8px 14px;
-  font-size: 13px;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--type-body-size);
   color: var(--app-text);
   cursor: pointer;
   white-space: nowrap;
@@ -3142,33 +3145,35 @@ export default {
 <style>
 /* append-to-body 弹框，需非 scoped */
 .sftp-perm-dialog .el-dialog__header {
-  padding: 16px 20px 8px;
+  padding: var(--space-6) var(--space-7) var(--space-4);
   margin-right: 0;
 }
 
 .sftp-perm-dialog .el-dialog__body {
-  padding: 8px 20px 12px;
+  padding: var(--space-4) var(--space-7) var(--space-5);
 }
 
 .sftp-perm-dialog .el-dialog__footer {
-  padding: 8px 20px 16px;
+  padding: var(--space-4) var(--space-7) var(--space-6);
 }
 
 .sftp-perm-dialog .perm-header {
-  padding-right: 24px;
+  padding-right: var(--space-8);
 }
 
 .sftp-perm-dialog .perm-title {
-  font-size: 16px;
+  font-size: var(--type-title2-size);
   font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
-  line-height: 1.4;
+  color: var(--el-text-color-primary, var(--fg));
+  line-height: var(--type-title2-line);
+  letter-spacing: var(--type-title2-track);
 }
 
 .sftp-perm-dialog .perm-filename {
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--el-text-color-secondary, #909399);
+  margin-top: var(--space-1);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--el-text-color-secondary, var(--muted));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3177,37 +3182,38 @@ export default {
 .sftp-perm-dialog .perm-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 8px 0 4px;
+  gap: var(--space-5);
+  padding: var(--space-4) 0 var(--space-2);
 }
 
 .sftp-perm-dialog .perm-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-6);
 }
 
 .sftp-perm-dialog .perm-role {
   width: 56px;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line);
   font-weight: 500;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary, var(--fg));
 }
 
 .sftp-perm-dialog .perm-checks {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: var(--space-6);
 }
 
 .sftp-perm-dialog .perm-check {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
   cursor: pointer;
-  font-size: 13px;
-  color: var(--el-text-color-regular, #606266);
+  font-size: var(--type-body-size);
+  color: var(--el-text-color-regular, var(--fg-2));
   user-select: none;
 }
 
@@ -3220,23 +3226,23 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-lighter, #ebeef5);
-  font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--el-border-color-lighter, var(--border));
+  font-size: var(--type-callout-size);
+  color: var(--el-text-color-secondary, var(--muted));
 }
 
 .sftp-perm-dialog .perm-summary code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: var(--el-text-color-primary, #303133);
-  font-size: 12px;
+  color: var(--el-text-color-primary, var(--fg));
+  font-size: var(--type-callout-size);
 }
 
 .sync-path-row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-4);
   width: 100%;
 }
 
@@ -3246,7 +3252,7 @@ export default {
 
 .sync-hint {
   margin: 0 0 0 88px;
-  font-size: 12px;
+  font-size: var(--type-callout-size);
   color: var(--app-text-muted);
   line-height: 1.4;
 }
