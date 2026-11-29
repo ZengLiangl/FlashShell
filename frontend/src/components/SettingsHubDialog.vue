@@ -401,7 +401,7 @@ export default {
   border-radius: 8px;
   background: transparent;
   color: var(--fg-2);
-  font-size: 13.5px;
+  font-size: 13px;
   cursor: pointer;
   text-align: left;
   transition: background 0.12s ease, color 0.12s ease;

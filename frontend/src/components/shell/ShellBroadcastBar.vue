@@ -214,7 +214,7 @@ export default {
   background: oklch(24% 0.02 240);
   padding: 6px 12px;
   box-sizing: border-box;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .broadcast-meta {
@@ -265,7 +265,7 @@ export default {
 .cmd-input {
   color: var(--term-fg);
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .broadcast-main {

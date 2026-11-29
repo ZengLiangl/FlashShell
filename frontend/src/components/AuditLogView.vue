@@ -970,7 +970,7 @@ export default {
 }
 .audit-head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; flex-shrink: 0; }
 .head-left { min-width: 0; flex: 1; }
-h1 { margin: 0; font-size: 18px; font-weight: 650; }
+h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; font-weight: 650; }
 .sub { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--app-text-muted); max-width: 760px; }
 .head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
 .page-tabs {

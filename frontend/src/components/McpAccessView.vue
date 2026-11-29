@@ -939,7 +939,7 @@ export default {
   margin-bottom: 22px;
 }
 .hub-title-wrap { min-width: 0; flex: 1; }
-h1 { margin: 0; font-size: 20px; font-weight: 650; }
+h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; font-weight: 650; }
 .hub-sub {
   margin: 8px 0 0;
   font-size: 12px;

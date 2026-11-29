@@ -347,7 +347,7 @@ export default {
   height: 14px;
   padding: 0 3px;
   border-radius: 7px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 14px;
   text-align: center;

@@ -118,7 +118,7 @@ export default {
     border-radius: 10px;
     border: 1px solid var(--app-card-border);
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: background-color, border-color, color, box-shadow, opacity, transform var(--motion-base) var(--ease-standard);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     width: 100%;
     aspect-ratio: 1 / 1;

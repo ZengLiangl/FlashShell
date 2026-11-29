@@ -96,7 +96,7 @@ html.dark {
 /* 首页 rail 激活态（保留 HomePage 既有宽度布局） */
 .home-rail .rail-item {
   position: relative;
-  transition: all 0.14s ease;
+  transition: background-color, border-color, color, box-shadow, opacity, transform var(--motion-fast) var(--ease-standard);
 }
 
 .home-rail .rail-item:hover {
@@ -173,7 +173,7 @@ html.dark {
 .status-bar.task-status-style {
   height: 34px;
   padding: 0 14px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
   gap: 12px;
 }

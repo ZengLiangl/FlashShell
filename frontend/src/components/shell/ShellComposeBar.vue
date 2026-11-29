@@ -109,7 +109,7 @@ export default {
   background: oklch(24% 0.02 240);
   padding: 6px 12px;
   box-sizing: border-box;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .compose-label {

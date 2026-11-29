@@ -150,7 +150,7 @@ export default {
     align-items: center;
     gap: 7px;
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--term-fg);
     white-space: nowrap;
     flex-shrink: 0;

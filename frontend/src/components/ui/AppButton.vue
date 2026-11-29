@@ -32,15 +32,19 @@ export default {
 </script>
 
 <style scoped>
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .btn.is-loading {
   opacity: 0.65;
   pointer-events: none;
 }
 .btn-sm {
-  height: 24px;
-  padding: 0 9px;
-  font-size: 12.5px;
-  border-radius: 6px;
+  height: 26px;
+  padding: 0 var(--space-4);
+  font-size: var(--type-callout-size);
+  border-radius: var(--radius-sm);
 }
 .btn-primary {
   background: var(--accent);

@@ -303,7 +303,7 @@ export default {
     background: var(--term-bg);
     color: var(--term-fg);
     font-family: var(--font-mono);
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.6;
     overflow-y: auto;
     white-space: pre-wrap;

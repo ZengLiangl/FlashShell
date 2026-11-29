@@ -671,7 +671,7 @@ export default {
     padding: 0 2px 4px 0;
     border: none;
     background: transparent;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.6;
     word-break: break-word;
     color: var(--app-text-secondary, #606266);

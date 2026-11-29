@@ -800,7 +800,7 @@ export default {
 
 .subproject-name,
 .sp-name {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--fg);
 }

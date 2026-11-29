@@ -18,7 +18,8 @@
 }
 
 .el-dialog__title {
-  font-size: 16px;
+  font-size: 17px;
+  letter-spacing: -0.014em;
   font-weight: 600;
   color: var(--fg);
 }
@@ -65,7 +66,7 @@
 
 .el-dropdown-menu__item {
   border-radius: 7px;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--fg-2);
 }
 
@@ -163,12 +164,13 @@
 .home-section-title {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
+  gap: var(--space-3);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
   font-weight: 600;
   color: var(--muted);
-  letter-spacing: 0.02em;
-  margin: 20px 2px 10px;
+  letter-spacing: 0.01em;
+  margin: var(--space-7) var(--space-1) var(--space-4);
 }
 
 /* ---------- 任务视图布局 ---------- */
@@ -315,7 +317,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  transition: all 0.14s ease;
+  transition: background-color, border-color, color, box-shadow, opacity, transform var(--motion-fast) var(--ease-standard);
   grid-template-columns: none;
 }
 
@@ -334,7 +336,7 @@
 
 .ml-stack--cards .ml-name {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .ml-stack--cards .ml-addr {
