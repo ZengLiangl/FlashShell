@@ -193,9 +193,29 @@
   border-radius: var(--radius-md);
 }
 
-:where(input, textarea, select, .el-input__wrapper, .el-textarea__inner):focus-visible {
+/* 裸 input 的焦点环。
+   注意：只给「自己就是边框容器」的 input 加环——如果外层已经有 :focus-within 的
+   环（.search / .el-input__wrapper 这类组合控件），内层再画一圈就成了「框中框」。 */
+:where(input, textarea, select):not(.search input, .el-input__inner, .el-textarea__inner):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring-tight);
+}
+
+/* 组合控件：环只画在外层容器上，内层输入框必须彻底静音 */
+:where(.search, .el-input__wrapper, .el-textarea__inner):focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+:where(.search input, .search textarea,
+  .el-input__wrapper input, .el-input__wrapper textarea,
+  .el-textarea__inner):focus,
+:where(.search input, .search textarea,
+  .el-input__wrapper input, .el-input__wrapper textarea,
+  .el-textarea__inner):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent;
 }
 
 /* ==========================================================================
