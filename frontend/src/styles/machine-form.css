@@ -3,13 +3,15 @@
 .machine-edit-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  align-items: start;
+  gap: var(--space-5);
+  /* 同一行的卡片等高：否则「跳板与代理」(313) 与「SFTP 设置」(360) 底部参差 */
+  align-items: stretch;
 }
 
 .machine-edit-form .is-span {
   grid-column: 1 / -1;
 }
+
 
 .machine-form-grid {
   display: grid;
@@ -79,6 +81,29 @@ html:not(.dark) .machine-form-section {
   display: flex;
   flex-direction: column;
   gap: 0;
+}
+
+/* 整行卡片（连接 / 高级选项 / SSH 隧道）内部改两列，避免单列纵向拉得过长；
+   开关类短控件仍单列，长文本与列表独占整行。 */
+.machine-edit-form > .machine-form-section.is-span > .machine-form-section-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-5);
+  align-items: start;
+}
+
+.machine-edit-form > .machine-form-section.is-span > .machine-form-section-body > .field-hint,
+.machine-edit-form > .machine-form-section.is-span > .machine-form-section-body > .span-2,
+.machine-edit-form > .machine-form-section.is-span > .machine-form-section-body > .tunnel-list,
+.machine-edit-form > .machine-form-section.is-span > .machine-form-section-body > .tunnel-top-hint {
+  grid-column: 1 / -1;
+}
+
+/* 窄屏回落单列 */
+@media (max-width: 900px) {
+  .machine-edit-form > .machine-form-section.is-span > .machine-form-section-body {
+    grid-template-columns: 1fr;
+  }
 }
 
 .machine-edit-form .el-form-item {

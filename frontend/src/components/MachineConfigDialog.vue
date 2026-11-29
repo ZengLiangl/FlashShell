@@ -469,7 +469,8 @@
                     </div>
                 </section>
 
-                <section class="machine-form-section">
+                <!-- 高级选项比同行的 SFTP 设置高很多，独占整行避免右侧留白 -->
+                <section class="machine-form-section is-span">
                     <header class="machine-form-section-head">
                         <el-icon><Setting /></el-icon>
                         <span>高级选项</span>
