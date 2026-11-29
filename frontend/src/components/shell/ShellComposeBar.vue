@@ -104,7 +104,7 @@ export default {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   border-bottom: 1px solid var(--term-border);
   background: oklch(24% 0.02 240);
   padding: 6px 12px;
@@ -119,11 +119,11 @@ export default {
 
 .compose-input {
   border: 1px solid var(--term-border);
-  border-radius: 7px;
+  border-radius: var(--radius-md, 8px);
   background: var(--term-bg);
   color: var(--term-fg);
   font-family: var(--font-mono);
-  min-height: 26px;
+  min-height: var(--hit-min, 28px);
   max-height: 120px;
 }
 

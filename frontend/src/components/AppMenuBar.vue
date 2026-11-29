@@ -234,6 +234,7 @@ export default {
 .topbar {
   -webkit-app-region: drag;
   position: relative;
+  z-index: 40;
 }
 
 .topbar button,
@@ -244,10 +245,10 @@ export default {
 
 .config-dropdown {
   position: absolute;
-  top: 44px;
-  right: 96px;
+  top: calc(100% + var(--space-2, 4px));
+  right: var(--space-6, 16px);
   min-width: 200px;
-  z-index: 200;
+  z-index: 40;
 }
 
 .dd-item svg {

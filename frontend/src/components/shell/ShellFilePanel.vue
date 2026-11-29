@@ -6,6 +6,7 @@
       collapsed: !expanded,
       'has-search': searchVisible,
       'is-bare': !expanded && !searchVisible,
+      'is-height-dragging': heightDragging,
     }"
   >
     <div
@@ -216,7 +217,12 @@
     </div>
 
     <div
-      v-if="expanded"
+      class="file-body-clip"
+      :style="{ height: expanded ? bodyHeight + 'px' : '0px' }"
+      @transitionend="onFileBodyClipEnd"
+    >
+    <div
+      v-show="expanded || fileBodyHold"
       class="file-body shell-drop-zone"
       :style="{ height: bodyHeight + 'px' }"
       @dragenter.prevent="onDragOver"
@@ -320,6 +326,7 @@
           </el-table-column>
         </el-table>
       </div>
+    </div>
     </div>
 
     <Teleport to="body">
@@ -563,6 +570,8 @@ export default {
     const MAX_BODY_RATIO = 0.65
 
     const expanded = ref(false)
+    const fileBodyHold = ref(false)
+    const heightDragging = ref(false)
     /** 按机器记住 SFTP 展开状态，切换会话互不影响 */
     const expandedByMachine = reactive({})
     const lastFollowedByMachine = Object.create(null)
@@ -728,7 +737,19 @@ export default {
       emit('update:expanded', v)
       const name = props.machineName
       if (name) expandedByMachine[name] = !!v
+      if (v) {
+        fileBodyHold.value = true
+        return
+      }
+      setTimeout(() => {
+        if (!expanded.value && !heightDragging.value) fileBodyHold.value = false
+      }, 320)
     })
+
+    const onFileBodyClipEnd = (e) => {
+      if (e.propertyName !== 'height') return
+      if (!expanded.value && !heightDragging.value) fileBodyHold.value = false
+    }
 
     const treeData = computed(() => treeRoot.value)
     const canGoUp = computed(() => {
@@ -1537,11 +1558,12 @@ export default {
         closeMenu()
       }
       await nextTick()
-      notifyLayout()
+      emit('layout-change', true)
     }
 
     const startHeightResize = (e) => {
       e.preventDefault()
+      heightDragging.value = true
       emit('layout-resize-start')
       const startY = e.clientY
       const opening = !expanded.value
@@ -1572,6 +1594,7 @@ export default {
       const finishHeightResize = (shouldNotifyLayout) => {
         window.removeEventListener('mousemove', onMove)
         window.removeEventListener('mouseup', onUp)
+        heightDragging.value = false
         emit('layout-resize-end')
         if (shouldNotifyLayout) notifyLayout()
       }
@@ -2491,6 +2514,9 @@ export default {
     return {
       panelRef,
       expanded,
+      fileBodyHold,
+      heightDragging,
+      onFileBodyClipEnd,
       showHidden,
       followCwd,
       followPaused,
@@ -2634,6 +2660,16 @@ export default {
   flex-direction: column;
   max-height: none;
   box-shadow: inset 0 1px 0 var(--shell-chrome-highlight, transparent);
+}
+
+.file-body-clip {
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: height 220ms var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.shell-file-panel.is-height-dragging .file-body-clip {
+  transition: none;
 }
 
 .shell-file-panel.collapsed {

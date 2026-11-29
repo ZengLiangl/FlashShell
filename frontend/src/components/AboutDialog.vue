@@ -89,7 +89,7 @@
                         v-if="downloading || downloadPercent > 0 || downloadPaused"
                         :percentage="downloadPercent"
                         :stroke-width="10"
-                        style="margin-top: 10px"
+                        style="margin-top: var(--space-5, 12px)"
                     />
                     <div v-if="downloadMessage" class="download-msg" :class="{ err: downloadFailed, paused: downloadPaused }">
                         {{ downloadMessage }}
@@ -519,7 +519,7 @@ export default {
 .brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--space-6, 16px);
 }
 
 .brand-mark {
@@ -533,15 +533,19 @@ export default {
 
 .brand h2 {
     margin: 0;
-    font-size: 22px;
-    letter-spacing: 0.02em;
+    font-size: var(--type-title1-size);
+    line-height: var(--type-title1-line);
+    letter-spacing: var(--type-title1-track);
+    font-weight: 650;
 }
 
 .brand .cn {
-    margin-left: 6px;
-    font-size: 16px;
+    margin-left: var(--space-3);
+    font-size: var(--type-title3-size);
+    line-height: var(--type-title3-line);
+    letter-spacing: var(--type-title3-track);
     font-weight: 600;
-    color: var(--app-text-muted, #909399);
+    color: var(--app-text-muted, var(--muted));
 }
 
 .subtitle {
@@ -556,7 +560,7 @@ export default {
 }
 
 .intro ul {
-    margin: 10px 0 0 18px;
+    margin: var(--space-5, 12px) 0 0 18px;
     padding: 0;
 }
 
@@ -612,7 +616,7 @@ export default {
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-top: 10px;
+    margin-top: var(--space-5, 12px);
 }
 
 .source-select {
@@ -636,7 +640,7 @@ export default {
 }
 
 .release-section {
-    margin: 10px 0 0;
+    margin: var(--space-5, 12px) 0 0;
     min-height: 0;
     flex: 1;
     display: flex;

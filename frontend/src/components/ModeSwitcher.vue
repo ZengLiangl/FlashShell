@@ -325,7 +325,7 @@ export default {
   min-width: 26px;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--app-border) 65%, transparent);
-  border-radius: 7px;
+  border-radius: var(--radius-md, 8px);
   background: color-mix(in srgb, var(--app-panel-bg) 82%, transparent);
   color: var(--app-accent-color);
   cursor: pointer;
@@ -346,7 +346,7 @@ export default {
   min-width: 14px;
   height: 14px;
   padding: 0 3px;
-  border-radius: 7px;
+  border-radius: var(--radius-md, 8px);
   font-size: 10px;
   font-weight: 700;
   line-height: 14px;
@@ -441,7 +441,7 @@ export default {
   margin: 0;
   padding: 7px 10px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-md, 8px);
   background: transparent;
   color: var(--app-text);
   font-size: 12px;

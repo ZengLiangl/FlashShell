@@ -199,15 +199,15 @@ export default {
   flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 
 .shell-landing-action {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   min-height: 64px;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
   background: var(--app-panel-bg);

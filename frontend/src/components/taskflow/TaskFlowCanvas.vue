@@ -442,7 +442,7 @@ export default {
 .canvas-title {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   min-width: 0;
 }
 
@@ -483,7 +483,7 @@ export default {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   border-radius: var(--app-radius-lg, 10px);
   transition: background 0.12s ease, box-shadow 0.12s ease;
 }

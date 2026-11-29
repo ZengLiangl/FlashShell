@@ -491,7 +491,7 @@ export default {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px 8px;
+    padding: var(--space-5, 12px) var(--space-5, 12px) var(--space-4, 8px);
     flex-shrink: 0;
 }
 

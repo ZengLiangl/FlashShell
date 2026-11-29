@@ -507,7 +507,7 @@ export default {
   flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   padding: 12px 16px 14px;
   border-top: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
   background: color-mix(in srgb, var(--app-panel-bg) 92%, transparent);

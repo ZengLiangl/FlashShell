@@ -399,7 +399,7 @@ export default {
 .inspector-title-wrap {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   min-width: 0;
 }
 
@@ -457,7 +457,7 @@ export default {
 
 .field-grid {
   display: grid;
-  gap: 10px 14px;
+  gap: var(--space-5, 12px) 14px;
   align-items: end;
 }
 

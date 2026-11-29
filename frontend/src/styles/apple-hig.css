@@ -15,41 +15,44 @@
    ========================================================================== */
 
 :root {
-  /* ---------- 字体阶（size / line-height / tracking）---------- */
-  --type-large-title-size: 26px;
-  --type-large-title-line: 32px;
+  /* ---------- 字体阶（相对正文缩放，跟随系统设置里的 --app-font-size）----------
+     行高用无单位倍数：大标题更紧，正文更松。字距仍按字号反向。 */
+  --type-body-size: var(--app-font-size, 14px);
+  --type-scale: var(--type-body-size);
+
+  --type-large-title-size: calc(var(--type-scale) + 13px);
+  --type-large-title-line: 1.23;
   --type-large-title-track: -0.022em;
 
-  --type-title1-size: 22px;
-  --type-title1-line: 28px;
+  --type-title1-size: calc(var(--type-scale) + 9px);
+  --type-title1-line: 1.27;
   --type-title1-track: -0.019em;
 
-  --type-title2-size: 17px;
-  --type-title2-line: 22px;
+  --type-title2-size: calc(var(--type-scale) + 4px);
+  --type-title2-line: 1.29;
   --type-title2-track: -0.014em;
 
-  --type-title3-size: 15px;
-  --type-title3-line: 20px;
+  --type-title3-size: calc(var(--type-scale) + 2px);
+  --type-title3-line: 1.33;
   --type-title3-track: -0.010em;
 
-  --type-headline-size: 14px;
-  --type-headline-line: 19px;
+  --type-headline-size: calc(var(--type-scale) + 1px);
+  --type-headline-line: 1.36;
   --type-headline-track: -0.006em;
 
-  --type-body-size: 13px;
-  --type-body-line: 18px;
+  --type-body-line: 1.38;
   --type-body-track: -0.003em;
 
-  --type-callout-size: 12px;
-  --type-callout-line: 16px;
+  --type-callout-size: calc(var(--type-scale) - 1px);
+  --type-callout-line: 1.33;
   --type-callout-track: 0em;
 
-  --type-footnote-size: 11px;
-  --type-footnote-line: 14px;
+  --type-footnote-size: calc(var(--type-scale) - 2px);
+  --type-footnote-line: 1.27;
   --type-footnote-track: 0.008em;
 
-  --type-caption-size: 10px;
-  --type-caption-line: 13px;
+  --type-caption-size: calc(var(--type-scale) - 3px);
+  --type-caption-line: 1.3;
   --type-caption-track: 0.014em;
 
   /* 等宽（终端、地址、计数）比同字号 UI 字体略小、字距略松，读数更稳 */
@@ -100,6 +103,12 @@
 
   /* 最小可点击尺寸（Apple 建议 ≥ 28pt 于指针环境，≥ 44 于触摸） */
   --hit-min: 28px;
+
+  /* 窗口顶栏 40；行内控件 32；图标栏 48；设置/模态导航 224（均为 8 的倍数） */
+  --chrome-size: var(--space-10);
+  --control-size: var(--space-9);
+  --rail-size: 48px;
+  --nav-width: 224px;
 }
 
 /* ==========================================================================
@@ -128,14 +137,24 @@
   font-weight: 600;
 }
 
-/* 正文与辅助文字：明确行高，避免继承到过紧或过松的值 */
-:where(.app, .el-dialog, .el-message-box) {
+/* 正文落到真正的窗口根上。theme.css 把 html/body/#app 写成 14px，
+   这里用同等选择器盖回去，并跟系统设置的 --app-font-size 走。 */
+html,
+body,
+#app,
+.app-container {
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
   letter-spacing: var(--type-body-track);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
+}
+
+:where(.el-dialog, .el-message-box) {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
 }
 
 /* 等宽读数（地址、计数、终端）稍微收一点字距，数字更齐 */
@@ -222,12 +241,20 @@
    3. 材质：结构性 chrome 半透明 + 模糊；交互元件保持实色
    ========================================================================== */
 
-/* 顶部菜单栏 / 标签行：内容从下面滚过，用材质而不是硬分割线 */
-:where(.topbar, .shell-top-chrome-host, .tabs-bar.app-top-chrome) {
+/* 首页顶栏下面还有内容滚过，可以用材质。
+   Shell 标签行和终端是上下相邻，不是叠在一起，模糊会把终端黑边糊到标签底下，看起来像阴影。 */
+:where(.topbar) {
   background: var(--material-chrome-bg);
   backdrop-filter: var(--material-chrome-blur);
   -webkit-backdrop-filter: var(--material-chrome-blur);
   border-bottom: 1px solid var(--material-hairline);
+}
+
+:where(.shell-top-chrome-host, .tabs-bar.app-top-chrome) {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 /* 弹层：更轻、更厚一点的材质，带亮边模拟受光 */
@@ -319,7 +346,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :where(.topbar, .shell-top-chrome-host, .tabs-bar.app-top-chrome) {
+  :where(.topbar) {
     background: var(--surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -453,19 +480,9 @@
    8. Shell chrome：标签行、终端头、工具条的材质与节奏
    ========================================================================== */
 
-.tabs-bar .session-tab {
-  gap: var(--space-3);
-  padding: 0 var(--space-5);
-  font-size: var(--type-body-size);
-  letter-spacing: var(--type-body-track);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: background-color var(--motion-fast) var(--ease-standard),
-    color var(--motion-instant) var(--ease-standard),
-    box-shadow var(--motion-fast) var(--ease-standard);
-}
-
-.tabs-bar .session-tab:hover {
-  background: color-mix(in oklch, var(--fg) 6%, transparent);
+.tabs-bar .session-tab:focus,
+.tabs-bar .session-tab:focus-visible {
+  box-shadow: none;
 }
 
 .terminal-header,

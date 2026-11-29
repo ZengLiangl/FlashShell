@@ -2144,7 +2144,7 @@ export default {
 .shell-top-chrome-host {
   flex: 0 0 auto;
   min-width: 0;
-  min-height: 38px;
+  min-height: var(--chrome-size, 40px);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -2210,9 +2210,11 @@ export default {
 }
 
 .loading-text {
-  font-size: 16px;
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
   color: var(--fg-2);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 @keyframes spin {
@@ -2287,13 +2289,16 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 16px;
+  padding: 0 var(--space-6);
   background: var(--app-panel-bg);
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--material-hairline, var(--app-border));
   color: var(--app-text);
-  height: 40px;
+  height: 32px;
   flex-shrink: 0;
   box-sizing: border-box;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  letter-spacing: var(--type-footnote-track);
 }
 
 .status-info {
@@ -2336,16 +2341,19 @@ export default {
 }
 
 .app-info {
-  font-size: 12px;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  letter-spacing: var(--type-footnote-track);
   color: var(--app-text-muted);
   font-weight: 500;
 }
 
 .shortcuts-hint {
-  font-size: 11px;
-  color: #909399;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  letter-spacing: var(--type-caption-track);
+  color: var(--app-text-muted);
   font-weight: 400;
-  opacity: 0.8;
 }
 
 .no-projects {
@@ -2491,8 +2499,10 @@ export default {
 
 .list-header h4 {
   margin: 0;
-  color: #303133;
-  font-size: 16px;
+  color: var(--fg, var(--app-text));
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
   font-weight: 600;
 }
 
@@ -2503,7 +2513,7 @@ export default {
 }
 
 .dialog-footer.icon-actions {
-  gap: 10px;
+  gap: var(--space-4, 8px);
 }
 
 /* 机器配置表格样式 */

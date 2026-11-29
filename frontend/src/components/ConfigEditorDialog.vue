@@ -656,7 +656,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
+  padding: var(--space-5, 12px) var(--space-6, 16px);
   border-bottom: 1px solid var(--app-border);
   background: var(--app-panel-bg);
   flex-shrink: 0;
@@ -738,7 +738,9 @@ export default {
 }
 
 .task-config-dialog .el-dialog__title {
-  font-size: 16px;
+  font-size: var(--type-title2-size);
+  line-height: var(--type-title2-line);
+  letter-spacing: var(--type-title2-track);
   font-weight: 600;
 }
 
@@ -751,7 +753,7 @@ export default {
 
 .task-config-dialog .el-dialog__footer {
   flex-shrink: 0;
-  padding: 10px 16px 14px;
+  padding: var(--space-5, 12px) var(--space-6, 16px);
   border-top: 1px solid var(--app-border);
 }
 </style>

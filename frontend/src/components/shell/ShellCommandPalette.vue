@@ -658,7 +658,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-5, 12px);
 }
 
 .snippet-toolbar-label {

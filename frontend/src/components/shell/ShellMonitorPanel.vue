@@ -838,8 +838,10 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-width: 0;
-  padding: 10px 12px;
+  width: var(--shell-side-width, auto);
+  min-width: var(--shell-side-width, 0);
+  max-width: var(--shell-side-width, none);
+  padding: var(--space-5, 12px);
   box-sizing: border-box;
   background: var(--app-panel-bg);
   color: var(--app-text);
@@ -851,7 +853,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-5, 12px);
 }
 
 .monitor-header-spacer {
@@ -872,15 +874,17 @@ export default {
 }
 
 .machine-title {
-  font-size: 15px;
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-5);
 }
 
 .field,
 .metric,
 .top-block {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
 }
 
 .label {
@@ -1029,7 +1033,7 @@ export default {
 }
 
 .net-block {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-5, 12px);
   padding-top: 4px;
   border-top: 1px solid var(--app-border);
 }
@@ -1037,7 +1041,7 @@ export default {
 .net-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   font-size: 11px;
   margin-bottom: 4px;
   color: var(--app-text-muted);
@@ -1113,7 +1117,7 @@ export default {
 }
 
 .sysinfo-block {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
 }
 
 .sysinfo-toggle {
@@ -1187,8 +1191,8 @@ export default {
 
 .monitor-tabs :deep(.el-tabs__item) {
   font-size: 12px;
-  padding: 0 10px;
-  height: 30px;
+  padding: 0 var(--space-5, 12px);
+  height: var(--control-size, 32px);
 }
 
 .tab-toolbar {

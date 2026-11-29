@@ -40,7 +40,7 @@
   box-shadow:
     0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset,
     0 8px 20px rgba(0, 0, 0, 0.12);
-  padding: 14px;
+  padding: var(--space-6, 16px);
 }
 
 html:not(.dark) .machine-form-section {
@@ -64,9 +64,9 @@ html:not(.dark) .machine-form-section {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-md, 8px);
   background: color-mix(in srgb, var(--app-accent-color) 14%, transparent);
   color: var(--app-accent-color);
   font-size: 13px;
@@ -107,7 +107,7 @@ html:not(.dark) .machine-form-section {
 }
 
 .machine-edit-form .el-form-item {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
 }
 
 .machine-edit-form .el-form-item:last-child {
@@ -127,7 +127,7 @@ html:not(.dark) .machine-form-section {
 .machine-edit-form .el-input__wrapper,
 .machine-edit-form .el-select__wrapper,
 .machine-edit-form .el-textarea__inner {
-  min-height: 38px;
+  min-height: var(--chrome-size, 40px);
   border-radius: 10px !important;
   background: color-mix(in srgb, var(--app-inset-bg) 88%, #000 8%) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-border) 70%, transparent) inset !important;
@@ -155,7 +155,7 @@ html:not(.dark) .machine-edit-form .el-textarea__inner {
 
 .machine-edit-form .el-textarea__inner {
   min-height: 72px;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   line-height: 1.45;
 }
 
@@ -175,7 +175,7 @@ html:not(.dark) .machine-edit-form .el-textarea__inner {
 }
 
 .machine-form-row-2 .el-form-item {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
 }
 
 .section-link-btn {

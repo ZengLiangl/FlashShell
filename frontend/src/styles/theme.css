@@ -37,9 +37,9 @@
   --app-radius-lg: 10px;
   --app-radius-xl: 12px;
   --app-radius-panel: 14px;
-  --app-space-page: 28px 32px 24px;
-  --app-space-panel-head: 16px 18px 12px;
-  --app-space-panel-body: 14px 16px 18px;
+  --app-space-page: 24px 32px 24px;
+  --app-space-panel-head: 16px 20px 12px;
+  --app-space-panel-body: 12px 16px 20px;
   --app-space-toolbar-gap: 8px;
   --app-content-narrow: 520px;
   --app-content-dialog: 560px;
@@ -467,8 +467,8 @@ html.dark .app-menu-bar .menu-inner {
   border-radius: var(--app-radius-md, 8px) !important;
   margin: 0 !important;
   padding: 0 12px !important;
-  height: 34px !important;
-  line-height: 34px !important;
+  height: var(--control-size, 32px) !important;
+  line-height: var(--control-size, 32px) !important;
 }
 
 .el-select-dropdown__item.is-hovering,

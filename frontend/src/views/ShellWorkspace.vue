@@ -1,5 +1,5 @@
 <template>
-  <div class="shell-workspace" :class="{ 'has-left-chrome': showLeftPanel && !leftCollapsed }">
+  <div class="shell-workspace" :class="{ 'has-left-chrome': showLeftPanel && !leftCollapsed, 'is-tab-snap': instantLayout }">
     <el-container class="shell-body main-container">
       <el-aside
         v-if="showLeftPanel"
@@ -7,19 +7,20 @@
         :width="leftCollapsed ? '0px' : leftPanelWidth + 'px'"
         class="left-panel shell-left-panel"
         :class="{ collapsed: leftCollapsed, resizing: isResizing }"
+        :style="{ '--shell-side-width': leftPanelWidth + 'px' }"
       >
         <!-- macOS 红绿灯占位：侧栏展开时顶栏安全区改到左侧，避免挡住内容、tabs 不再重复留白 -->
         <div v-if="!leftCollapsed" class="shell-left-traffic-spacer" aria-hidden="true"
           @dblclick="onChromeTitleDblActivate" @mousedown="onChromeTitlePointerDown" />
         <ShellMonitorPanel
-          v-if="monitorSession && !leftCollapsed"
+          v-if="monitorSession && (!leftCollapsed || sideHold)"
           :active-machine="monitorMachineName"
           :active-connected="monitorConnected"
           :connecting="monitorConnecting"
           @toggle-connection="onToggleConnection"
         />
         <LocalFileTreePanel
-          v-else-if="localFileSession && !leftCollapsed"
+          v-else-if="localFileSession && (!leftCollapsed || sideHold)"
           @path-change="onLocalPathChange"
         />
         <!-- 右边框：拖拽改宽 + 悬停显示收起 -->
@@ -319,8 +320,13 @@ export default {
     const filePanelExpanded = ref(false)
     const filePanelLayoutDragging = ref(false)
     const leftCollapsed = ref(false)
-    /** 与 SFTP 高度动画一致：左侧栏 width 过渡 0.2s，再留一点余量等布局落稳 */
-    const LEFT_PANEL_WIDTH_TRANSITION_MS = 240
+    /** 手动收起侧栏时，等内容裁完再卸载 */
+    const TAB_SWITCH_MS = 240
+    const LEFT_PANEL_WIDTH_TRANSITION_MS = 340
+    const instantLayout = ref(false)
+    const sideHold = ref(false)
+    let sideReady = false
+    let fitTimer = null
     let leftPanelFitToken = 0
 
     /** 布局变动期间抑制终端 ResizeObserver fit，稳定后再统一 fit（与 SFTP 栏相同） */
@@ -363,7 +369,32 @@ export default {
       setTimeout(finish, LEFT_PANEL_WIDTH_TRANSITION_MS)
     })
 
+    const scheduleCoordinatedFit = () => {
+      beginTerminalLayoutLock()
+      if (fitTimer) clearTimeout(fitTimer)
+      fitTimer = setTimeout(() => {
+        fitTimer = null
+        void endTerminalLayoutLockAndFit()
+      }, TAB_SWITCH_MS)
+    }
+
+    const snapTabLayout = () => {
+      if (fitTimer) {
+        clearTimeout(fitTimer)
+        fitTimer = null
+      }
+      filePanelLayoutDragging.value = false
+      instantLayout.value = true
+      nextTick(() => {
+        requestAnimationFrame(() => {
+          instantLayout.value = false
+          tabsRef.value?.fitActive?.()
+        })
+      })
+    }
+
     const settleLeftPanelThenFit = async () => {
+      if (fitTimer) return
       const token = ++leftPanelFitToken
       beginTerminalLayoutLock()
       await nextTick()
@@ -507,7 +538,16 @@ export default {
     })
 
     watch(showLeftPanel, () => {
-      void settleLeftPanelThenFit()
+      if (!sideReady || instantLayout.value) return
+      void endTerminalLayoutLockAndFit()
+    })
+
+    watch(leftCollapsed, (collapsed, prev) => {
+      if (!sideReady || prev !== false || !collapsed) return
+      sideHold.value = true
+      setTimeout(() => {
+        if (leftCollapsed.value) sideHold.value = false
+      }, TAB_SWITCH_MS)
     })
 
     const findMonitorMachineRecord = () => {
@@ -522,26 +562,30 @@ export default {
     const syncLeftCollapsedFromMachine = () => {
       if (!monitorSession.value) return
       const next = !isMachineMonitorOpen(findMonitorMachineRecord())
-      if (next === leftCollapsed.value) return
-      beginTerminalLayoutLock()
+      if (next === leftCollapsed.value) return false
       leftCollapsed.value = next
-      void settleLeftPanelThenFit()
+      return true
     }
 
     watch(
       [
         activeConfigName,
-        monitorSession,
+        () => monitorSession.value?.machineName || '',
         () => {
           const m = findMonitorMachineRecord()
           return m ? isMachineMonitorOpen(m) : true
         },
       ],
-      () => {
-        syncLeftCollapsedFromMachine()
+      (cur, prev) => {
+        const changed = syncLeftCollapsedFromMachine()
+        if (!sideReady || !changed) return
+        const tabChanged = !prev || cur[0] !== prev[0] || cur[1] !== prev[1]
+        if (tabChanged) return
+        void settleLeftPanelThenFit()
       },
       { immediate: true },
     )
+    sideReady = true
 
     watch(localFileSession, (cur, prev) => {
       if (cur && !prev && !monitorSession.value) {
@@ -869,8 +913,12 @@ export default {
       filePanelLayoutDragging.value = false
     }
 
-    const onFilePanelLayout = async () => {
-      // 等一帧再 fit，合并展开瞬间的多次布局变化
+    const onFilePanelLayout = async (animated) => {
+      if (instantLayout.value || fitTimer) return
+      if (animated) {
+        scheduleCoordinatedFit()
+        return
+      }
       await endTerminalLayoutLockAndFit()
     }
 
@@ -878,6 +926,7 @@ export default {
       if (!name || isLocalSessionName(name)) {
         filePanelExpanded.value = false
       }
+      if (sideReady) snapTabLayout()
     })
 
     watch(filePanelRef, (panel) => {
@@ -1086,6 +1135,8 @@ export default {
       filePanelLayoutDragging,
       onLocalPathChange,
       leftCollapsed,
+      instantLayout,
+      sideHold,
       edgeHover,
       searchVisible,
       searchQuery,
@@ -1177,7 +1228,7 @@ export default {
 .shell-connecting {
   flex: 1;
   min-height: 0;
-  gap: 14px;
+  gap: var(--space-6, 16px);
 }
 
 .shell-body {
@@ -1272,7 +1323,7 @@ export default {
 .shell-left-panel {
   position: relative;
   overflow: visible;
-  transition: width 0.2s ease;
+  transition: width 220ms var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
   flex-shrink: 0;
   border-right: 1px solid var(--app-border);
   background-color: var(--app-panel-bg);
@@ -1281,10 +1332,16 @@ export default {
   min-height: 0;
 }
 
+.shell-workspace.is-tab-snap .shell-left-panel,
+.shell-workspace.is-tab-snap :deep(.file-body-clip) {
+  transition: none !important;
+}
+
+
 .shell-left-traffic-spacer {
   display: none;
   flex-shrink: 0;
-  height: 38px;
+  height: var(--chrome-size, 40px);
   box-sizing: border-box;
 }
 

@@ -386,10 +386,11 @@ export default {
 
 .transfer-title {
   flex-shrink: 0;
-  font-size: 15px;
+  font-size: var(--type-title3-size);
   font-weight: 600;
   color: var(--app-text, var(--el-text-color-primary));
-  line-height: 1.2;
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
 }
 
 .transfer-toolbar {
@@ -423,7 +424,7 @@ export default {
 }
 
 .transfer-item {
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   border: 1px solid var(--app-border);
   border-radius: 8px;
   background: var(--app-panel-bg);

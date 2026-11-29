@@ -18,8 +18,9 @@
 }
 
 .el-dialog__title {
-  font-size: 17px;
-  letter-spacing: -0.014em;
+  font-size: var(--type-title2-size, 17px);
+  line-height: var(--type-title2-line, 1.29);
+  letter-spacing: var(--type-title2-track, -0.014em);
   font-weight: 600;
   color: var(--fg);
 }
@@ -35,7 +36,7 @@
 }
 
 .el-input__wrapper {
-  border-radius: 7px;
+  border-radius: var(--radius-md, 8px);
   box-shadow: 0 0 0 1px var(--border) inset;
   background: var(--surface);
 }
@@ -45,8 +46,9 @@
 }
 
 .el-button {
-  border-radius: 7px;
+  border-radius: var(--radius-md, 8px);
   font-weight: 500;
+  letter-spacing: var(--type-body-track, -0.003em);
 }
 
 .el-button--primary {
@@ -65,8 +67,10 @@
 }
 
 .el-dropdown-menu__item {
-  border-radius: 7px;
-  font-size: 13px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: var(--type-body-size, 13px);
+  line-height: var(--type-body-line, 1.38);
+  letter-spacing: var(--type-body-track, -0.003em);
   color: var(--fg-2);
 }
 
@@ -103,8 +107,8 @@
 
 .shell-top-chrome-host .tabs-bar.app-top-chrome,
 .shell-terminal-tabs .tabs-bar.app-top-chrome {
-  padding: 0 12px 0 14px;
-  gap: 10px;
+  padding: 0 var(--space-5, 12px) 0 var(--space-6, 16px);
+  gap: var(--space-4, 8px);
   align-items: center;
   background: var(--surface);
   border-bottom-color: var(--border);
@@ -151,7 +155,7 @@
 
 /* ---------- 首页：顶栏与滚动区 ---------- */
 .home-header {
-  padding: 14px 18px 10px;
+  padding: var(--space-5, 12px) var(--space-7, 20px) var(--space-4, 8px);
   border-bottom: none;
   background: transparent;
   min-height: auto;
@@ -247,8 +251,8 @@
 }
 
 .settings-hub-dialog .hub-nav {
-  border-right-color: var(--border);
-  background: var(--surface-2);
+  border-right-color: var(--material-hairline, var(--border));
+  background: color-mix(in oklch, var(--bg) 62%, var(--surface-2));
 }
 
 .settings-hub-dialog .hub-main-title {
@@ -258,7 +262,7 @@
 .settings-hub-dialog .hub-nav-item.active {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .settings-hub-dialog .setting-card,
@@ -303,7 +307,7 @@
 .ml-stack--cards .ml-list--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
+  gap: var(--space-5, 12px);
   border: none;
   background: transparent;
   padding: 0;
@@ -312,8 +316,8 @@
 .ml-stack--cards .ml-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: var(--space-5, 12px);
+  padding: var(--space-4, 8px) var(--space-5, 12px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -327,8 +331,8 @@
 }
 
 .ml-stack--cards .ml-machine-icon {
-  width: 30px;
-  height: 30px;
+  width: var(--control-size, 32px);
+  height: var(--control-size, 32px);
   border-radius: 8px;
   background: var(--surface-2);
   color: var(--fg-2);
@@ -347,7 +351,7 @@
 
 /* ---------- 连接选择器 / 迷你弹窗 ---------- */
 .shell-machine-picker .el-dialog__body {
-  padding: 14px 16px;
+  padding: var(--space-6, 16px);
 }
 
 /* ---------- 全局加载 ---------- */

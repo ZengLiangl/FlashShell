@@ -529,7 +529,7 @@ export default {
 
 .tip-bar {
   flex-shrink: 0;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 12px;
@@ -564,7 +564,7 @@ export default {
 }
 
 .bind-group {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
   border: 1px solid var(--app-border);
   border-radius: 10px;
   background: var(--app-card-bg, var(--app-bg));
@@ -579,7 +579,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px 8px;
+  padding: var(--space-5, 12px) var(--space-6, 16px) var(--space-4, 8px);
   border-bottom: 1px solid var(--app-border);
   background: color-mix(in srgb, var(--app-panel-bg) 70%, transparent);
 }
@@ -608,7 +608,7 @@ export default {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   padding: 8px 14px;
   transition: background 0.12s ease;
 }
@@ -766,7 +766,7 @@ export default {
   background: var(--app-card-bg, var(--app-bg));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   transition: border-color 0.12s ease, background 0.12s ease;
 }
 
@@ -782,7 +782,7 @@ export default {
 .snippet-row {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 
 .snippet-row-main {
@@ -882,7 +882,7 @@ export default {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   margin: 0 -18px 0;
   padding: 12px 18px;
   border-top: 1px solid var(--app-border);

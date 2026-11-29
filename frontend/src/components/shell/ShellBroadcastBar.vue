@@ -209,7 +209,7 @@ export default {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   border-bottom: 1px solid var(--term-border);
   background: oklch(24% 0.02 240);
   padding: 6px 12px;
@@ -253,8 +253,8 @@ export default {
   flex: 1;
   background: var(--term-bg);
   border: 1px solid var(--term-border);
-  border-radius: 7px;
-  height: 30px;
+  border-radius: var(--radius-md, 8px);
+  height: var(--control-size, 32px);
 }
 
 .cmd-prompt {
@@ -273,8 +273,8 @@ export default {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 34px;
+  gap: var(--space-5, 12px);
+  min-height: var(--control-size, 32px);
 }
 
 .broadcast-meta {

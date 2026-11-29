@@ -476,18 +476,23 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
+  gap: var(--space-3);
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--fg-2);
-  font-size: 13px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
   font-weight: 500;
   box-shadow: none;
-  transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-instant) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
 }
 
 .home-header-actions :deep(.home-toolbar-btn:hover) {
@@ -496,9 +501,13 @@ export default {
   color: var(--fg);
 }
 
+.home-header-actions :deep(.home-toolbar-btn:active) {
+  transform: scale(0.97);
+}
+
 .home-header-actions :deep(.home-toolbar-btn--icon) {
-  width: 36px;
-  min-width: 36px;
+  width: 32px;
+  min-width: 32px;
   padding: 0;
 }
 
@@ -533,25 +542,29 @@ export default {
 }
 
 .home-empty-title {
-  margin: 0 0 6px;
-  font-size: 15px;
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
   font-weight: 600;
-  color: var(--fg-2);
+  color: var(--fg);
 }
 
 .home-empty-desc {
-  margin: 0 0 14px;
-  font-size: 13px;
+  margin: 0 0 var(--space-5);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
   color: var(--muted);
 }
 
 .quick-connect-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 8px 2px 12px;
-  padding: 8px 12px;
-  border-radius: 9px;
+  gap: var(--space-4);
+  margin: var(--space-4) var(--space-1) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
   border: 1px solid color-mix(in oklch, var(--accent) 28%, var(--border));
   background: var(--accent-soft);
 }
@@ -559,7 +572,9 @@ export default {
 .quick-connect-text {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
   color: var(--fg-2);
 }
 

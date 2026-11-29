@@ -329,14 +329,14 @@ export default {
   font-size: 13px;
   font-weight: 600;
   color: var(--app-text);
-  margin-bottom: 10px;
+  margin-bottom: var(--space-5, 12px);
 }
 
 .proxy-mode-group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 
 .proxy-manual {
@@ -351,7 +351,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 0;
+  padding: var(--space-5, 12px) 0;
 }
 
 .system-setting-row + .system-setting-row {

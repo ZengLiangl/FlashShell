@@ -228,8 +228,11 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%;
+  width: var(--shell-side-width, auto);
+  min-width: var(--shell-side-width, 0);
+  max-width: var(--shell-side-width, none);
   min-height: 0;
-  padding: 10px 10px 12px;
+  padding: var(--space-5, 12px);
   box-sizing: border-box;
   color: var(--app-text);
 }

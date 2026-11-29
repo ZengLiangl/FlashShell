@@ -136,9 +136,9 @@ export default {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 38px;
-    min-height: 38px;
-    padding: 0 10px;
+    height: var(--chrome-size, 40px);
+    min-height: var(--chrome-size, 40px);
+    padding: 0 var(--space-5, 12px);
     box-sizing: border-box;
     background: color-mix(in oklch, var(--term-bg) 96%, white);
     border-bottom: 1px solid var(--term-border);
@@ -200,7 +200,7 @@ export default {
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0 8px;
-    height: 30px;
+    height: var(--control-size, 32px);
 }
 
 .search-count {

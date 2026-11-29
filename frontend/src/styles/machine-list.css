@@ -8,7 +8,7 @@
   margin-right: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-5, 12px);
   box-sizing: border-box;
 }
 
@@ -49,16 +49,19 @@
 
 .app-empty-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--type-headline-size, 14px);
+  line-height: var(--type-headline-line, 1.36);
+  letter-spacing: var(--type-headline-track, -0.006em);
   font-weight: 600;
   color: var(--app-text-secondary, var(--app-text));
 }
 
 .app-empty-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-body-size, 13px);
+  line-height: var(--type-body-line, 1.38);
+  letter-spacing: var(--type-body-track, -0.003em);
   color: var(--app-text-muted);
-  line-height: 1.4;
 }
 
 .app-empty-desc + .el-button,
@@ -75,7 +78,9 @@
 }
 
 .app-section-label {
-  font-size: 12px;
+  font-size: var(--type-footnote-size, 11px);
+  line-height: var(--type-footnote-line, 1.27);
+  letter-spacing: var(--type-footnote-track, 0.008em);
   font-weight: 600;
   color: var(--app-text-muted);
 }
@@ -84,13 +89,13 @@
 .ml-list {
   list-style: none;
   margin: 0;
-  padding: 6px;
+  padding: var(--space-2, 4px);
   border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-xl);
+  border-radius: var(--radius-xl, var(--app-radius-xl));
   background: var(--app-card-bg, var(--app-panel-bg));
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1, 2px);
   box-sizing: border-box;
 }
 
@@ -98,12 +103,12 @@
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 8px 10px 10px;
-  border-radius: var(--app-radius-md);
+  gap: var(--space-4, 8px);
+  padding: var(--space-4, 8px) var(--space-4, 8px) var(--space-4, 8px) var(--space-5, 12px);
+  border-radius: var(--radius-md, var(--app-radius-md));
   cursor: pointer;
   outline: none;
-  transition: background 0.12s ease;
+  transition: background-color var(--motion-fast, 140ms) var(--ease-standard, ease);
   content-visibility: auto;
   contain-intrinsic-size: auto 72px;
 }
@@ -169,7 +174,9 @@
 }
 
 .ml-name {
-  font-size: 13px;
+  font-size: var(--type-body-size, 13px);
+  line-height: var(--type-body-line, 1.38);
+  letter-spacing: var(--type-body-track, -0.003em);
   font-weight: 600;
   color: var(--app-text);
   overflow: hidden;
@@ -244,8 +251,10 @@
 }
 
 .ml-addr {
-  margin-top: 3px;
-  font-size: 12px;
+  margin-top: var(--space-1, 2px);
+  font-size: var(--type-callout-size, 12px);
+  line-height: var(--type-callout-line, 1.33);
+  letter-spacing: var(--type-mono-track, 0.01em);
   color: var(--app-text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow: hidden;
@@ -353,7 +362,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   width: 100%;
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--app-border) 80%, transparent);
@@ -457,14 +466,14 @@
 }
 
 .ml-stack.is-grid {
-  gap: 14px;
+  gap: var(--space-6, 16px);
 }
 
 .ml-list--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 8px;
-  padding: 10px;
+  padding: var(--space-5, 12px);
 }
 
 .ml-list--grid .ml-item {
@@ -483,7 +492,7 @@
 .ml-stack--cards .ml-group-head {
   grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 52px;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   border-radius: 10px;
   border-color: var(--app-card-border);
   background: color-mix(in srgb, var(--app-card-bg) 88%, var(--app-inset-bg, var(--app-panel-bg)));
@@ -534,7 +543,7 @@
 .ml-stack--cards .ml-list--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  gap: var(--space-5, 12px);
   padding: 0;
   border: none;
   background: transparent;

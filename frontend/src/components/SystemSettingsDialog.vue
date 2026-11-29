@@ -66,7 +66,7 @@
                             <div class="setting-block">
                                 <h3 class="setting-block-title">Dock 图标</h3>
                                 <div class="setting-card setting-card--padded">
-                                <div class="system-setting-text" style="margin-bottom: 10px">
+                                <div class="system-setting-text" style="margin-bottom: var(--space-5, 12px)">
                                     <span class="system-setting-hint">选择预设或上传自定义图片（PNG / JPG），立即更新程序坞/任务栏图标，并改写系统里的应用图标（macOS「应用程序」、Windows 开始菜单与快捷方式）；自定义图保存至
                                         ~/.flashshell/icons/</span>
                                 </div>
@@ -316,7 +316,7 @@
                             <div class="setting-block">
                                 <h3 class="setting-block-title">已信任主机</h3>
                                 <div class="setting-card setting-card--padded">
-                                <div class="system-setting-text" style="margin-bottom: 10px">
+                                <div class="system-setting-text" style="margin-bottom: var(--space-5, 12px)">
                                     <span class="system-setting-hint">连接 SSH 时校验的主机指纹；可从系统 ~/.ssh/known_hosts 合并导入</span>
                                 </div>
                                 <div class="known-hosts-toolbar icon-actions">
@@ -881,7 +881,7 @@
                                     </el-button>
                                 </div>
                                 <el-progress v-if="downloading || downloadPercent > 0 || downloadPaused"
-                                    :percentage="downloadPercent" :stroke-width="10" style="margin-top: 10px" />
+                                    :percentage="downloadPercent" :stroke-width="10" style="margin-top: var(--space-5, 12px)" />
                                 <div v-if="downloadMessage" class="download-msg"
                                     :class="{ err: downloadFailed, paused: downloadPaused }">
                                     {{ downloadMessage }}

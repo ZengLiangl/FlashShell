@@ -98,7 +98,7 @@
     <el-dialog v-model="testerOpen" title="脱敏规则测试器" width="640px" append-to-body>
       <p class="sv-tip">粘贴一段文本，实时查看命中规则（不入库）。</p>
       <el-input v-model="testerText" type="textarea" :rows="6" placeholder="password=demo&#10;Bearer eyJhbGci..." />
-      <el-table :data="testerHits" size="small" max-height="240" empty-text="无命中" style="margin-top: 10px">
+      <el-table :data="testerHits" size="small" max-height="240" empty-text="无命中" style="margin-top: var(--space-5, 12px)">
         <el-table-column prop="rule" label="规则" width="160" />
         <el-table-column prop="kind" label="类型" width="110" />
         <el-table-column prop="snippet" label="片段" min-width="180" show-overflow-tooltip />
@@ -524,7 +524,7 @@ export default {
 .sv-settings .row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   margin: 8px 0;
   font-size: 12px;
 }
@@ -542,7 +542,7 @@ export default {
   padding-left: 6px;
   padding-right: 6px;
 }
-.promote-form { display: flex; flex-direction: column; gap: 10px; }
+.promote-form { display: flex; flex-direction: column; gap: var(--space-5, 12px); }
 .promote-form .row {
   display: grid;
   grid-template-columns: 88px 1fr;

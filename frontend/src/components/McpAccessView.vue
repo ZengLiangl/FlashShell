@@ -789,7 +789,7 @@ export default {
   height: 100%;
   box-sizing: border-box;
   overflow: auto;
-  padding: var(--app-space-page, 28px 32px 24px);
+  padding: var(--app-space-page, 24px 32px 24px);
   background: var(--app-bg);
   color: var(--app-text);
 }
@@ -802,21 +802,22 @@ export default {
   overflow-x: hidden;
 }
 .mcp-hub.embedded .hub-head {
-  margin-bottom: 10px;
-  gap: 10px;
+  margin-bottom: var(--space-5, 12px);
+  gap: var(--space-5, 12px);
   align-items: center;
 }
 .mcp-hub.embedded .hub-embedded-title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: var(--type-title3-size);
+  font-weight: 600;
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
 }
 .hub-sub--solo {
   margin-top: 4px;
 }
 .mcp-hub.embedded .hub-section {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
 }
 .mcp-hub.embedded .section-label {
   margin-bottom: 8px;
@@ -832,7 +833,7 @@ export default {
   gap: 8px;
 }
 .mcp-hub.embedded .svc-card {
-  padding: 10px 11px;
+  padding: var(--space-5, 12px);
 }
 .mcp-hub.embedded .svc-meta {
   margin-top: 4px;
@@ -854,7 +855,7 @@ export default {
   gap: 8px;
 }
 .mcp-hub.embedded .client-card {
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
 }
 .mcp-hub.embedded .client-top {
   margin-bottom: 8px;
@@ -879,7 +880,7 @@ export default {
 .mcp-hub.embedded .manual-row {
   grid-template-columns: minmax(0, 140px) minmax(0, 1fr) auto;
   gap: 8px;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
 }
 .mcp-hub.embedded .manual-preview {
   font-size: 10px;
@@ -901,10 +902,10 @@ export default {
 .mcp-settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 .mcp-setting-item {
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   border: 1px solid var(--app-border);
   border-radius: 10px;
   background: var(--app-card-bg);
@@ -913,7 +914,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 .mcp-setting-name {
   font-size: 13px;
@@ -1042,14 +1043,14 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
   background: var(--app-card-bg);
   border: 1px solid var(--app-card-border, var(--app-border));
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: var(--space-6, 16px);
 }
 .client-card.dim { opacity: 0.72; }
 .svc-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .svc-name { font-size: 13px; font-weight: 650; }
 .svc-meta { margin-top: 6px; font-size: 11px; color: var(--app-text-muted); line-height: 1.45; word-break: break-all; }
 .svc-actions { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-.svc-foot { margin-top: 10px; font-size: 11px; color: var(--app-text-muted); word-break: break-all; }
+.svc-foot { margin-top: var(--space-5, 12px); font-size: 11px; color: var(--app-text-muted); word-break: break-all; }
 .tag {
   display: inline-flex;
   align-items: center;
@@ -1069,7 +1070,7 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
 .tag.off { color: var(--app-text-muted); }
 .client-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .client-top { margin-bottom: 12px; }
-.client-name-row { display: flex; align-items: flex-start; gap: 10px; }
+.client-name-row { display: flex; align-items: flex-start; gap: var(--space-5, 12px); }
 .client-avatar {
   width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 700; color: #fff; background: #64748b; flex-shrink: 0;
@@ -1089,7 +1090,7 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
 .link-btn:hover { text-decoration: underline; }
 .muted { color: var(--app-text-muted); }
 .empty-hint {
-  font-size: 12px; color: var(--app-text-muted); padding: 14px;
+  font-size: 12px; color: var(--app-text-muted); padding: var(--space-6, 16px);
   border: 1px dashed var(--app-border); border-radius: 10px; background: var(--app-card-bg);
 }
 .manual-tip { margin: -4px 0 12px; font-size: 12px; line-height: 1.5; color: #ca8a04; }

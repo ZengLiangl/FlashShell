@@ -242,6 +242,7 @@ import AppChromeIcons from '../AppChromeIcons.vue'
 import WindowControls from '../WindowControls.vue'
 import { AppBrand, AppIconBtn } from '../ui'
 import AppSegmented from '../ui/AppSegmented.vue'
+import { ElMessageBox } from 'element-plus'
 import { isWindowsPlatform } from '../../utils/platform'
 import { cwdBasename } from '../../utils/shellTerminalUx'
 import { onChromeTitleDblActivate, onChromeTitlePointerDown } from '../../utils/windowChrome'
@@ -470,9 +471,11 @@ export default {
     })
 
     const nextTickFit = (name) => {
-      // 切 tab 后立刻 fit，勿再拖 40ms，否则重建终端会先以默认行列露一帧
+      // 布局还在过渡时先不 fit，等侧栏和 SFTP 停稳后统一排一次
+      if (props.filePanelLayoutDragging) return
       nextTick(() => {
         requestAnimationFrame(() => {
+          if (props.filePanelLayoutDragging) return
           if (splitViewVisible.value) {
             props.splitSessionIds.forEach((id) => terminalRefs.value[id]?.fitAndResize?.())
           } else {
@@ -971,9 +974,26 @@ export default {
       return true
     }
 
-    const closeActiveTab = () => {
+    let closeTabConfirming = false
+    const closeActiveTab = async () => {
       const id = activeTab.value
-      if (!id) return false
+      if (!id || closeTabConfirming) return false
+      const session = orderedSessions.value.find((s) => s.machineName === id)
+      const label = session ? tabDisplayLabel(session) : id
+      closeTabConfirming = true
+      try {
+        await ElMessageBox.confirm(`确定关闭标签「${label}」吗？`, '关闭标签', {
+          type: 'warning',
+          confirmButtonText: '关闭',
+          cancelButtonText: '取消',
+          closeOnPressEscape: true,
+        })
+      } catch {
+        return false
+      } finally {
+        closeTabConfirming = false
+      }
+      if (activeTab.value !== id) return false
       emit('close-session', id)
       return true
     }
@@ -1095,16 +1115,17 @@ export default {
   flex-shrink: 0;
   background: var(--shell-chrome-bg);
   border-bottom: 1px solid var(--shell-chrome-border);
-  padding: 0 12px;
-  min-height: 34px;
-  height: 34px;
+  padding: 0 var(--space-5, 12px);
+  min-height: var(--control-size, 32px);
+  height: var(--control-size, 32px);
   box-sizing: border-box;
 }
 
 .tabs-bar.shell-top-chrome.app-top-chrome {
-  /* 与 AppMenuBar / .app-top-chrome 对齐：左 14px、间距 10px */
-  padding: 0 12px 0 14px;
-  gap: 10px;
+  padding: 0 var(--space-5, 12px) 0 var(--space-6, 16px);
+  gap: var(--space-4, 8px);
+  height: var(--chrome-size, 40px);
+  min-height: var(--chrome-size, 40px);
   align-items: center;
   background: var(--surface);
   border-bottom-color: var(--border);
@@ -1233,10 +1254,10 @@ export default {
 .session-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-4, 8px);
   box-sizing: border-box;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 var(--space-5, 12px);
   font-size: 13px;
   font-weight: 400;
   line-height: 1;
@@ -1447,7 +1468,7 @@ html:not(.dark) .shell-top-chrome-host .tabs-bar .add-session-wrap {
 
 html.dark .tabs-bar.shell-top-chrome .add-session-wrap,
 html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
-  height: 38px;
+  height: var(--chrome-size, 40px);
   align-self: stretch;
 }
 
@@ -1613,6 +1634,7 @@ html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
   position: absolute;
   inset: 0;
   visibility: hidden;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1622,6 +1644,7 @@ html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
 
 .terminal-pane.is-active {
   visibility: visible;
+  pointer-events: auto;
   z-index: 1;
 }
 
@@ -1629,7 +1652,10 @@ html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
   position: relative;
   inset: auto;
   visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
   z-index: 1;
+  transition: none;
 }
 
 .terminal-stack.is-split .terminal-pane.is-split-hidden {

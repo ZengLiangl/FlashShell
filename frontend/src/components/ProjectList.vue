@@ -154,7 +154,7 @@ export default {
 .card-header {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-5, 12px);
 }
 
 .avatar-icon {
@@ -177,6 +177,6 @@ export default {
 .card-footer {
     display: flex;
     gap: 6px;
-    margin-top: 10px;
+    margin-top: var(--space-5, 12px);
 }
 </style>

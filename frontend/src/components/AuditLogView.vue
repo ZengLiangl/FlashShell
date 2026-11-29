@@ -272,7 +272,7 @@
           type="textarea"
           :rows="8"
           placeholder="每行一个 host，如 mirrors.aliyun.com"
-          style="margin-top: 10px"
+          style="margin-top: var(--space-5, 12px)"
         />
       </div>
       <template #footer>
@@ -964,7 +964,7 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: auto;
-  padding: var(--app-space-page, 28px 32px 24px);
+  padding: var(--app-space-page, 24px 32px 24px);
   background: var(--app-bg);
   color: var(--app-text);
 }
@@ -1016,14 +1016,14 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
   border: 1px solid var(--app-border); background: var(--app-card-bg); font-size: 12px; color: var(--app-text-muted);
 }
 .approval-panel {
-  margin-bottom: 14px;
-  padding: 14px 16px;
+  margin-bottom: var(--space-6, 16px);
+  padding: var(--space-6, 16px);
   border: 1px solid color-mix(in srgb, #eab308 35%, var(--app-border));
   border-radius: 10px;
   background: color-mix(in srgb, #eab308 6%, var(--app-card-bg));
   flex-shrink: 0;
 }
-.approval-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.approval-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: var(--space-5, 12px); flex-wrap: wrap; }
 .approval-head h2 { margin: 0; font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
 .count-chip {
   display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px;
@@ -1032,7 +1032,7 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
 }
 .approval-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .urgent { color: #ef4444; font-weight: 600; }
-.status-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; flex-shrink: 0; }
+.status-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-5, 12px); margin-bottom: var(--space-6, 16px); flex-shrink: 0; }
 .stat-card {
   background: var(--app-card-bg); border: 1px solid var(--app-card-border, var(--app-border));
   border-radius: 10px; padding: 12px 14px; cursor: pointer;
@@ -1061,7 +1061,7 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
 .badge.cancelled { color: #db2777; background: color-mix(in srgb, #f472b6 16%, transparent); }
 .expand { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 12px 16px; }
 .expand pre {
-  margin: 6px 0 0; padding: 10px; background: var(--app-inset-bg, var(--app-bg)); border-radius: 8px;
+  margin: 6px 0 0; padding: var(--space-5, 12px); background: var(--app-inset-bg, var(--app-bg)); border-radius: 8px;
   font-size: 11px; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-all;
 }
 .meta-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 12px; color: var(--app-text-muted); }
@@ -1070,7 +1070,7 @@ h1 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.019em; fo
 .pager-info { font-size: 12px; color: var(--app-text-muted); }
 .settings-body h4 { margin: 14px 0 8px; font-size: 13px; }
 .settings-body .tip { font-size: 12px; color: var(--app-text-muted); margin: 0 0 8px; }
-.settings-body .row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 12px; }
+.settings-body .row { display: flex; align-items: center; gap: var(--space-5, 12px); margin: 8px 0; font-size: 12px; }
 .ai-mode-radios {
   display: flex;
   flex-direction: column;

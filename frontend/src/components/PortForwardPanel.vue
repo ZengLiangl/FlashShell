@@ -326,13 +326,16 @@ export default {
 
 .panel-head h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
   font-weight: 600;
 }
 
 .panel-desc {
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--type-callout-size);
+  line-height: var(--type-callout-line);
   color: var(--app-text-muted);
 }
 
@@ -340,7 +343,7 @@ export default {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-6, 16px);
 }
 
 .pf-step {

@@ -1616,8 +1616,10 @@ export default {
       }
       ensureWriter()
       setupObservers()
-      if (props.connected) fitAndResize()
-      else scheduleFit()
+      if (!props.suppressResizeObserverFit) {
+        if (props.connected) fitAndResize()
+        else scheduleFit()
+      }
       await nextTick()
       term.value?.focus()
     }

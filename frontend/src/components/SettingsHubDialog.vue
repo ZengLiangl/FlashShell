@@ -331,14 +331,14 @@ export default {
 }
 
 .hub-nav {
-  width: 200px;
+  width: var(--nav-width, 224px);
   flex-shrink: 0;
-  padding: 12px 8px;
-  border-right: 1px solid var(--border);
-  background: var(--surface-2);
+  padding: var(--space-5) var(--space-4);
+  border-right: 1px solid var(--material-hairline, var(--border));
+  background: color-mix(in oklch, var(--bg) 62%, var(--surface-2));
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   overflow-y: auto;
 }
 
@@ -376,12 +376,17 @@ export default {
 }
 
 .hub-hit-label {
-  font-size: 13px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
+  font-weight: 500;
 }
 
 .hub-hit-sec {
-  font-size: 11px;
-  color: var(--fg-2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  letter-spacing: var(--type-footnote-track);
+  color: var(--muted);
 }
 
 .hub-nav-sep {
@@ -394,17 +399,22 @@ export default {
 .hub-nav-item {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--space-4);
   width: 100%;
-  padding: 7px 10px;
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--fg-2);
-  font-size: 13px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
   cursor: pointer;
   text-align: left;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-instant) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
 }
 
 .hub-nav-item:hover {
@@ -412,10 +422,14 @@ export default {
   color: var(--fg);
 }
 
+.hub-nav-item:active {
+  transform: scale(0.98);
+}
+
 .hub-nav-item.active {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .hub-main {
@@ -428,11 +442,13 @@ export default {
 
 .hub-main-title {
   flex-shrink: 0;
-  padding: 16px 20px 14px;
-  font-size: 16px;
+  padding: var(--space-6) var(--space-7) var(--space-5);
+  font-size: var(--type-title2-size);
+  line-height: var(--type-title2-line);
+  letter-spacing: var(--type-title2-track);
   font-weight: 600;
   color: var(--fg);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--material-hairline, var(--border));
 }
 
 .hub-main-body {

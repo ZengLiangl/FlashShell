@@ -105,7 +105,7 @@ export default {
 .status-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   flex: 1;
   min-width: 0;
   min-height: 28px;

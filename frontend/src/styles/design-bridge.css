@@ -139,9 +139,9 @@ html.dark {
 
 /* 顶栏：AppMenuBar 映射 topbar */
 .app-menu-bar.topbar-style {
-  height: 38px;
-  padding: 0 12px 0 14px;
-  gap: 10px;
+  height: var(--chrome-size, 40px);
+  padding: 0 var(--space-5, 12px) 0 var(--space-6, 16px);
+  gap: var(--space-4, 8px);
   display: flex;
   align-items: center;
   grid-template-columns: none;
@@ -171,8 +171,8 @@ html.dark {
 
 /* 任务状态栏映射 */
 .status-bar.task-status-style {
-  height: 34px;
-  padding: 0 14px;
+  height: var(--control-size, 32px);
+  padding: 0 var(--space-6, 16px);
   font-size: 12px;
   color: var(--muted);
   gap: 12px;

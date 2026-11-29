@@ -1839,7 +1839,7 @@ export default {
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-5, 12px);
     min-width: 0;
 }
 
@@ -1939,7 +1939,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 12px 8px;
+    padding: var(--space-5, 12px) var(--space-5, 12px) var(--space-4, 8px);
     flex-shrink: 0;
 }
 
@@ -1966,7 +1966,7 @@ export default {
     grid-template-columns: 32px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    padding: 10px 12px 10px 10px;
+    padding: var(--space-5, 12px);
     border-radius: var(--app-radius-md, 8px);
     border: 1px solid var(--app-border, #ebeef5);
     background: var(--app-card-bg, #fff);
@@ -2097,7 +2097,7 @@ export default {
 .board-empty {
     grid-column: 1 / -1;
     margin: 0;
-    padding: 14px 8px;
+    padding: var(--space-6, 16px) var(--space-4, 8px);
     border: 1px dashed var(--el-border-color, #dcdfe6);
     border-radius: 6px;
     text-align: center;

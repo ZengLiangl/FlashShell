@@ -102,12 +102,12 @@ export default {
 .conflict-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 .conflict-card {
   border: 1px solid var(--app-border, #30363d);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   background: color-mix(in srgb, var(--app-panel-bg, #161b22) 80%, transparent);
 }
 .card-title {

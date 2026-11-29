@@ -76,7 +76,7 @@ export default {
 }
 
 .win-btn {
-  width: 38px;
+  width: var(--chrome-size, 40px);
   height: 100%;
   min-height: 32px;
   border: none;

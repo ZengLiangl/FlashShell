@@ -217,7 +217,7 @@ h2 {
   margin-top: 14px;
 }
 .err {
-  margin: 10px 0 0;
+  margin: var(--space-5, 12px) 0 0;
   color: var(--el-color-danger);
   font-size: 12px;
 }
@@ -236,7 +236,7 @@ h2 {
 }
 .reset-actions {
   display: flex;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   margin-top: 14px;
 }
 .reset-actions .el-button {

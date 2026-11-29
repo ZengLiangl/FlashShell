@@ -756,8 +756,8 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px 8px;
+  gap: var(--space-5, 12px);
+  padding: var(--space-5, 12px) var(--space-6, 16px) var(--space-4, 8px);
   border-bottom: 1px solid color-mix(in srgb, var(--app-border, #e4e7ed) 70%, transparent);
 }
 
@@ -808,7 +808,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 8px 4px;
+  padding: var(--space-5, 12px) var(--space-4, 8px) var(--space-2, 4px);
 }
 
 .picker-search-section-title {
@@ -831,13 +831,13 @@ export default {
 .picker-nav-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   width: 100%;
   text-align: left;
   border: none;
   border-radius: var(--app-radius-md, 8px);
   background: transparent;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   cursor: pointer;
   color: inherit;
 }

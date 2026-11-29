@@ -371,7 +371,7 @@ export default {
 .hosts { margin: 0; padding-left: 18px; color: var(--el-color-danger); font-family: ui-monospace, monospace; font-size: 12px; }
 .cmd, .json {
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--space-5, 12px);
   border-radius: 8px;
   border: 1px solid var(--app-border);
   background: var(--app-panel-bg);

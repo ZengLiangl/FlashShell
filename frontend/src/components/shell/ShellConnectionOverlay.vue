@@ -158,10 +158,11 @@ export default {
 }
 
 .conn-title {
-  font-size: 16px;
+  font-size: var(--type-title2-size);
   font-weight: 600;
-  color: var(--app-text, #303133);
-  line-height: 1.4;
+  color: var(--app-text, var(--fg));
+  line-height: var(--type-title2-line);
+  letter-spacing: var(--type-title2-track);
 }
 
 .conn-sub,
@@ -240,7 +241,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--space-5, 12px);
 }
 
 .conn-hint {

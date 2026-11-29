@@ -365,12 +365,12 @@ export default {
   padding-left: 6px;
   padding-right: 6px;
 }
-.sc-form { display: flex; flex-direction: column; gap: 10px; }
+.sc-form { display: flex; flex-direction: column; gap: var(--space-5, 12px); }
 .sc-form .row {
   display: grid;
   grid-template-columns: 88px 1fr;
   align-items: start;
-  gap: 10px;
+  gap: var(--space-5, 12px);
   font-size: 12px;
 }
 .sc-form .row > span {
