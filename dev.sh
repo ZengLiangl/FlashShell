@@ -2,6 +2,11 @@
 
 # FlashDock 开发脚本
 
+# 避免 GOROOT（如 mod 缓存 toolchain）与 PATH 中 go 版本不一致导致 compile 报错
+export GOROOT="${GOROOT:-/Users/ll/Documents/workspace/go/go1.25.1}"
+export PATH="$GOROOT/bin:$PATH"
+export GOTOOLCHAIN="${GOTOOLCHAIN:-local}"
+
 echo "启动 FlashDock 开发模式..."
 
 # 检查 Wails 是否安装
