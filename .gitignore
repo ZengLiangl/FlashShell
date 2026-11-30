@@ -16,6 +16,8 @@ go.work
 
 # Wails build directory
 build/bin
+dist/
+.build.prefs.local
 
 # Frontend
 frontend/node_modules/
