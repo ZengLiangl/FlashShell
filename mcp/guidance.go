@@ -138,13 +138,21 @@ func (s *Service) allAliases() []string {
 	if s.cfg == nil {
 		return out
 	}
+	seen := make(map[string]struct{})
 	for _, m := range s.cfg.GetAllMachinesFromGlobal() {
-		if !s.serverMCPEnabled(&m) {
+		n := strings.TrimSpace(m.Name)
+		if n == "" {
+			n = strings.TrimSpace(m.ID)
+		}
+		if n == "" {
 			continue
 		}
-		if n := strings.TrimSpace(m.Name); n != "" {
-			out = append(out, n)
+		key := strings.ToLower(n)
+		if _, dup := seen[key]; dup {
+			continue
 		}
+		seen[key] = struct{}{}
+		out = append(out, n)
 	}
 	return out
 }

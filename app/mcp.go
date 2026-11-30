@@ -15,6 +15,10 @@ import (
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
+func init() {
+	mcp.SetReportedVersion(Version)
+}
+
 func (a *App) startMCP() {
 	if a.mcpSvc != nil {
 		return

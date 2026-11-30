@@ -121,8 +121,25 @@ func newService(cfg *data.ConfigManager) *Service {
 	return s
 }
 
+var reportedVersion = "1.1.50"
+
+// SetReportedVersion 由应用启动时写入真实版本，避免 MCP 握手里停在旧号。
+func SetReportedVersion(v string) {
+	v = strings.TrimSpace(strings.TrimPrefix(v, "v"))
+	if v != "" {
+		reportedVersion = v
+	}
+}
+
 func appVersion() string {
-	return "1.1.33"
+	return reportedVersion
+}
+
+func registeredToolCount() int {
+	if n := len(toolDescriptions); n > 0 {
+		return n
+	}
+	return len(toolKinds)
 }
 
 const serverInstructions = `你正连接到 FlashShell（本机桌面 Shell 工作台）的 MCP。把用户配置的 SSH 主机以受控方式暴露给你：策略引擎 + 审批队列 + 审计；你永远拿不到凭据明文。
@@ -413,7 +430,7 @@ func (s *Service) GetStatus() Status {
 		StdioPath:      exe,
 		CursorLinked:   cursorOK,
 		TokenCount:     len(s.tokens.List()),
-		ToolCount:      35,
+		ToolCount:      registeredToolCount(),
 		ServerCount:    serverCount,
 		PendingCount:   len(s.approvals.List()),
 		StartedAt:      s.startedAt.Format("2006-01-02 15:04:05"),

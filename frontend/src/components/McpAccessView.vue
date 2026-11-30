@@ -16,7 +16,7 @@
       </div>
       <div class="hub-head-right">
         <div class="stat-group">
-          <span class="stat-num">{{ status.toolCount || 35 }}</span>
+          <span class="stat-num">{{ status.toolCount ?? '—' }}</span>
           <span class="stat-lab">工具</span>
           <span class="stat-sep">/</span>
           <span class="stat-num">{{ status.serverCount ?? 0 }}</span>
@@ -265,6 +265,7 @@
             <el-option label="10.0.0.0/8" value="10.0.0.0/8" />
           </el-select>
           <div class="form-tip">不允许公网 CIDR。HTTP 接入校验 RemoteAddr。</div>
+          <div class="form-tip">主机下拉为全部别名；MCP 工具只会操作 AI 策略非 disabled 的机器。</div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -292,6 +293,7 @@
           >
             <el-option v-for="a in editServerOptions" :key="a" :label="a" :value="a" />
           </el-select>
+          <div class="form-tip">列表为全部主机别名；不选= Token 可见全部。实际 MCP 调用仍受各机「AI 策略」约束（disabled 不会被 list_servers 列出）。</div>
           <div class="form-tip">不轮换 Token 明文；改完立即对后续 MCP 调用生效（Cursor 需 Reload MCP）。</div>
         </el-form-item>
         <el-form-item label="IP 白名单 (CIDR)">
@@ -516,6 +518,9 @@ export default {
     const openEditToken = async (row) => {
       if (!row?.id) return
       try {
+        if (!aliases.value?.length) {
+          aliases.value = (await ListMCPServerAliases().catch(() => [])) || []
+        }
         const fresh = await GetMCPToken(String(row.id))
         editForm.id = fresh.id || row.id
         editForm.name = fresh.name || row.name || ''

@@ -55,6 +55,7 @@ func (s *Service) httpEntry(plain string) map[string]any {
 		headers["Authorization"] = "Bearer " + plain
 	}
 	return map[string]any{
+		"type":    "streamablehttp",
 		"url":     s.httpURL(),
 		"headers": headers,
 	}

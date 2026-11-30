@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -20,10 +21,11 @@ func New(cfg *data.ConfigManager) *Service {
 	return newService(cfg)
 }
 
-// RunStdio 以 stdio 运行 MCP（给 Claude Code / Codex / OpenCode；Cursor 走 HTTP）
+// RunStdio 以 stdio 运行 MCP。桌面应用的 HTTP 已在跑时，转到那个进程，
+// 这样审批弹窗和 SSH 连接池跟界面是同一套；否则本进程自己提供工具。
 func RunStdio() error {
-	if warnDesktopHTTP() {
-		_, _ = fmt.Fprintln(os.Stderr, "检测到桌面 FlashShell MCP HTTP 已在运行。stdio 是独立进程，审批弹窗/SSH 连接池在桌面应用里；Cursor 请走 HTTP 接入。其它客户端若需审批 UI，请保持桌面应用开启。")
+	if err := proxyStdioToDesktop(); err == nil || !errors.Is(err, errDesktopMCPOffline) {
+		return err
 	}
 	cm := data.NewConfigManager("", nil)
 	_, _ = cm.LoadConfig()
