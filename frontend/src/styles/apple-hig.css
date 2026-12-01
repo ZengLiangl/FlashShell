@@ -289,11 +289,27 @@ body,
   }
 }
 
-/* 弹层菜单：从触发点方向展开（transform-origin 由 Element Plus 的 popper 定位决定） */
-.el-popper,
+/* 弹层菜单：从触发点方向展开
+   EP Tooltip 的 popper 类名是 .el-popper.el-tooltip（无 __popper 后缀），勿对其做 transform 动画 */
 .el-dropdown__popper,
-.pane-ctx-menu {
+.el-select__popper,
+.pane-ctx-menu,
+.el-popper:not(.el-tooltip):not([role='tooltip']) {
   animation: fd-popover-in var(--motion-fast) var(--ease-emphasized) both;
+}
+
+.el-popper.el-tooltip,
+.el-popper[role='tooltip'] {
+  animation: fd-tooltip-in var(--motion-fast) var(--ease-standard) both;
+}
+
+@keyframes fd-tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fd-popover-in {
@@ -333,8 +349,11 @@ body,
   }
 
   .el-dialog,
-  .el-popper,
   .el-dropdown__popper,
+  .el-select__popper,
+  .el-popper.el-tooltip,
+  .el-popper[role='tooltip'],
+  .el-popper:not(.el-tooltip):not([role='tooltip']),
   .pane-ctx-menu {
     animation: fd-fade-in 120ms ease both;
   }

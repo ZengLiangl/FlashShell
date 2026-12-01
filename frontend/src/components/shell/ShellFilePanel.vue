@@ -307,7 +307,7 @@
             </template>
           </el-table-column>
           <el-table-column v-if="colVisible.type" prop="type" label="类型" width="70" />
-          <el-table-column v-if="colVisible.mtime" width="150">
+          <el-table-column v-if="colVisible.mtime" width="180">
             <template #header>
               <span class="sortable-th" @click.stop="toggleSort('mtime')">
                 修改时间
@@ -879,7 +879,7 @@ export default {
       if (!ts) return '-'
       const d = new Date(ts * 1000)
       const pad = (n) => String(n).padStart(2, '0')
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}\u00a0${pad(d.getHours())}:${pad(d.getMinutes())}`
     }
 
     const formatOwnerGroup = (row) => {
