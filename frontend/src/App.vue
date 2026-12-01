@@ -382,6 +382,7 @@ export default {
       syncSessions,
       loadMachines: loadShellMachines,
       ensureShellReady,
+      restoreShellSessionsOnStartup,
       connect: connectShell,
       connectLocal: connectLocalShell,
       connectOrReconnect: connectOrReconnectShell,
@@ -714,10 +715,10 @@ export default {
       await scrollTaskOutputToBottom();
     };
 
-    const enterShellMode = async () => {
+    const enterShellMode = async (opts = {}) => {
       shellMounted.value = true;
       activeView.value = 'shell';
-      await ensureShellReady();
+      await ensureShellReady(opts && typeof opts === 'object' ? opts : {});
       await syncSessions();
     };
 
@@ -1569,11 +1570,15 @@ export default {
       // 添加全局键盘事件监听器
       document.addEventListener('keydown', handleKeyDown, true);
 
-      // 新窗口自动连接
+      // 新窗口自动连接；普通启动则按设置后台恢复上次关闭前的终端标签
       App.ConsumePendingConnectMachine?.().then(async (name) => {
         const machineName = String(name || '').trim();
-        if (!machineName) return;
-        await enterShellMode();
+        if (!machineName) {
+          await restoreShellSessionsOnStartup();
+          return;
+        }
+        // 指定机器的窗口只连接该机器，不恢复旧标签
+        await enterShellMode({ skipSessionRestore: true });
         await connectShell(machineName);
       }).catch(() => {});
 

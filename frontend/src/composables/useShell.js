@@ -12,6 +12,7 @@ import {
 } from '../utils/shellOutputBuffer'
 import { remoteConfigName, buildKnownMachineNames } from '../utils/sessionId'
 import { parseHostKeyError } from '../utils/hostKey'
+import { buildShellRestoreTabs } from '../utils/shellSessionRestore'
 
 const SHELL_LAYOUT_KEY = 'flashdock.shell.layout.v1'
 
@@ -599,7 +600,13 @@ export function useShell() {
         tab.connecting = false
         tab.kind = 'local'
       }
-      ElMessage.success(command ? '已打开本机 Shell' : '已打开本机')
+      // 恢复会话时会批量打开本机标签，不逐个弹成功提示
+      if (!sessionRestoreRunning) {
+        // 恢复标签时批量打开本机，避免逐条弹出成功提示
+      if (!sessionRestoreRunning) {
+        ElMessage.success(command ? '已打开本机 Shell' : '已打开本机')
+      }
+      }
       return true
     } catch (error) {
       pruneOrphanLocalPending()
@@ -928,10 +935,129 @@ export function useShell() {
     shellEventsActive = false
   }
 
+  // ===== 会话恢复：重启后恢复关闭前的终端标签 =====
+  /** 落盘防抖：标签频繁变化时只写最后一次 */
+  const SESSION_RESTORE_PERSIST_MS = 600
+  let persistRestoreTimer = null
+  let sessionRestoreDone = false
+  let sessionRestoreRunning = false
+
+  /** 当前标签（按显示顺序）转为待恢复条目；只保留真正打开过的会话 */
+  const buildRestoreTabs = () =>
+    buildShellRestoreTabs(openTabs.value, syncTabOrder(), {
+      isPending: isPendingSession,
+      isLocal: isLocalSession,
+    })
+
+  /**
+   * 记录当前标签，供应用重启后恢复。
+   * 不判断开关：关闭时也保留最新状态，避免开启后恢复出很久以前的旧标签。
+   */
+  const persistSessionRestore = () => {
+    if (persistRestoreTimer) clearTimeout(persistRestoreTimer)
+    persistRestoreTimer = setTimeout(async () => {
+      persistRestoreTimer = null
+      try {
+        await App.SaveShellSessionRestore(buildRestoreTabs())
+      } catch {
+        // 忽略写盘失败，不影响使用
+      }
+    }, SESSION_RESTORE_PERSIST_MS)
+  }
+
+  watch(openTabs, persistSessionRestore, { deep: true })
+  watch(tabOrder, persistSessionRestore, { deep: true })
+
+  const isSessionRestoreEnabled = async () => {
+    try {
+      const cfg = await App.GetSystemSettings()
+      return cfg?.shellSessionRestore === true
+    } catch {
+      return false
+    }
+  }
+
+  /** 重启后恢复关闭前的终端标签（只还原标签、不自动连接，点重新连接或按 Enter 时再连）；返回还原的标签数 */
+  const restoreShellSessions = async () => {
+    if (sessionRestoreDone || sessionRestoreRunning) return 0
+    // 同步占位，避免启动恢复与进入 Shell 的恢复并发执行导致重复开标签
+    sessionRestoreRunning = true
+    try {
+      if (!(await isSessionRestoreEnabled())) {
+        sessionRestoreDone = true
+        return 0
+      }
+      // 已有标签（例如本窗口已连接机器）时不再覆盖
+      if (openTabs.value.length > 0) {
+        sessionRestoreDone = true
+        return 0
+      }
+      let saved = []
+      try {
+        saved = (await App.GetShellSessionRestore()) || []
+      } catch {
+        saved = []
+      }
+      if (!saved.length) {
+        sessionRestoreDone = true
+        return 0
+      }
+
+      const restoredIds = []
+      for (const tab of saved) {
+        const savedId = String(tab.sessionId || '').trim()
+        const configName = String(tab.configName || '').trim() || savedId
+        // 远程标签靠保存的会话 ID 解析机器配置；本机标签用保存的 local ID
+        const sessionId = savedId || configName
+        if (!sessionId) continue
+        if (openTabs.value.some((t) => t.machineName === sessionId)) continue
+        const kind = tab.kind === 'local' || isLocalSession(sessionId) ? 'local' : 'remote'
+        openTabs.value.push({
+          machineName: sessionId,
+          configName: configName || sessionId,
+          tabLabel: tab.tabLabel || (kind === 'local' ? localTabLabel(sessionId) : sessionId),
+          kind,
+          connected: false,
+          connecting: false,
+          everConnected: true,
+          connectedAt: Date.now(),
+          host: '',
+          user: '',
+          isRunning: false,
+          currentCommand: '',
+          lastCwd: String(tab.lastCwd || '').trim(),
+        })
+        ensureTabOrder(sessionId)
+        restoredIds.push(sessionId)
+      }
+      sessionRestoreDone = true
+      // 只还原标签、不做任何连接：保持「已断开」状态供用户手动重连
+      if (restoredIds.length) {
+        activeMachine.value = restoredIds[0]
+        ElMessage.success(`已恢复 ${restoredIds.length} 个终端标签`)
+      }
+      return restoredIds.length
+    } finally {
+      sessionRestoreRunning = false
+    }
+  }
+
+  /** 应用启动（普通窗口）时：按设置后台恢复上次关闭前的终端标签 */
+  const restoreShellSessionsOnStartup = async () => {
+    try {
+      setupShellEvents()
+      await loadMachines()
+    } catch {
+      // 事件/机器列表失败时仍尝试恢复
+    }
+    await restoreShellSessions()
+  }
+
   /** 首次进入 Shell 或需要后台会话同步时调用 */
-  const ensureShellReady = async () => {
+  const ensureShellReady = async (opts = {}) => {
     setupShellEvents()
     await loadMachines()
+    if (!opts?.skipSessionRestore) await restoreShellSessions()
   }
 
   onUnmounted(() => {
@@ -971,6 +1097,7 @@ export function useShell() {
     setupShellEvents,
     teardownShellEvents,
     ensureShellReady,
+    restoreShellSessionsOnStartup,
     updateTabLastCwd,
     isMachineConnected: (name) => isMachineConnected(name, sessions.value),
   }

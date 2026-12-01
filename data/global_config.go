@@ -273,7 +273,7 @@ type GlobalConfig struct {
 	SftpSkipUnchanged *bool `yaml:"sftpSkipUnchanged,omitempty" json:"sftpSkipUnchanged,omitempty"`
 	// SftpTransferMaxConcurrent 全局传输并发数；0/缺省表示 8，范围 1–16
 	SftpTransferMaxConcurrent int `yaml:"sftpTransferMaxConcurrent,omitempty" json:"sftpTransferMaxConcurrent,omitempty"`
-	// ShellSessionRestore 启动时恢复上次打开的 Shell 标签页；nil 表示默认开启
+	// ShellSessionRestore 应用重启后恢复上次关闭前的 Shell 标签页；nil/缺省表示关闭
 	ShellSessionRestore *bool `yaml:"shellSessionRestore,omitempty" json:"shellSessionRestore"`
 	// ShellCursorLineHighlight 终端光标行高亮；nil/缺省表示关闭
 	ShellCursorLineHighlight *bool `yaml:"shellCursorLineHighlight,omitempty" json:"shellCursorLineHighlight"`
@@ -307,9 +307,12 @@ type SftpFileAssociation struct {
 	SystemApp  *SftpSystemApp `yaml:"systemApp,omitempty" json:"systemApp,omitempty"`
 }
 
-// ShellSessionRestoreEnabled 启动时是否恢复 Shell 会话（功能已下线，恒为 false）
+// ShellSessionRestoreEnabled 应用重启后是否恢复 Shell 标签页（默认关闭）
 func ShellSessionRestoreEnabled(cfg *GlobalConfig) bool {
-	return false
+	if cfg == nil || cfg.ShellSessionRestore == nil {
+		return false
+	}
+	return *cfg.ShellSessionRestore
 }
 
 // NormalizeHomeMinimizedZone 校验首页最小化分区

@@ -1539,7 +1539,11 @@ func (a *App) GetSystemSettings() (*data.GlobalConfig, error) {
 			v := true
 			cfg.ShellPasswordAssist = &v
 		}
-		// ShellSessionRestore 已下线：不再默认开启
+		// ShellSessionRestore 默认关闭（nil 显式回填 false，便于前端展示与保存）
+		if cfg.ShellSessionRestore == nil {
+			v := false
+			cfg.ShellSessionRestore = &v
+		}
 		if cfg.ThemeSettings.ShellTabHibernate == nil {
 			v := true
 			cfg.ThemeSettings.ShellTabHibernate = &v
@@ -1599,6 +1603,11 @@ func (a *App) SaveSystemSettings(config *data.GlobalConfig) error {
 	config.ShellTerminalScrollback = normalizeShellTerminalScrollback(config.ShellTerminalScrollback)
 	config.TaskOutputMaxLines = normalizeTaskOutputMaxLines(config.TaskOutputMaxLines)
 	config.ShellCommandHistoryMax = data.NormalizeShellCommandHistoryMax(config.ShellCommandHistoryMax)
+	// ShellSessionRestore 默认关闭：nil 显式落盘为 false，避免旧配置被误判为开启
+	if config.ShellSessionRestore == nil {
+		v := false
+		config.ShellSessionRestore = &v
+	}
 	config.HomeMinimizedZone = data.NormalizeHomeMinimizedZone(config.HomeMinimizedZone)
 	config.AppIconPreset = resolveAppIconPreset(config.AppIconPreset)
 	config.WindowsName = data.NormalizeWindowsName(config.WindowsName)

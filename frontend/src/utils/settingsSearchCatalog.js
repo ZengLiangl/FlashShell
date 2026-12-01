@@ -15,6 +15,7 @@ export const SETTINGS_SEARCH_CATALOG = [
   { id: 'terminal-reconnect', section: 'terminal', label: 'SSH 握手超时', keywords: '连接 超时 timeout' },
   { id: 'terminal-scrollback', section: 'terminal', label: '终端滚动缓冲', keywords: '回滚 行数 scrollback' },
   { id: 'terminal-ascii', section: 'terminal', label: '终端英文输入', keywords: '中文 输入法 ascii' },
+  { id: 'terminal-restore', section: 'terminal', label: '重启后恢复终端标签', keywords: '恢复 标签 tab 重启 restart 会话 session restore' },
   { id: 'sftp-zip', section: 'sftp', label: 'SFTP 目录压缩上传', keywords: 'zip 压缩 上传' },
   { id: 'sftp-sync', section: 'sftp', label: '外置打开自动同步', keywords: '编辑器 回传' },
   { id: 'sftp-skip', section: 'sftp', label: '跳过未变更文件', keywords: '传输 增量' },

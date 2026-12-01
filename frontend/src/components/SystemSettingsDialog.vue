@@ -148,6 +148,15 @@
                                     <span class="system-setting-unit">条</span>
                                 </div>
                             </div>
+                            <div class="system-setting-row" data-settings-id="terminal-restore">
+                                <div class="system-setting-text">
+                                    <span class="system-setting-label">重启后恢复终端标签</span>
+                                    <span class="system-setting-hint">开启后，应用重启时会恢复关闭前的终端标签（本机与 SSH）；标签先保持断开，点击重新连接或按 Enter 后再连接；默认关闭</span>
+                                </div>
+                                <div class="system-setting-control">
+                                    <el-switch v-model="form.shellSessionRestore" size="small" />
+                                </div>
+                            </div>
                                 </div>
                             </div>
                             <div v-show="shellMode !== 'sftp' && shellMode !== 'files'" class="setting-block">
@@ -1188,6 +1197,7 @@ export default {
             shellTerminalScrollback: SHELL_TERMINAL_SCROLLBACK,
             taskOutputMaxLines: TASK_OUTPUT_MAX_LINES,
             shellCommandHistoryMax: SHELL_COMMAND_HISTORY_MAX,
+            shellSessionRestore: false,
             shellLogHighlight: true,
             shellAsciiInput: true,
             shellCursorLineHighlight: false,
@@ -1525,6 +1535,7 @@ theme preview · ${theme.foreground}`
             form.shellTerminalScrollback = clampShellTerminalScrollback(config.shellTerminalScrollback)
             form.taskOutputMaxLines = clampTaskOutputMaxLines(config.taskOutputMaxLines)
             form.shellCommandHistoryMax = clampShellCommandHistoryMax(config.shellCommandHistoryMax)
+            form.shellSessionRestore = config.shellSessionRestore === true
             form.shellLogHighlight = config.shellLogHighlight !== false
             form.shellAsciiInput = config.shellAsciiInput !== false
             form.shellCursorLineHighlight = !!config.shellCursorLineHighlight
@@ -2079,6 +2090,7 @@ theme preview · ${theme.foreground}`
                 config.shellTerminalScrollback = clampShellTerminalScrollback(form.shellTerminalScrollback)
                 config.taskOutputMaxLines = clampTaskOutputMaxLines(form.taskOutputMaxLines)
                 config.shellCommandHistoryMax = clampShellCommandHistoryMax(form.shellCommandHistoryMax)
+                config.shellSessionRestore = !!form.shellSessionRestore
                 config.shellLogHighlight = !!form.shellLogHighlight
                 config.shellAsciiInput = !!form.shellAsciiInput
                 config.shellCursorLineHighlight = !!form.shellCursorLineHighlight
