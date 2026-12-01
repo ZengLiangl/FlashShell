@@ -68,6 +68,7 @@ import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import { WebglAddon } from 'xterm-addon-webgl'
 import { getTerminalSelectionText } from '../../utils/shellSelection'
+import { bindTerminalSelectionHit } from '../../utils/shellTerminalSelectionHit'
 import { rewriteClearScreen, createClearScreenState } from '../../utils/shellClearScreen'
 import { findInTerminalBuffer, selectTerminalMatch, highlightViewportMatches, clearSearchDecorations, buildLogicalLine, collectLogicalLineMatches, matchEndPosition, indexOfSearchMatch } from '../../utils/shellTerminalSearch'
 import 'xterm/css/xterm.css'
@@ -1184,6 +1185,7 @@ export default {
       const fit = new FitAddon()
       terminal.loadAddon(fit)
       terminal.open(terminalRef.value)
+      bindTerminalSelectionHit(terminal)
       term.value = terminal
       fitAddon.value = fit
       // 回放前必须先同步到容器行列，否则满屏日志会先挤在默认 80×24 区域
@@ -1859,6 +1861,12 @@ export default {
 .terminal-host :deep(.xterm-viewport) {
   width: 100% !important;
   height: 100% !important;
+  letter-spacing: 0;
+}
+
+/* 列宽测量节点挂在 body 上，不能继承正文字距，否则格子比字形窄 */
+:global(body > div[style*='-50000px']) {
+  letter-spacing: 0 !important;
 }
 
 .terminal-host :deep(.xterm-viewport) {
