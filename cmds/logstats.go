@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"FlashDock/define"
 	"FlashDock/utils"
@@ -39,12 +40,12 @@ func RegLogStatsCmd() {
 const (
 	logStatsDefaultField     = "message"
 	logStatsDefaultTimeField = "@timestamp"
-	logStatsDefaultPattern   = `统计数量\s*[：:＝=]\s*(-?\d+)`
-	// 对比项日志形如：… - 统计数量2:321
-	logStatsDefaultComparePattern = `统计数量2\s*[：:＝=]\s*(-?\d+)`
-	logStatsDefaultPageSize       = 1000
-	logStatsDefaultMaxDocs        = 200000
-	logStatsDefaultTimeout        = 120 * time.Second
+	// 默认提取「统计数量：N」；查询词本身是简单标签时也匹配「<查询词>：N」
+	logStatsDefaultLabel        = `统计数量`
+	logStatsDefaultCompareLabel = `统计数量2`
+	logStatsDefaultPageSize     = 1000
+	logStatsDefaultMaxDocs      = 200000
+	logStatsDefaultTimeout      = 120 * time.Second
 
 	logStatsDedupDefault   = "message"
 	logStatsDupSampleLimit = 20
@@ -499,6 +500,36 @@ func extractLogStatNumber(pattern *regexp.Regexp, raw string) (int64, bool) {
 	return n, true
 }
 
+// logStatsPatternForQuery 生成默认提取规则：保留「统计数量：N」，
+// 查询词本身是简单标签时再追加「<查询词>：N」（如「对账数据总条数：23235」），
+// 这样 Kibana 地址里的查询词就是日志里的指标名时无需额外传 --pattern。
+func logStatsPatternForQuery(query, defaultLabel string) string {
+	base := defaultLabel + `\s*[：:＝=]\s*(-?\d+)`
+	label := strings.TrimSpace(query)
+	if label == "" || label == defaultLabel || !isLogStatsPlainLabel(label) {
+		return base
+	}
+	return `(?:` + regexp.QuoteMeta(defaultLabel) + `|` + regexp.QuoteMeta(label) + `)\s*[：:＝=]\s*(-?\d+)`
+}
+
+// isLogStatsPlainLabel 判断查询词能否直接当作日志标签：
+// 只允许中英文、数字、下划线、连字符、点、斜杠与空格，避免把 KQL 语法或正则符号当成标签。
+func isLogStatsPlainLabel(s string) bool {
+	runes := []rune(strings.TrimSpace(s))
+	if len(runes) == 0 || len(runes) > 64 {
+		return false
+	}
+	for _, r := range runes {
+		switch {
+		case unicode.IsLetter(r), unicode.IsDigit(r):
+		case r == '_', r == '-', r == '.', r == '/', r == ' ', r == '　':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 // 日志行首时间戳，例如 "2026-11-25 02:00:00.159 ..."
 var leadingTimestampPattern = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,3})?)`)
 
@@ -805,7 +836,7 @@ func parseLogStatsArgs(c []string) (logStatsSpec, error) {
 	}
 
 	if spec.PatternText == "" {
-		spec.PatternText = logStatsDefaultPattern
+		spec.PatternText = logStatsPatternForQuery(spec.Query, logStatsDefaultLabel)
 	}
 	re, err := regexp.Compile(spec.PatternText)
 	if err != nil {
@@ -823,7 +854,7 @@ func parseLogStatsArgs(c []string) (logStatsSpec, error) {
 	// 对比项：给了 --compare 才启用
 	if strings.TrimSpace(spec.CompareQuery) != "" {
 		if spec.ComparePatternText == "" {
-			spec.ComparePatternText = logStatsDefaultComparePattern
+			spec.ComparePatternText = logStatsPatternForQuery(spec.CompareQuery, logStatsDefaultCompareLabel)
 		}
 		cre, err := regexp.Compile(spec.ComparePatternText)
 		if err != nil {
@@ -850,7 +881,8 @@ func logStatsUsage() string {
 		"  区间: 本周/上周/本月/上月/今年/今天/昨天/近7天/近14天/近30天/近2月/近3月/近半年/近1年\n" +
 		"        英文同义 this-week/last-week/this-month/last-month/this-year/today/yesterday/last-7d/last-2m，也支持 last-Nd/last-Nw/last-Nm/last-Ny\n" +
 		"  [--index 索引] [--field message] [--time-field @timestamp] [--time-source message|field]\n" +
-		"  [--pattern 正则] [--compare 对比搜索内容] [--compare-pattern 对比正则]\n" +
+		"  [--pattern 正则] 默认提取「统计数量：N」；查询词是简单标签时也匹配「<查询词>：N」\n" +
+		"  [--compare 对比搜索内容] [--compare-pattern 对比正则]（对比项同样支持查询词标签）\n" +
 		"  [--query-mode phrase|match|term|query_string] [--user 用户:密码] [--api-key KEY]\n" +
 		"  [--es-url http://host:9200] [--insecure] [--page-size 1000] [--max-docs 200000]\n" +
 		"  [--timeout 120s] [--group hour|day] [--desc] [--show-raw] [--summary-only]\n" +
