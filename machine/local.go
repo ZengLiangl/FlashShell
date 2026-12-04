@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"io"
-	"os"
 	"os/exec"
 	"runtime"
 	"strconv"
@@ -66,16 +65,7 @@ func (lr *LocalRunner) executeStep(command, workDir string, output chan<- string
 		lr.sendOutput(output, fmt.Sprintf("工作目录: %s", workDir))
 	}
 
-	env := os.Environ()
-	env = append(env, "LANG=en_US.UTF-8")
-	env = append(env, "LC_ALL=en_US.UTF-8")
-	env = append(env, "LC_CTYPE=en_US.UTF-8")
-	env = append(env, "TERM=xterm-256color")
-	env = append(env, "COLORTERM=truecolor")
-	env = append(env, "FORCE_COLOR=1")
-	env = append(env, "CLICOLOR=1")
-	env = append(env, "CLICOLOR_FORCE=1")
-	cmd.Env = env
+	cmd.Env = buildLocalCommandEnv()
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
