@@ -96,7 +96,9 @@ html.dark {
 /* 首页 rail 激活态（保留 HomePage 既有宽度布局） */
 .home-rail .rail-item {
   position: relative;
-  transition: background-color, border-color, color, box-shadow, opacity, transform var(--motion-fast) var(--ease-standard);
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
 }
 
 .home-rail .rail-item:hover {

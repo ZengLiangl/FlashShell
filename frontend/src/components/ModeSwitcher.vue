@@ -34,16 +34,17 @@
     </button>
 
     <Teleport to="body" :disabled="!compact">
-      <div
-        v-show="showPanel"
-        class="mode-picker"
-        :class="{ 'is-floating': compact }"
-        :style="compact ? floatStyle : undefined"
-        role="menu"
-        aria-label="任务与 Shell"
-        @mouseenter="onHostEnter"
-        @mouseleave="onHostLeave"
-      >
+      <Transition name="fd-menu">
+        <div
+          v-if="showPanel"
+          class="mode-picker"
+          :class="{ 'is-floating': compact }"
+          :style="compact ? floatStyle : undefined"
+          role="menu"
+          aria-label="任务与 Shell"
+          @mouseenter="onHostEnter"
+          @mouseleave="onHostLeave"
+        >
         <div class="mode-picker-section">
           <div class="mode-picker-head">
             <el-icon :size="13"><Folder /></el-icon>
@@ -102,6 +103,7 @@
           </button>
         </div>
       </div>
+      </Transition>
     </Teleport>
   </div>
 </template>
@@ -383,16 +385,21 @@ export default {
 <style>
 /* Teleport 到 body 后需非 scoped */
 .mode-picker {
-  min-width: 220px;
-  max-width: 280px;
+  min-width: 224px;
+  max-width: 284px;
   max-height: min(420px, 70vh);
   overflow: auto;
   padding: 6px;
-  border-radius: 10px;
-  border: 1px solid var(--app-border);
-  background: var(--app-card-bg, var(--app-panel-bg));
-  box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent);
+  border-radius: var(--radius-xl, 12px);
+  border: 1px solid var(--material-hairline, var(--app-border));
+  background: var(--material-popover-bg, var(--app-card-bg, var(--app-panel-bg)));
+  backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 12px 32px -8px color-mix(in oklch, #000 26%, transparent);
   box-sizing: border-box;
+  transform-origin: top right;
 }
 
 .mode-picker.is-floating {
@@ -410,7 +417,7 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 4px 8px 6px;
-  font-size: 11px;
+  font-size: var(--type-footnote-size, 11px);
   font-weight: 600;
   color: var(--app-text-muted);
 }
@@ -420,7 +427,8 @@ export default {
   min-width: 16px;
   padding: 0 5px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: var(--type-caption-size, 10.5px);
+  font-variant-numeric: tabular-nums;
   line-height: 16px;
   text-align: center;
   color: var(--app-text-secondary);
@@ -429,7 +437,7 @@ export default {
 
 .mode-picker-empty {
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   color: var(--app-text-muted);
 }
 
@@ -444,10 +452,12 @@ export default {
   border-radius: var(--radius-md, 8px);
   background: transparent;
   color: var(--app-text);
-  font-size: 12px;
+  font-size: var(--type-body-size, 13px);
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
+  transition: background-color var(--motion-instant, 90ms) var(--ease-out, ease),
+    color var(--motion-instant, 90ms) var(--ease-out, ease);
 }
 
 .mode-picker-item:hover {

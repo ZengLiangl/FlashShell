@@ -400,6 +400,9 @@ export default {
       toggleSplitSession,
       reorderTabs,
       updateTabLastCwd,
+      findTabsForMachine,
+      syncTabsForEditedMachine,
+      reconnectMachineTabs,
     } = useShell();
     const hostKeyDialogVisible = computed({
       get: () => !!pendingHostKey.value,
@@ -902,13 +905,25 @@ export default {
     };
 
     const openShellMachineEdit = async (machine) => {
-      machineAsideMachine.value = machine || null;
-      machineAsideOpen.value = true;
       await loadShellMachines();
+      const target =
+        (machine?.id && shellMachines.value.find((m) => m.id === machine.id)) ||
+        (machine?.name && shellMachines.value.find((m) => m.name === machine.name)) ||
+        machine ||
+        null;
+      machineAsideMachine.value = target;
+      machineAsideOpen.value = true;
     };
 
     const onAsideConnect = async (machineName) => {
       machineAsideOpen.value = false;
+      const connectedTabs = findTabsForMachine(machineName).filter((t) => t.connected || t.connecting);
+      if (connectedTabs.length) {
+        activeView.value = 'shell';
+        await ensureShellReady();
+        await reconnectMachineTabs(machineName);
+        return;
+      }
       await openShellAndConnect(machineName);
     };
 
@@ -938,8 +953,27 @@ export default {
       }
     };
 
-    const onMachinesChanged = async () => {
+    const onMachinesChanged = async (payload) => {
       await loadShellMachines();
+      if (payload?.action !== 'update') return;
+      syncTabsForEditedMachine(payload);
+      if (payload.viaSaveAndConnect) return;
+      const targetName = payload.newName || payload.oldName;
+      const connectedTabs = findTabsForMachine(targetName).filter((t) => t.connected);
+      if (!connectedTabs.length) return;
+      try {
+        const msg = connectedTabs.length > 1
+          ? `机器「${targetName}」当前有 ${connectedTabs.length} 个已连接会话，是否立即断开并使用最新配置重连？`
+          : `机器「${targetName}」当前已连接，是否立即断开并使用最新配置重连？`;
+        await ElMessageBox.confirm(msg, '重新连接', {
+          confirmButtonText: '立即重连',
+          cancelButtonText: '稍后手动',
+          type: 'info',
+        });
+        await reconnectMachineTabs(targetName);
+      } catch {
+        // 用户选择稍后手动重连
+      }
     };
 
     // 切换 SubProject 展开状态
@@ -2169,6 +2203,20 @@ export default {
   width: 100%;
 }
 
+.view.home.active,
+.view.audit.active {
+  animation: fd-view-fade 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+@keyframes fd-view-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .view.audit {
   flex: 1;
   min-height: 0;
@@ -2528,8 +2576,8 @@ export default {
 }
 
 .machine-config-container .el-table th {
-  background-color: #f5f7fa;
-  color: #606266;
+  background-color: var(--surface-2, var(--app-panel-bg));
+  color: var(--fg-2, var(--app-text-secondary));
   font-weight: 600;
 }
 
@@ -2544,7 +2592,7 @@ export default {
 
 .machine-config-container .el-form-item__label {
   font-weight: 500;
-  color: #606266;
+  color: var(--fg-2, var(--app-text-secondary));
 }
 
 .machine-config-container .el-input,
@@ -2557,7 +2605,7 @@ export default {
 }
 
 .machine-config-container .el-divider__text {
-  color: #909399;
+  color: var(--muted, var(--app-text-muted));
   font-weight: 500;
 }
 
@@ -2591,8 +2639,8 @@ export default {
 }
 
 .workpath-config-container .el-table th {
-  background-color: #f5f7fa;
-  color: #606266;
+  background-color: var(--surface-2, var(--app-panel-bg));
+  color: var(--fg-2, var(--app-text-secondary));
   font-weight: 600;
 }
 
@@ -2602,18 +2650,18 @@ export default {
 
 /* 使用说明样式 */
 .usage-info {
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 6px;
+  background: var(--surface-2, var(--app-panel-bg));
+  border: 1px solid var(--border, var(--app-border));
+  border-radius: var(--radius-md, 8px);
   padding: 12px;
   margin-top: 8px;
 }
 
 .usage-info p {
   margin: 4px 0;
-  font-size: 12px;
-  color: #606266;
-  line-height: 1.4;
+  font-size: var(--type-callout-size, 12px);
+  color: var(--fg-2, var(--app-text-secondary));
+  line-height: 1.45;
 }
 
 .usage-info p:first-child {
@@ -2624,60 +2672,85 @@ export default {
   margin-bottom: 0;
 }
 
-/* 过渡动画样式 */
+/* 过渡动画样式（仅动画合成层 opacity / transform，严禁 transition: all 与 scale(0)） */
 /* 进度条区域滑入滑出动画 */
-.progress-slide-enter-active,
+.progress-slide-enter-active {
+  transition:
+    opacity var(--motion-base, 200ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--motion-base, 200ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1));
+  transform-origin: top center;
+}
+
 .progress-slide-leave-active {
-  transition: all 0.3s ease-in-out;
-  transform-origin: top;
+  transition:
+    opacity var(--motion-exit, 140ms) var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform var(--motion-exit, 140ms) var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
+  transform-origin: top center;
 }
 
-.progress-slide-enter-from {
-  opacity: 0;
-  transform: translateY(-20px) scaleY(0);
-}
-
+.progress-slide-enter-from,
 .progress-slide-leave-to {
   opacity: 0;
-  transform: translateY(-10px) scaleY(0);
+  transform: translateY(-6px) scaleY(0.96);
 }
 
 /* 命令状态淡入淡出动画 */
-.command-fade-enter-active,
+.command-fade-enter-active {
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
 .command-fade-leave-active {
-  transition: all 0.2s ease-in-out;
+  transition:
+    opacity 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
 }
 
 .command-fade-enter-from {
   opacity: 0;
-  transform: translateY(5px);
+  transform: translateY(4px);
 }
 
 .command-fade-leave-to {
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateY(-3px);
 }
 
 /* 状态栏状态切换动画 */
-.status-fade-enter-active,
+.status-fade-enter-active {
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
 .status-fade-leave-active {
-  transition: all 0.25s ease-in-out;
+  transition:
+    opacity 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
 }
 
 .status-fade-enter-from {
   opacity: 0;
-  transform: translateX(-10px) scale(0.95);
+  transform: translateX(-6px) scale(0.97);
 }
 
 .status-fade-leave-to {
   opacity: 0;
-  transform: translateX(10px) scale(0.95);
+  transform: translateX(6px) scale(0.97);
 }
 
 /* 项目信息淡入淡出动画 */
-.project-fade-enter-active,
+.project-fade-enter-active {
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
 .project-fade-leave-active {
-  transition: all 0.2s ease-in-out;
+  transition:
+    opacity 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
 }
 
 .project-fade-enter-from {
@@ -2691,19 +2764,22 @@ export default {
 }
 
 /* 按钮滑入滑出动画 */
-.button-slide-enter-active,
+.button-slide-enter-active {
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--motion-fast, 150ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
 .button-slide-leave-active {
-  transition: all 0.2s ease-in-out;
+  transition:
+    opacity 120ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform 120ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
 }
 
-.button-slide-enter-from {
-  opacity: 0;
-  transform: translateX(20px);
-}
-
+.button-slide-enter-from,
 .button-slide-leave-to {
   opacity: 0;
-  transform: translateX(20px);
+  transform: translateX(10px) scale(0.96);
 }
 
 /* 拖拽手柄样式 */

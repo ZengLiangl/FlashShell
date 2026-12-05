@@ -2665,7 +2665,7 @@ export default {
 .file-body-clip {
   overflow: hidden;
   flex-shrink: 0;
-  transition: height 220ms var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition: height var(--motion-slow, 240ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
 }
 
 .shell-file-panel.is-height-dragging .file-body-clip {
@@ -2864,7 +2864,7 @@ export default {
 
 .search-close:hover {
   color: var(--danger);
-  background: rgba(245, 108, 108, 0.12);
+  background: var(--danger-soft, color-mix(in oklch, var(--danger) 14%, transparent));
 }
 
 .cwd-input {
@@ -2889,26 +2889,34 @@ export default {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% + 2px);
+  top: calc(100% + 4px);
   z-index: 30;
   margin: 0;
-  padding: var(--space-2) 0;
+  padding: 5px;
   list-style: none;
   max-height: 220px;
   overflow: auto;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--app-border, var(--border));
-  background: var(--app-card-bg, #fff);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-lg, 10px);
+  border: 1px solid var(--material-hairline, var(--app-border));
+  background: var(--material-popover-bg, var(--app-card-bg, #fff));
+  backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 12px 32px -8px color-mix(in oklch, #000 24%, transparent);
+  transform-origin: top center;
+  animation: fd-popover-in var(--motion-fast, 150ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
 .path-suggest li {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm, 6px);
   cursor: pointer;
   font-size: var(--type-callout-size);
+  transition: background-color var(--motion-instant, 90ms) var(--ease-out, ease);
 }
 
 .path-suggest li.active,
@@ -3005,9 +3013,13 @@ export default {
   height: 28px;
 }
 
-.tree-pane :deep(.el-tree-node__content:focus),
+.tree-pane :deep(.el-tree-node__content:focus) {
+  outline: none;
+}
+
 .tree-pane :deep(.el-tree-node__content:focus-visible) {
   outline: none;
+  box-shadow: var(--focus-ring-tight);
 }
 
 .tree-pane :deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
@@ -3087,20 +3099,28 @@ export default {
   position: fixed;
   z-index: 5000;
   margin: 0;
-  padding: var(--space-2) 0;
+  padding: 5px;
   list-style: none;
-  min-width: 140px;
-  background: var(--app-card-bg);
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  min-width: 148px;
+  background: var(--material-popover-bg, var(--app-card-bg));
+  backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  border-radius: var(--radius-lg, 10px);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 12px 32px -8px color-mix(in oklch, #000 26%, transparent);
+  animation: fd-popover-in var(--motion-fast, 140ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
 .ctx-menu li {
-  padding: var(--space-4) var(--space-5);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm, 6px);
   font-size: var(--type-body-size);
   color: var(--app-text);
   cursor: pointer;
+  transition: background-color var(--motion-instant, 90ms) var(--ease-standard, ease),
+    color var(--motion-instant, 90ms) var(--ease-standard, ease);
 }
 
 .ctx-menu li:hover {
@@ -3151,15 +3171,21 @@ export default {
   left: 100%;
   top: -4px;
   margin: 0 0 0 var(--space-1);
-  padding: var(--space-2) 0;
+  padding: 5px;
   list-style: none;
   min-width: 200px;
   max-width: 360px;
-  background: var(--app-card-bg);
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  background: var(--material-popover-bg, var(--app-card-bg));
+  backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  border-radius: var(--radius-lg, 10px);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 12px 32px -8px color-mix(in oklch, #000 26%, transparent);
   z-index: 5001;
+  transform-origin: top left;
+  animation: fd-popover-in var(--motion-fast, 150ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
 .ctx-submenu li {

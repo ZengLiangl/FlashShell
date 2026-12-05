@@ -43,16 +43,29 @@
           <TextOverflowTooltip :text="formatAddr(row)" text-class="ml-addr" />
         </div>
         <div class="ml-side-meta">
-          <span class="ml-meta-time" :title="formatAbsolute(row.lastConnectedAt)">{{ formatRelative(row.lastConnectedAt) }}</span>
-          <span class="ml-meta-count">{{ row.connectCount || 1 }} 次</span>
-          <button
-            type="button"
-            class="ml-icon-btn is-danger"
-            title="删除"
-            @click.stop="$emit('remove', row)"
-          >
-            <el-icon :size="14"><Close /></el-icon>
-          </button>
+          <div class="ml-meta-text">
+            <span class="ml-meta-time" :title="formatAbsolute(row.lastConnectedAt)">{{ formatRelative(row.lastConnectedAt) }}</span>
+            <span class="ml-meta-count">{{ row.connectCount || 1 }} 次</span>
+          </div>
+          <div class="ml-side-actions" @click.stop>
+            <button
+              v-if="findMachine(row)"
+              type="button"
+              class="ml-icon-btn"
+              title="编辑配置"
+              @click="$emit('edit-machine', findMachine(row))"
+            >
+              <el-icon :size="14"><Setting /></el-icon>
+            </button>
+            <button
+              type="button"
+              class="ml-icon-btn is-danger"
+              title="删除"
+              @click="$emit('remove', row)"
+            >
+              <el-icon :size="14"><Close /></el-icon>
+            </button>
+          </div>
         </div>
       </li>
     </ul>
@@ -61,15 +74,16 @@
 
 <script>
 import { computed } from 'vue'
-import { Close, Monitor } from '@element-plus/icons-vue'
+import { Close, Monitor, Setting } from '@element-plus/icons-vue'
 import { formatMachineAddr } from '../../utils/machineGroups'
 import TextOverflowTooltip from '../TextOverflowTooltip.vue'
 
 export default {
   name: 'ShellHistoryList',
-  components: { Close, Monitor, TextOverflowTooltip },
+  components: { Close, Monitor, Setting, TextOverflowTooltip },
   props: {
     records: { type: Array, default: () => [] },
+    machines: { type: Array, default: () => [] },
     sessions: { type: Array, default: () => [] },
     workspaceSessions: { type: Array, default: () => [] },
     keyword: { type: String, default: '' },
@@ -77,13 +91,26 @@ export default {
     headLabel: { type: String, default: '最近连接' },
     embedded: { type: Boolean, default: false },
   },
-  emits: ['connect', 'clear', 'remove'],
+  emits: ['connect', 'clear', 'remove', 'edit-machine'],
   setup(props, { emit }) {
     // 加入连接时间，避免同一机器残留多条时 key 冲突导致 DOM 复用
     const rowKey = (row) =>
       `${row.machineId || ''}:${row.machineName || ''}:${row.host || ''}:${row.lastConnectedAt || ''}`
 
     const formatAddr = (row) => formatMachineAddr(row)
+
+    const findMachine = (row) => {
+      const list = props.machines || []
+      if (!list.length || !row) return null
+      if (row.machineId) {
+        const byId = list.find((m) => m.id === row.machineId)
+        if (byId) return byId
+      }
+      if (row.machineName) {
+        return list.find((m) => m.name === row.machineName) || null
+      }
+      return null
+    }
 
     const isConnected = (name) =>
       (props.sessions || []).some((s) => s.machineName === name && s.connected)
@@ -131,6 +158,7 @@ export default {
       filtered,
       rowKey,
       formatAddr,
+      findMachine,
       isConnected,
       isOpen,
       formatRelative,

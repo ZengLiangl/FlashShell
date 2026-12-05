@@ -46,7 +46,13 @@
         </div>
       </div>
 
-      <div v-if="!isSearching" class="picker-segment" role="tablist">
+      <div
+        v-if="!isSearching"
+        class="picker-segment has-thumb"
+        :style="{ '--seg-idx': activeTab === 'history' ? 1 : activeTab === 'machines' ? 2 : 0 }"
+        role="tablist"
+      >
+        <span class="picker-segment-thumb" aria-hidden="true" />
         <button
           type="button"
           class="picker-segment-btn"
@@ -105,20 +111,31 @@
                 <span class="picker-search-section-title">{{ item.title }}</span>
                 <span v-if="item.count != null" class="picker-search-section-count">{{ item.count }}</span>
               </div>
-              <button
+              <div
                 v-else
-                type="button"
+                role="button"
+                tabindex="0"
                 class="picker-nav-item"
                 :class="{ selected: i === selectedIdx }"
                 @mouseenter="selectedIdx = i"
                 @click="runItem(item)"
+                @keydown.enter.prevent="runItem(item)"
               >
                 <span class="picker-nav-kind">{{ item.kindLabel }}</span>
                 <span class="picker-nav-main">
                   <span class="picker-nav-title">{{ item.title }}</span>
                   <span v-if="item.subtitle" class="picker-nav-sub">{{ item.subtitle }}</span>
                 </span>
-              </button>
+                <button
+                  v-if="item.machine"
+                  type="button"
+                  class="ml-icon-btn picker-nav-edit-btn"
+                  title="编辑配置"
+                  @click.stop="onEditMachine(item.machine)"
+                >
+                  <el-icon :size="14"><Setting /></el-icon>
+                </button>
+              </div>
             </template>
           </div>
         </div>
@@ -135,21 +152,32 @@
             <el-button size="small" type="primary" @click="onAddLocal">打开本机终端</el-button>
           </div>
           <div v-else class="picker-nav-scroll" ref="listScrollRef">
-            <button
+            <div
               v-for="(item, i) in sessionNavItems"
               :key="item.id"
-              type="button"
+              role="button"
+              tabindex="0"
               class="picker-nav-item"
               :class="{ selected: i === selectedIdx }"
               @mouseenter="selectedIdx = i"
               @click="runItem(item)"
+              @keydown.enter.prevent="runItem(item)"
             >
               <span class="picker-nav-kind">{{ item.kindLabel }}</span>
               <span class="picker-nav-main">
                 <span class="picker-nav-title">{{ item.title }}</span>
                 <span v-if="item.subtitle" class="picker-nav-sub">{{ item.subtitle }}</span>
               </span>
-            </button>
+              <button
+                v-if="item.machine"
+                type="button"
+                class="ml-icon-btn picker-nav-edit-btn"
+                title="编辑配置"
+                @click.stop="onEditMachine(item.machine)"
+              >
+                <el-icon :size="14"><Setting /></el-icon>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -169,12 +197,14 @@
           <ShellHistoryList
             v-else-if="historyFiltered.length"
             :records="historyRecords"
+            :machines="machines"
             :sessions="sessions"
             :workspace-sessions="workspaceSessions"
             :keyword="keyword"
             :show-head="false"
             embedded
             @connect="onConnect"
+            @edit-machine="onEditMachine"
             @remove="(row) => $emit('remove-history', row)"
           />
 
@@ -220,7 +250,7 @@
 
 <script>
 import { computed, ref, watch, nextTick, onMounted } from 'vue'
-import { Monitor, Plus, Search, Clock, List } from '@element-plus/icons-vue'
+import { Monitor, Plus, Search, Clock, List, Setting } from '@element-plus/icons-vue'
 import * as App from '../../../wailsjs/go/app/App'
 import {
   machineMatchesKeyword,
@@ -228,6 +258,7 @@ import {
   collectMachineTags,
   formatMachineAddr,
 } from '../../utils/machineGroups'
+import { remoteConfigName, buildKnownMachineNames } from '../../utils/sessionId'
 import { DEFAULT_SHORTCUTS, formatShortcut } from '../../utils/shortcuts'
 import MachineConnectList from './MachineConnectList.vue'
 import ShellHistoryList from './ShellHistoryList.vue'
@@ -258,7 +289,7 @@ const writeLastPickerTab = (tab) => {
 
 export default {
   name: 'ShellMachinePickerDialog',
-  components: { MachineConnectList, ShellHistoryList, Search, Clock, List, Monitor },
+  components: { MachineConnectList, ShellHistoryList, Search, Clock, List, Monitor, Setting },
   props: {
     modelValue: { type: Boolean, default: false },
     machines: { type: Array, default: () => [] },
@@ -386,6 +417,24 @@ export default {
       return out
     })
 
+    const findMachineByRef = ({ machineId = '', name = '' } = {}) => {
+      const list = props.machines || []
+      if (machineId) {
+        const byId = list.find((m) => m.id === machineId)
+        if (byId) return byId
+      }
+      const targetName = String(name || '').trim()
+      if (!targetName) return null
+      return list.find((m) => m.name === targetName) || null
+    }
+
+    const resolveSessionMachine = (s) => {
+      if (!s || isLocalSession(s)) return null
+      const known = buildKnownMachineNames(props.machines || [])
+      const cfg = s.configName || remoteConfigName(s.machineName, known)
+      return findMachineByRef({ name: cfg })
+    }
+
     const makeSessionItem = (s) => ({
       id: `sess-${s.machineName}`,
       kind: 'session',
@@ -394,6 +443,7 @@ export default {
       subtitle: s.configName && s.configName !== s.machineName
         ? s.configName
         : (s.connected ? '点击聚焦' : '点击聚焦并重连'),
+      machine: resolveSessionMachine(s),
       run: () => {
         visibleProxy.value = false
         emit('focus-session', s.machineName)
@@ -451,6 +501,7 @@ export default {
               row.user && row.host ? `${row.user}@${row.host}` : (row.host || row.user || ''),
               row.port ? `:${row.port}` : '',
             ].join('') || '点击连接',
+            machine: findMachineByRef({ machineId: row.machineId, name: row.machineName }),
             run: () => onConnect(row.machineName),
           })
         })
@@ -465,6 +516,7 @@ export default {
             kindLabel: '机器',
             title: m.name,
             subtitle: [formatMachineAddr(m), tags.join(' · ')].filter(Boolean).join(' | '),
+            machine: m,
             run: () => onConnect(m.name),
           })
         })
@@ -547,6 +599,11 @@ export default {
     const onConnect = (name) => {
       emit('connect', name)
       visibleProxy.value = false
+    }
+
+    const onEditMachine = (machine) => {
+      if (!machine) return
+      emit('edit-machine', machine)
     }
 
     const runItem = (item) => {
@@ -647,6 +704,7 @@ export default {
       machinesPaneHint,
       searchPaneHint,
       onConnect,
+      onEditMachine,
       onAddLocal,
       onLocalShellCommand,
       localShellOptions,
@@ -669,48 +727,69 @@ export default {
 }
 
 .picker-shortcut-hint {
-  font-size: 11px;
+  font-size: var(--type-caption-size, 11px);
   color: var(--app-text-muted, #909399);
   padding-right: 4px;
   white-space: nowrap;
 }
 
 .picker-segment {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
-  padding: 4px;
+  gap: 4px;
+  padding: 3px;
   border-radius: var(--app-radius-lg, 10px);
-  background: color-mix(in srgb, var(--app-panel-bg, #f5f7fa) 88%, transparent);
+  background: color-mix(in oklch, var(--surface-2, var(--app-inset-bg)) 92%, transparent);
   border: 1px solid var(--app-border, #e4e7ed);
 }
 
+.picker-segment-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px - 8px) / 3);
+  border-radius: var(--app-radius-md, 8px);
+  background: var(--surface, var(--app-card-bg, #fff));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 1px 4px oklch(0% 0 0 / 0.08);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(calc(var(--seg-idx, 0) * (100% + 4px)), 0, 0);
+  transition: transform 220ms var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
 .picker-segment-btn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 32px;
   padding: 0 10px;
   border: none;
   border-radius: var(--app-radius-md, 8px);
-  background: transparent;
+  background: transparent !important;
   color: var(--app-text-secondary, #606266);
-  font-size: 13px;
+  font-size: var(--type-chrome-size, 13px);
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: color var(--motion-fast, 150ms) var(--ease-out, ease),
+    transform var(--motion-fast, 150ms) var(--ease-out, ease);
 }
 
 .picker-segment-btn:hover {
   color: var(--app-text, #303133);
-  background: color-mix(in srgb, var(--app-card-bg, #fff) 70%, transparent);
 }
 
 .picker-segment-btn.active {
   color: var(--app-accent-color, #409eff);
-  background: var(--app-card-bg, #fff);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+  box-shadow: none !important;
 }
 
 .picker-segment-label {
@@ -721,7 +800,7 @@ export default {
   min-width: 18px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--type-caption-size, 11px);
   line-height: 1.2;
   font-weight: 600;
   color: var(--app-text-muted, #909399);
@@ -762,7 +841,7 @@ export default {
 }
 
 .picker-pane-hint {
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   color: var(--app-text-muted, #909399);
   line-height: 1.4;
 }
@@ -772,14 +851,14 @@ export default {
   border: none;
   background: transparent;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   color: var(--app-text-muted, #909399);
   cursor: pointer;
-  transition: color 0.12s ease;
+  transition: color var(--motion-instant, 90ms) var(--ease-out, ease);
 }
 
 .picker-clear-btn:hover {
-  color: #f56c6c;
+  color: var(--danger, var(--el-color-danger));
 }
 
 .picker-pane-body {
@@ -830,9 +909,10 @@ export default {
 
 .picker-nav-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-5, 12px);
   width: 100%;
+  box-sizing: border-box;
   text-align: left;
   border: none;
   border-radius: var(--app-radius-md, 8px);
@@ -847,10 +927,22 @@ export default {
   background: var(--app-accent-bg, color-mix(in srgb, var(--app-accent-color, #409eff) 12%, transparent));
 }
 
+.picker-nav-edit-btn {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.picker-nav-item:hover .picker-nav-edit-btn,
+.picker-nav-item:focus-within .picker-nav-edit-btn,
+.picker-nav-edit-btn:focus-visible {
+  opacity: 1;
+}
+
 .picker-nav-kind {
   flex-shrink: 0;
   margin-top: 2px;
-  font-size: 10px;
+  font-size: var(--type-caption-size, 10.5px);
   line-height: 1;
   padding: 4px 6px;
   border-radius: 999px;
@@ -868,13 +960,15 @@ export default {
 }
 
 .picker-nav-title {
-  font-size: 13px;
+  font-size: var(--type-headline-size, 13px);
+  line-height: var(--type-headline-line, 1.36);
   font-weight: 600;
   color: var(--app-text);
 }
 
 .picker-nav-sub {
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
+  line-height: var(--type-callout-line, 1.36);
   color: var(--app-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;

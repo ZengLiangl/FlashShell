@@ -92,20 +92,21 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 12px 4px 14px;
+  padding: 4px 14px;
   border-top: 1px solid var(--shell-chrome-border);
   background: var(--shell-chrome-bg-2);
   color: var(--shell-chrome-muted);
   width: 100%;
   gap: 12px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--type-footnote-size, 11.5px);
+  line-height: var(--type-footnote-line, 1.3);
 }
 
 .status-left {
   display: flex;
   align-items: center;
-  gap: var(--space-5, 12px);
+  gap: var(--space-4, 8px);
   flex: 1;
   min-width: 0;
   min-height: 28px;
@@ -125,10 +126,12 @@ export default {
   box-sizing: border-box;
   height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: var(--type-callout-size, 12px);
   font-weight: 500;
+  letter-spacing: var(--type-callout-track, 0);
   line-height: 26px;
-  border-radius: 8px;
+  border-radius: var(--radius-md, 8px);
   flex-shrink: 0;
 }
 
@@ -141,7 +144,7 @@ export default {
 }
 
 .app-info {
-  font-size: 12px;
+  font-size: var(--type-footnote-size, 11.5px);
   color: var(--shell-chrome-muted);
   flex-shrink: 0;
 }

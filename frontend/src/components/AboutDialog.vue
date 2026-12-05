@@ -588,9 +588,9 @@ export default {
 .update-banner {
     padding: 12px 14px;
     margin-bottom: 8px;
-    border-radius: 10px;
-    border: 1px solid color-mix(in srgb, #e6a23c 45%, var(--app-border, #e4e7ed));
-    background: color-mix(in srgb, #e6a23c 10%, transparent);
+    border-radius: var(--radius-lg, 10px);
+    border: 1px solid color-mix(in oklch, var(--warning) 42%, var(--border));
+    background: color-mix(in oklch, var(--warning) 9%, transparent);
 }
 
 .update-banner-title {
@@ -625,18 +625,18 @@ export default {
 
 .download-msg {
     margin-top: 8px;
-    font-size: 12px;
-    color: #67c23a;
+    font-size: var(--type-callout-size, 12px);
+    color: var(--success, var(--el-color-success));
     line-height: 1.4;
     word-break: break-all;
 }
 
 .download-msg.err {
-    color: #f56c6c;
+    color: var(--danger, var(--el-color-danger));
 }
 
 .download-msg.paused {
-    color: #e6a23c;
+    color: var(--warning, var(--el-color-warning));
 }
 
 .release-section {
@@ -746,8 +746,8 @@ export default {
 
 .update-ok {
     margin-bottom: 2px;
-    font-size: 13px;
-    color: #67c23a;
+    font-size: var(--type-body-size, 13px);
+    color: var(--success, var(--el-color-success));
 }
 
 .dialog-footer {

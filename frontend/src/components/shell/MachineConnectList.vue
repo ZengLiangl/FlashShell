@@ -28,9 +28,9 @@
         </el-icon>
       </button>
       <div
+        v-if="needsVirtual(group.machines)"
         v-show="isGroupExpanded(group.name)"
-        class="ml-list-scroll"
-        :class="{ 'is-virtual': needsVirtual(group.machines) }"
+        class="ml-list-scroll is-virtual"
         @scroll="onListScroll($event, group.name)"
       >
         <ul
@@ -74,9 +74,15 @@
             </div>
             <div class="ml-side" :class="{ 'ml-side--meta': variant === 'cards' }" @click.stop>
               <template v-if="variant === 'cards'">
-                <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge">{{ sessionCount(machine.name) }} 会话</span>
-                <span v-else-if="machineConnecting(machine.name)" class="ml-card-badge is-accent">连接中</span>
-                <span v-else class="ml-card-badge is-muted">未连接</span>
+                <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge is-live">
+                  <span class="ml-card-badge-dot" aria-hidden="true" />{{ sessionCount(machine.name) }} 会话
+                </span>
+                <span v-else-if="machineConnecting(machine.name)" class="ml-card-badge is-accent is-connecting">
+                  <span class="ml-card-badge-dot" aria-hidden="true" />连接中
+                </span>
+                <span v-else class="ml-connect-hint" aria-hidden="true">
+                  <el-icon :size="13"><Right /></el-icon>
+                </span>
               </template>
               <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
                 <el-icon :size="14"><Setting /></el-icon>
@@ -84,6 +90,71 @@
             </div>
           </li>
         </ul>
+      </div>
+      <div
+        v-else
+        class="fd-collapse-grid"
+        :class="{ 'is-open': isGroupExpanded(group.name) }"
+        :inert="!isGroupExpanded(group.name) || undefined"
+      >
+        <div class="fd-collapse-inner">
+          <ul
+            class="ml-list"
+            :class="{ 'ml-list--grid': layout === 'grid' }"
+            role="listbox"
+          >
+            <li
+              v-for="machine in group.machines"
+              :key="machine.id || machine.name"
+              class="ml-item"
+              :class="{
+                connected: isConnected(machine.name),
+                connecting: machineConnecting(machine.name),
+                'is-context-target': showContextMenu && isContextTarget(machine),
+              }"
+              role="option"
+              :tabindex="isGroupExpanded(group.name) ? 0 : -1"
+              @click="onConnect(machine)"
+              @keydown.enter.prevent="onConnect(machine)"
+              @contextmenu.prevent="onItemContextMenu($event, machine)"
+            >
+              <div class="ml-machine-icon" aria-hidden="true">
+                <span v-if="hostIconText(machine)" class="ml-machine-emoji">{{ hostIconText(machine) }}</span>
+                <el-icon v-else :size="variant === 'cards' ? 18 : 16"><Monitor /></el-icon>
+              </div>
+              <div class="ml-body">
+                <div class="ml-line">
+                  <span class="ml-name">{{ machine.name }}</span>
+                  <el-icon v-if="machine.pinned" class="ml-pin" :size="12" title="已置顶"><StarFilled /></el-icon>
+                  <template v-if="variant !== 'cards'">
+                    <span v-if="sessionCount(machine.name) > 0" class="ml-badge">{{ sessionCount(machine.name) }} 会话</span>
+                    <span v-else-if="machineConnecting(machine.name)" class="ml-badge connecting">连接中</span>
+                  </template>
+                </div>
+                <div class="ml-addr">{{ formatMachineAddr(machine) }}</div>
+                <div v-if="machineTags(machine).length" class="ml-tags">
+                  <span v-for="t in machineTags(machine)" :key="t" class="ml-tag">{{ t }}</span>
+                </div>
+              </div>
+              <div class="ml-side" :class="{ 'ml-side--meta': variant === 'cards' }" @click.stop>
+                <template v-if="variant === 'cards'">
+                  <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge is-live">
+                    <span class="ml-card-badge-dot" aria-hidden="true" />{{ sessionCount(machine.name) }} 会话
+                  </span>
+                  <span v-else-if="machineConnecting(machine.name)" class="ml-card-badge is-accent is-connecting">
+                    <span class="ml-card-badge-dot" aria-hidden="true" />连接中
+                  </span>
+                  <span v-else class="ml-connect-hint" aria-hidden="true">
+                    <el-icon :size="13"><Right /></el-icon>
+                  </span>
+                </template>
+                <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
+                  <el-icon :size="14"><Setting /></el-icon>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
 
@@ -134,9 +205,15 @@
           </div>
           <div class="ml-side" :class="{ 'ml-side--meta': variant === 'cards' }" @click.stop>
             <template v-if="variant === 'cards'">
-              <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge">{{ sessionCount(machine.name) }} 会话</span>
-              <span v-else-if="machineConnecting(machine.name)" class="ml-card-badge is-accent">连接中</span>
-              <span v-else class="ml-card-badge is-muted">未连接</span>
+              <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge is-live">
+                <span class="ml-card-badge-dot" aria-hidden="true" />{{ sessionCount(machine.name) }} 会话
+              </span>
+              <span v-else-if="machineConnecting(machine.name)" class="ml-card-badge is-accent is-connecting">
+                <span class="ml-card-badge-dot" aria-hidden="true" />连接中
+              </span>
+              <span v-else class="ml-connect-hint" aria-hidden="true">
+                <el-icon :size="13"><Right /></el-icon>
+              </span>
             </template>
             <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
               <el-icon :size="14"><Setting /></el-icon>
@@ -164,7 +241,7 @@
 
 <script>
 import { computed, reactive, ref, watch } from 'vue'
-import { ArrowRight, Setting, Monitor, StarFilled, Folder } from '@element-plus/icons-vue'
+import { ArrowRight, Right, Setting, Monitor, StarFilled, Folder } from '@element-plus/icons-vue'
 import {
   splitMachineTree,
   formatMachineAddr,
@@ -181,7 +258,7 @@ import MachineContextMenu from './MachineContextMenu.vue'
 
 export default {
   name: 'MachineConnectList',
-  components: { ArrowRight, Setting, Monitor, StarFilled, Folder, MachineContextMenu },
+  components: { ArrowRight, Right, Setting, Monitor, StarFilled, Folder, MachineContextMenu },
   props: {
     machines: { type: Array, default: () => [] },
     sessions: { type: Array, default: () => [] },

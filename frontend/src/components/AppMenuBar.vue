@@ -53,39 +53,41 @@
       <WindowControls v-if="!isMac" />
     </div>
 
-    <div v-show="configMenuOpen" class="dropdown config-dropdown" @click.stop>
-      <div class="dd-label">业务配置文件</div>
-      <template v-if="configFiles.length">
-        <button
-          v-for="file in configFiles"
-          :key="file"
-          type="button"
-          class="dd-item"
-          :class="{ active: file === currentConfig }"
-          @click="onConfigCommand(`switch:${file}`)"
-        >
-          <svg
-            v-if="file === currentConfig"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            aria-hidden="true"
+    <Transition name="fd-menu">
+      <div v-if="configMenuOpen" class="dropdown config-dropdown" @click.stop>
+        <div class="dd-label">业务配置文件</div>
+        <template v-if="configFiles.length">
+          <button
+            v-for="file in configFiles"
+            :key="file"
+            type="button"
+            class="dd-item"
+            :class="{ active: file === currentConfig }"
+            @click="onConfigCommand(`switch:${file}`)"
           >
-            <path d="M5 13l4 4L19 7" />
-          </svg>
-          {{ basename(file) }}
-        </button>
-      </template>
-      <button v-else type="button" class="dd-item" disabled>无法加载配置文件</button>
-      <div class="dd-sep" />
-      <button type="button" class="dd-item" @click="onConfigCommand('edit-pipeline')">编辑任务流水线</button>
-      <button type="button" class="dd-item" @click="onConfigCommand('reload')">刷新</button>
-      <button type="button" class="dd-item" @click="onConfigCommand('refresh')">刷新配置列表</button>
-      <div class="dd-sep" />
-      <button type="button" class="dd-item" @click="onConfigCommand('open-global')">打开全局配置</button>
-      <button type="button" class="dd-item" @click="onConfigCommand('open-current')">打开当前配置</button>
-    </div>
+            <svg
+              v-if="file === currentConfig"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              aria-hidden="true"
+            >
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+            {{ basename(file) }}
+          </button>
+        </template>
+        <button v-else type="button" class="dd-item" disabled>无法加载配置文件</button>
+        <div class="dd-sep" />
+        <button type="button" class="dd-item" @click="onConfigCommand('edit-pipeline')">编辑任务流水线</button>
+        <button type="button" class="dd-item" @click="onConfigCommand('reload')">刷新</button>
+        <button type="button" class="dd-item" @click="onConfigCommand('refresh')">刷新配置列表</button>
+        <div class="dd-sep" />
+        <button type="button" class="dd-item" @click="onConfigCommand('open-global')">打开全局配置</button>
+        <button type="button" class="dd-item" @click="onConfigCommand('open-current')">打开当前配置</button>
+      </div>
+    </Transition>
   </header>
 </template>
 
@@ -247,8 +249,9 @@ export default {
   position: absolute;
   top: calc(100% + var(--space-2, 4px));
   right: var(--space-6, 16px);
-  min-width: 200px;
+  min-width: 204px;
   z-index: 40;
+  transform-origin: top right;
 }
 
 .dd-item svg {

@@ -2,7 +2,13 @@
   <button
     type="button"
     class="btn"
-    :class="[variant, size, { 'is-loading': loading }]"
+    :class="[
+      variant,
+      size,
+      variant !== 'default' ? `btn-${variant}` : '',
+      size !== 'md' ? `btn-${size}` : '',
+      { 'is-loading': loading },
+    ]"
     :disabled="disabled || loading"
     @click="$emit('click', $event)"
   >

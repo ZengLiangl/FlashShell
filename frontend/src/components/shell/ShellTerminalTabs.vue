@@ -120,24 +120,26 @@
     <template v-else>
       <div class="terminal-body" :class="{ 'has-aux-bars': broadcastEnabled || composeEnabled }">
         <!-- 浮层：不占文档流，避免挤压终端高度触发 fit 抖动 -->
-        <div v-if="broadcastEnabled || composeEnabled" class="shell-aux-bars">
-          <ShellBroadcastBar
-            v-if="broadcastEnabled"
-            :enabled="broadcastEnabled"
-            :targets="broadcastTargets"
-            :sessions="sessions"
-            @update:enabled="(v) => $emit('update:broadcast-enabled', v)"
-            @update:targets="(v) => $emit('update:broadcast-targets', v)"
-          />
-          <ShellComposeBar
-            v-if="composeEnabled"
-            :enabled="composeEnabled"
-            :session-id="activeTab"
-            :broadcast-enabled="broadcastEnabled"
-            :broadcast-targets="broadcastTargets"
-            @update:enabled="(v) => $emit('update:compose-enabled', v)"
-          />
-        </div>
+        <Transition name="fd-aux-bar">
+          <div v-if="broadcastEnabled || composeEnabled" class="shell-aux-bars">
+            <ShellBroadcastBar
+              v-if="broadcastEnabled"
+              :enabled="broadcastEnabled"
+              :targets="broadcastTargets"
+              :sessions="sessions"
+              @update:enabled="(v) => $emit('update:broadcast-enabled', v)"
+              @update:targets="(v) => $emit('update:broadcast-targets', v)"
+            />
+            <ShellComposeBar
+              v-if="composeEnabled"
+              :enabled="composeEnabled"
+              :session-id="activeTab"
+              :broadcast-enabled="broadcastEnabled"
+              :broadcast-targets="broadcastTargets"
+              @update:enabled="(v) => $emit('update:compose-enabled', v)"
+            />
+          </div>
+        </Transition>
 
         <div class="terminal-stack"
         :class="{
@@ -1179,12 +1181,21 @@ export default {
 .custom-session-tabs {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  padding: 0 4px;
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.custom-session-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .tabs-bar-left {
@@ -1254,24 +1265,28 @@ export default {
 .session-tab {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4, 8px);
+  gap: 4px;
   box-sizing: border-box;
-  height: 34px;
-  padding: 0 var(--space-5, 12px);
-  font-size: 13px;
-  font-weight: 400;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  font-size: var(--type-chrome-size, 13px);
+  letter-spacing: var(--type-chrome-track, -0.003em);
+  font-weight: 500;
   line-height: 1;
   color: var(--shell-chrome-muted);
   background: transparent;
-  border: none;
-  border-right: 1px solid var(--shell-chrome-border);
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
   cursor: grab;
   user-select: none;
   flex-shrink: 0;
   max-width: 220px;
   position: relative;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background-color var(--motion-fast, 150ms) var(--ease-standard, ease),
+    border-color var(--motion-fast, 150ms) var(--ease-standard, ease),
+    color var(--motion-instant, 90ms) var(--ease-standard, ease),
+    box-shadow var(--motion-fast, 150ms) var(--ease-standard, ease),
+    transform var(--motion-fast, 150ms) var(--ease-standard, ease);
 }
 
 .session-tab:hover::before {
@@ -1289,42 +1304,22 @@ export default {
 
 .session-tab.active {
   color: var(--shell-chrome-tab-active-fg, var(--shell-chrome-fg));
-  font-weight: 500;
-  background: transparent;
-}
-
-/* 浅色：圆角标签 + 底部下划线指示激活 */
-html:not(.dark) .custom-session-tabs {
-  align-items: center;
-  padding: 0 4px;
-  gap: 4px;
-}
-
-html:not(.dark) .session-tab {
-  height: 28px;
-  margin-top: 0;
-  border-radius: 8px;
-  border: none;
-  border-right: none;
-  padding: 0 10px;
-  background: transparent;
-}
-
-html:not(.dark) .session-tab:hover {
-  background: var(--shell-chrome-hover);
-}
-
-html:not(.dark) .session-tab.active {
-  background: color-mix(in srgb, var(--shell-chrome-fg) 5%, var(--shell-chrome-bg));
-  border: none;
-  margin-bottom: 0;
+  font-weight: 600;
+  background: color-mix(in oklch, var(--shell-chrome-fg) 6%, var(--shell-chrome-bg));
+  border-color: color-mix(in oklch, var(--shell-chrome-fg) 10%, transparent);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 1px 3px oklch(0% 0 0 / 0.08);
   z-index: 1;
 }
 
+html:not(.dark) .session-tab.active,
 html:not(.dark) .session-tab.active.is-connected {
-  background: color-mix(in srgb, var(--shell-chrome-fg) 5%, var(--shell-chrome-bg));
-  border: none;
-  box-shadow: none;
+  background: var(--surface);
+  border-color: color-mix(in oklch, var(--border) 90%, transparent);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 1px 3px oklch(20% 0.02 240 / 0.08);
   color: var(--shell-chrome-fg);
 }
 
@@ -1332,26 +1327,27 @@ html:not(.dark) .session-tab.active .session-tab-close {
   color: var(--shell-chrome-muted);
 }
 
-html.dark .session-tab.active {
-  color: var(--shell-chrome-fg);
-  background: color-mix(in srgb, var(--shell-chrome-fg) 6%, var(--shell-chrome-bg));
-}
-
+html.dark .session-tab.active,
 html.dark .session-tab.active.is-connected {
-  background: color-mix(in srgb, var(--shell-chrome-fg) 6%, var(--shell-chrome-bg));
-  box-shadow: none;
+  color: var(--shell-chrome-fg);
+  background: color-mix(in oklch, var(--shell-chrome-fg) 9%, var(--shell-chrome-bg));
+  border-color: color-mix(in oklch, #fff 10%, transparent);
+  box-shadow:
+    0 1px 0 oklch(100% 0 0 / 0.08) inset,
+    0 1px 4px oklch(0% 0 0 / 0.28);
 }
 
 .session-tab.active::before {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  bottom: 1px;
   top: auto;
   height: 2px;
   background: var(--accent);
-  border-radius: 2px 2px 0 0;
+  border-radius: 999px;
   box-shadow: none;
   pointer-events: none;
   z-index: 2;
@@ -1422,29 +1418,42 @@ html.dark .session-tab.active.is-connected {
   background: transparent;
   color: var(--app-text-muted);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   padding: 0;
-  margin-left: 0;
-  width: 0;
+  margin-left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   opacity: 0;
-  overflow: hidden;
+  transform: scale(0.82);
   flex-shrink: 0;
   align-self: center;
   pointer-events: none;
-  transition: opacity 0.15s ease, width 0.15s ease, margin 0.15s ease, color 0.15s ease;
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, ease),
+    transform var(--motion-fast, 150ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1)),
+    color var(--motion-instant, 90ms) var(--ease-out, ease),
+    background-color var(--motion-instant, 90ms) var(--ease-out, ease);
 }
 
 .session-tab:hover .session-tab-close,
 .session-tab.active .session-tab-close {
-  width: 14px;
-  margin-left: 5px;
   opacity: 1;
+  transform: scale(1);
   pointer-events: auto;
 }
 
 .session-tab-close:hover {
-  color: var(--app-danger-color, #f56c6c);
+  color: var(--danger, var(--app-danger-color, #f56c6c));
+  background: var(--danger-soft, color-mix(in oklch, var(--danger, #f56c6c) 14%, transparent));
+}
+
+.session-tab-close:active {
+  transform: scale(0.9);
 }
 
 .add-session-wrap {
@@ -1454,22 +1463,16 @@ html.dark .session-tab.active.is-connected {
   margin-left: 2px;
 }
 
-html:not(.dark) .tabs-bar.shell-top-chrome .tabs-bar-left,
-html:not(.dark) .shell-top-chrome-host .tabs-bar .tabs-bar-left {
+.tabs-bar.shell-top-chrome .tabs-bar-left,
+.shell-top-chrome-host .tabs-bar .tabs-bar-left {
   align-items: center;
 }
 
-html:not(.dark) .tabs-bar.shell-top-chrome .add-session-wrap,
-html:not(.dark) .shell-top-chrome-host .tabs-bar .add-session-wrap {
+.tabs-bar.shell-top-chrome .add-session-wrap,
+.shell-top-chrome-host .tabs-bar .add-session-wrap {
   height: 28px;
   margin-top: 0;
   align-self: center;
-}
-
-html.dark .tabs-bar.shell-top-chrome .add-session-wrap,
-html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
-  height: var(--chrome-size, 40px);
-  align-self: stretch;
 }
 
 .add-session-btn {
@@ -1582,22 +1585,45 @@ html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
   overflow: hidden;
 }
 
-/* 广播 / 撰写：浮在终端上方，不改变 xterm 容器尺寸 */
+/* 广播 / 撰写：浮在终端上方，不改变 xterm 容器尺寸，走 GPU 合成平滑进出 */
 .shell-aux-bars {
   position: absolute;
   top: 8px;
-  left: 8px;
-  right: 8px;
+  left: 10px;
+  right: 10px;
   z-index: 5;
   display: flex;
   flex-direction: column;
   pointer-events: none;
   box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: var(--radius-xl, 12px);
   overflow: hidden;
-  background: var(--app-card-bg);
-  border: 1px solid var(--app-border);
-  box-shadow: 0 8px 24px color-mix(in srgb, #000 28%, transparent);
+  background: var(--material-popover-bg, var(--app-card-bg));
+  backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(24px) saturate(180%));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 12px 32px -8px color-mix(in oklch, #000 28%, transparent);
+  transform-origin: top center;
+}
+
+.fd-aux-bar-enter-active {
+  transition:
+    opacity var(--motion-base, 200ms) var(--ease-out, ease),
+    transform var(--motion-base, 200ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.fd-aux-bar-leave-active {
+  transition:
+    opacity 130ms var(--ease-exit, ease),
+    transform 130ms var(--ease-exit, ease);
+}
+
+.fd-aux-bar-enter-from,
+.fd-aux-bar-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.99);
 }
 
 .shell-aux-bars > * {
@@ -1695,7 +1721,7 @@ html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
 .split-pane-name {
   flex: 1;
   min-width: 0;
-  font-size: 11px;
+  font-size: var(--type-footnote-size, 11.5px);
   font-weight: 600;
   color: var(--app-text-secondary);
   overflow: hidden;
@@ -1746,20 +1772,25 @@ html.dark .shell-top-chrome-host .tabs-bar .add-session-wrap {
   position: fixed;
   z-index: 3000;
   margin: 0;
-  padding: 4px 0;
+  padding: 5px;
   list-style: none;
-  min-width: 140px;
-  background: var(--app-card-bg);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md, 8px);
-  box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent);
+  min-width: 148px;
+  background: var(--material-popover-bg, var(--app-card-bg));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  border-radius: var(--radius-lg, 10px);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 12px 32px -8px color-mix(in oklch, #000 26%, transparent);
 }
 
 .pane-ctx-menu li {
-  padding: 8px 14px;
-  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: var(--type-body-size, 13px);
   color: var(--app-text);
   cursor: pointer;
+  transition: background-color var(--motion-instant, 90ms) var(--ease-standard, ease),
+    color var(--motion-instant, 90ms) var(--ease-standard, ease);
 }
 
 .pane-ctx-menu li:hover {

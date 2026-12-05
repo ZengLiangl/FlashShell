@@ -348,14 +348,15 @@ export default {
 .countdown {
   margin-bottom: 12px;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, #eab308 12%, var(--app-panel-bg));
-  font-size: 12px;
-  color: #ca8a04;
+  border-radius: var(--radius-md, 8px);
+  background: var(--warning-soft, color-mix(in oklch, var(--warning) 12%, var(--app-panel-bg)));
+  font-size: var(--type-callout-size, 12px);
+  font-variant-numeric: tabular-nums;
+  color: var(--warning);
 }
 .countdown.urgent {
-  background: color-mix(in srgb, #ef4444 12%, var(--app-panel-bg));
-  color: #ef4444;
+  background: var(--danger-soft, color-mix(in oklch, var(--danger) 12%, var(--app-panel-bg)));
+  color: var(--danger);
 }
 .meta-grid {
   display: grid;
@@ -385,9 +386,9 @@ export default {
 .ctx-list li { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--app-border); }
 .ctx-time { color: var(--app-text-muted); width: 140px; flex-shrink: 0; }
 .ctx-tool { flex: 1; font-family: ui-monospace, monospace; }
-.badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--app-bg); }
-.badge.approved { color: #16a34a; }
-.badge.denied, .badge.blocked { color: #ef4444; }
+.badge { font-size: var(--type-caption-size, 10px); padding: 1px 6px; border-radius: var(--radius-pill, 999px); background: var(--app-bg); font-weight: 600; }
+.badge.approved { color: var(--success); }
+.badge.denied, .badge.blocked { color: var(--danger); }
 .badge.auto { color: var(--app-text-muted); }
 .dialog-footer { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 :deep(mark.bad-host) {

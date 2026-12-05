@@ -64,8 +64,11 @@ func pendingStatus(machine *define.Machine, sessionID string) (host, user string
 	return "", ""
 }
 
-func (p *ShellSessionPool) runConnect(sessionID string, sm *ShellSessionManager, machine *define.Machine, workVars map[string]string, handler ShellOutputHandler, onComplete ShellConnectCallback) {
-	shared := p.SharedClientForConfig(machine.Name)
+func (p *ShellSessionPool) runConnect(sessionID string, sm *ShellSessionManager, machine *define.Machine, workVars map[string]string, handler ShellOutputHandler, allowShare bool, onComplete ShellConnectCallback) {
+	var shared *SSHClient
+	if allowShare {
+		shared = p.SharedClientForConfig(machine.Name)
+	}
 	err := sm.Connect(sessionID, machine, workVars, handler, shared)
 	if err != nil {
 		sm.MarkFailed()
@@ -97,11 +100,11 @@ func (p *ShellSessionPool) Connect(machine *define.Machine, workVars map[string]
 	p.mu.Unlock()
 
 	handler := handlerFor(sessionID)
-	go p.runConnect(sessionID, sm, machine, workVars, handler, onComplete)
+	go p.runConnect(sessionID, sm, machine, workVars, handler, true, onComplete)
 	return sessionID, nil
 }
 
-// ConnectID 按指定会话 ID 异步连接（软断开后重连）
+// ConnectID 按指定会话 ID 异步连接（软断开后重连，不复用旧 SSH 传输以确保使用最新配置）
 func (p *ShellSessionPool) ConnectID(sessionID string, machine *define.Machine, workVars map[string]string, handler ShellOutputHandler, onComplete ShellConnectCallback) error {
 	if sessionID == "" || machine == nil {
 		return fmt.Errorf("会话或机器配置无效")
@@ -120,7 +123,7 @@ func (p *ShellSessionPool) ConnectID(sessionID string, machine *define.Machine, 
 	sm.InitPending(sessionID, machine.Name, host, user)
 	p.mu.Unlock()
 
-	go p.runConnect(sessionID, sm, machine, workVars, handler, onComplete)
+	go p.runConnect(sessionID, sm, machine, workVars, handler, false, onComplete)
 	return nil
 }
 

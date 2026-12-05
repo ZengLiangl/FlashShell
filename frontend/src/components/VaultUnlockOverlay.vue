@@ -186,28 +186,34 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, #0b1220 72%, transparent);
-  backdrop-filter: blur(8px);
+  background: oklch(12% 0.015 240 / 0.62);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 .vault-unlock-card {
   width: min(400px, 92vw);
   padding: 28px 28px 22px;
-  border-radius: 14px;
-  background: var(--app-card-bg, #1a1f2e);
-  border: 1px solid var(--app-border, #2a3348);
-  color: var(--app-text, #e8ecf4);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-2xl, 16px);
+  background: var(--app-card-bg, var(--surface));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  color: var(--app-text, var(--fg));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 24px 56px -12px color-mix(in oklch, #000 40%, transparent);
+  animation: fd-dialog-in var(--motion-base, 200ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 h2 {
   margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 650;
+  font-size: var(--type-title2-size, 18px);
+  line-height: var(--type-title2-line, 1.29);
+  letter-spacing: var(--type-title2-track, -0.014em);
+  font-weight: 600;
 }
 .desc {
   margin: 0 0 18px;
-  font-size: 13px;
+  font-size: var(--type-body-size, 13px);
   line-height: 1.5;
-  color: var(--app-text-muted, #9aa3b5);
+  color: var(--app-text-muted, var(--muted));
 }
 .desc.warn {
   color: var(--el-color-danger);

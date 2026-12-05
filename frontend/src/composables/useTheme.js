@@ -78,11 +78,11 @@ function applyAccentAndFont(accentId, fontId, fontSize, dark) {
   root.style.setProperty('--app-font-size', `${size}px`)
   root.style.setProperty('--app-font-scale', String(size / UI_FONT_SIZE_BASE))
   root.style.setProperty('--el-font-size-base', `${size}px`)
-  root.style.setProperty('--el-font-size-extra-large', `${size + 9}px`)
-  root.style.setProperty('--el-font-size-large', `${size + 4}px`)
-  root.style.setProperty('--el-font-size-medium', `${size + 2}px`)
-  root.style.setProperty('--el-font-size-small', `${Math.max(11, size - 1)}px`)
-  root.style.setProperty('--el-font-size-extra-small', `${Math.max(10, size - 3)}px`)
+  root.style.setProperty('--el-font-size-extra-large', `${size + 7}px`)
+  root.style.setProperty('--el-font-size-large', `${size + 3}px`)
+  root.style.setProperty('--el-font-size-medium', `${size + 1.5}px`)
+  root.style.setProperty('--el-font-size-small', `${Math.max(11.5, size - 1.5)}px`)
+  root.style.setProperty('--el-font-size-extra-small', `${Math.max(10.5, size - 3)}px`)
   root.style.fontSize = `${size}px`
   if (body) body.style.fontSize = `${size}px`
 }

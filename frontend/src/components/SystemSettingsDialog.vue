@@ -3525,8 +3525,8 @@ theme preview · ${theme.foreground}`
     padding: var(--space-5) var(--space-5);
     margin-bottom: var(--space-4);
     border-radius: var(--radius-lg);
-    border: 1px solid color-mix(in srgb, #e6a23c 45%, var(--app-border));
-    background: color-mix(in srgb, #e6a23c 10%, transparent);
+    border: 1px solid color-mix(in oklch, var(--warning) 42%, var(--border));
+    background: color-mix(in oklch, var(--warning) 9%, transparent);
 }
 
 .update-banner-title {
@@ -3562,7 +3562,7 @@ theme preview · ${theme.foreground}`
 .download-msg {
     margin-top: var(--space-4);
     font-size: var(--type-callout-size);
-    color: #67c23a;
+    color: var(--success, var(--el-color-success));
     line-height: 1.4;
     word-break: break-all;
 }
@@ -3572,7 +3572,7 @@ theme preview · ${theme.foreground}`
 }
 
 .download-msg.paused {
-    color: #e6a23c;
+    color: var(--warning, var(--el-color-warning));
 }
 
 .release-section {
@@ -3646,7 +3646,7 @@ theme preview · ${theme.foreground}`
 .update-ok {
     margin-bottom: var(--space-3);
     font-size: var(--type-body-size);
-    color: #67c23a;
+    color: var(--success, var(--el-color-success));
 }
 
 .update-err {

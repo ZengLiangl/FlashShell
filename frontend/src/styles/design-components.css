@@ -153,28 +153,22 @@
   background: var(--accent-soft);
 }
 
-/* ---------- 首页：顶栏与滚动区 ---------- */
+/* ---------- 首页：顶栏与滚动区（尺寸与对齐交由 apple-hig.css 统一管控） ---------- */
 .home-header {
-  padding: var(--space-5, 12px) var(--space-7, 20px) var(--space-4, 8px);
   border-bottom: none;
   background: transparent;
   min-height: auto;
-}
-
-.home-scroll {
-  padding: 4px 18px 24px;
 }
 
 .home-section-title {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--type-footnote-size);
-  line-height: var(--type-footnote-line);
+  font-size: var(--type-subheadline-size, 12px);
+  line-height: var(--type-subheadline-line, 1.32);
   font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0.01em;
-  margin: var(--space-7) var(--space-1) var(--space-4);
+  color: var(--fg-2);
+  letter-spacing: var(--type-subheadline-track, 0.004em);
 }
 
 /* ---------- 任务视图布局 ---------- */
@@ -207,8 +201,9 @@
   border-radius: 0;
   box-shadow: none;
   border-bottom: 1px solid var(--border);
-  min-height: 48px;
-  padding: 0 14px;
+  height: var(--search-height, 30px);
+  min-height: var(--search-height, 30px);
+  padding: 0 12px;
 }
 
 .cmd-palette-dialog .snippet-list,
@@ -321,7 +316,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  transition: background-color, border-color, color, box-shadow, opacity, transform var(--motion-fast) var(--ease-standard);
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
   grid-template-columns: none;
 }
 
@@ -339,13 +336,17 @@
 }
 
 .ml-stack--cards .ml-name {
-  font-weight: 500;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line);
+  letter-spacing: var(--type-headline-track);
 }
 
 .ml-stack--cards .ml-addr {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-callout-size);
+  line-height: var(--type-callout-line);
+  letter-spacing: var(--type-mono-track);
   color: var(--muted);
 }
 

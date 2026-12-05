@@ -67,7 +67,7 @@
             embedded
             :active="section === 'machines'"
             :edit-machine-id="editMachineId"
-            @changed="$emit('machines-changed')"
+            @changed="(payload) => $emit('machines-changed', payload)"
             @closed="$emit('machines-closed')"
             @connect="onConnectMachine"
           />

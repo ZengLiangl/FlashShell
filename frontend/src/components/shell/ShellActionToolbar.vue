@@ -6,6 +6,8 @@
           <button
             type="button"
             class="tool-btn"
+            aria-label="查找"
+            :aria-pressed="searchVisible"
             :class="{ active: searchVisible }"
             @click="$emit('toggle-search')"
           >
@@ -23,6 +25,8 @@
           <button
             type="button"
             class="tool-btn"
+            :aria-label="leftPanelOpen ? `收起${leftPanelLabel}` : `展开${leftPanelLabel}`"
+            :aria-pressed="leftPanelOpen"
             :class="{ active: leftPanelOpen }"
             @click="$emit('toggle-left-panel')"
           >
@@ -40,6 +44,8 @@
             <button
               type="button"
               class="tool-btn"
+              aria-label="SFTP 文件面板"
+              :aria-pressed="filePanelExpanded"
               :class="{ active: filePanelExpanded }"
               @click="$emit('toggle-files')"
             >
@@ -53,6 +59,8 @@
             <button
               type="button"
               class="tool-btn"
+              :aria-label="tunnelTooltip"
+              :aria-pressed="tunnelOpen"
               :class="{ active: tunnelOpen }"
               @click="$emit('open-tunnels')"
             >
@@ -66,6 +74,8 @@
             <button
               type="button"
               class="tool-btn tool-btn-badge"
+              aria-label="文件传输"
+              :aria-pressed="transferVisible"
               :class="{ active: transferVisible }"
               @click="$emit('open-transfer')"
             >
@@ -90,6 +100,8 @@
           <button
             type="button"
             class="tool-btn"
+            :aria-label="composeEnabled ? '关闭撰写栏' : '开启撰写栏'"
+            :aria-pressed="composeEnabled"
             :class="{ active: composeEnabled }"
             @click="$emit('toggle-compose')"
           >
@@ -103,6 +115,8 @@
           <button
             type="button"
             class="tool-btn"
+            aria-label="命令面板"
+            :aria-pressed="commandPaletteVisible"
             :class="{ active: commandPaletteVisible }"
             @click="$emit('open-command-palette')"
           >
@@ -120,6 +134,8 @@
           <button
             type="button"
             class="tool-btn"
+            :aria-label="broadcastEnabled ? '关闭命令广播' : '开启命令广播'"
+            :aria-pressed="broadcastEnabled"
             :class="{ active: broadcastEnabled }"
             @click="$emit('toggle-broadcast')"
           >
@@ -130,7 +146,7 @@
 
       <div class="tool-item">
         <el-tooltip content="清空终端" placement="top" :show-after="280">
-          <button type="button" class="tool-btn tool-btn-danger" @click="$emit('clear')">
+          <button type="button" class="tool-btn tool-btn-danger" aria-label="清空终端" @click="$emit('clear')">
             <el-icon class="tool-icon"><Delete /></el-icon>
           </button>
         </el-tooltip>
@@ -252,14 +268,20 @@ export default {
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm, 6px);
   background: transparent;
   color: var(--shell-chrome-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color 0.12s ease, background 0.12s ease;
+  transition: color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    background-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    transform var(--motion-fast, 140ms) var(--ease-standard, ease);
+}
+
+.tool-btn:active {
+  transform: scale(0.94);
 }
 
 .tool-icon {
@@ -276,7 +298,7 @@ export default {
 
 .tool-btn.active {
   color: var(--accent);
-  background: transparent;
+  background: color-mix(in oklch, var(--accent) 10%, transparent);
 }
 
 .tool-btn.active::after {

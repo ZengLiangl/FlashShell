@@ -502,10 +502,17 @@ export default {
   border: none;
   background: transparent;
   color: var(--app-text-muted);
-  font-size: 13px;
+  font-size: var(--type-body-size, 13px);
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-md, 8px);
   cursor: pointer;
+  transition: color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    background-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    transform var(--motion-fast, 140ms) var(--ease-standard, ease);
+}
+
+.subnav-item:active {
+  transform: scale(0.97);
 }
 
 .subnav-item:hover {

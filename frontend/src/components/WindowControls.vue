@@ -1,12 +1,12 @@
 <template>
   <div v-if="isWindows" class="window-controls" aria-label="窗口控制">
-    <button type="button" class="win-btn" title="最小化" @click="minimise">
+    <button type="button" class="win-btn" title="最小化" aria-label="最小化窗口" @click="minimise">
       <span class="win-glyph win-min" aria-hidden="true" />
     </button>
-    <button type="button" class="win-btn" :title="maximised ? '还原' : '最大化'" @click="toggleMax">
+    <button type="button" class="win-btn" :title="maximised ? '还原' : '最大化'" :aria-label="maximised ? '还原窗口' : '最大化窗口'" @click="toggleMax">
       <span class="win-glyph" :class="maximised ? 'win-restore' : 'win-max'" aria-hidden="true" />
     </button>
-    <button type="button" class="win-btn win-close" title="关闭" @click="quit">
+    <button type="button" class="win-btn win-close" title="关闭" aria-label="关闭窗口" @click="quit">
       <span class="win-glyph win-x" aria-hidden="true" />
     </button>
   </div>

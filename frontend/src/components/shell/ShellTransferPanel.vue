@@ -439,21 +439,22 @@ export default {
 
 .dir-tag {
   flex-shrink: 0;
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--app-accent-color, #409eff) 12%, transparent);
-  color: var(--app-accent-color, #409eff);
+  font-size: var(--type-footnote-size, 11px);
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 4px);
+  background: var(--accent-soft, color-mix(in srgb, var(--app-accent-color) 12%, transparent));
+  color: var(--accent, var(--app-accent-color));
 }
 
 .dir-tag.upload {
-  background: rgba(103, 194, 58, 0.12);
-  color: #67c23a;
+  background: var(--success-soft, color-mix(in oklch, var(--success) 14%, transparent));
+  color: var(--success, var(--el-color-success));
 }
 
 .dir-tag.copy {
-  background: rgba(230, 162, 60, 0.14);
-  color: #e6a23c;
+  background: var(--warning-soft, color-mix(in oklch, var(--warning) 14%, transparent));
+  color: var(--warning, var(--el-color-warning));
 }
 
 .name {
@@ -462,50 +463,53 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--type-body-size, 13px);
   font-weight: 500;
 }
 
 .status {
   flex-shrink: 0;
-  font-size: 12px;
-  color: var(--app-text-muted);
+  font-size: var(--type-callout-size, 12px);
+  color: var(--muted, var(--app-text-muted));
+  font-variant-numeric: tabular-nums;
 }
 
 .status.running,
 .status.pending {
-  color: var(--app-accent-color, #409eff);
+  color: var(--accent, var(--app-accent-color));
 }
 
 .status.done {
-  color: #67c23a;
+  color: var(--success, var(--el-color-success));
 }
 
 .status.error {
-  color: #f56c6c;
+  color: var(--danger, var(--el-color-danger));
 }
 
 .status.paused {
-  color: #e6a23c;
+  color: var(--warning, var(--el-color-warning));
 }
 
 .meta {
-  font-size: 11px;
-  color: var(--app-text-muted);
+  font-size: var(--type-footnote-size, 11px);
+  color: var(--muted, var(--app-text-muted));
   margin-bottom: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-row {
   margin-top: 4px;
-  font-size: 11px;
-  color: var(--app-text-secondary);
+  font-size: var(--type-footnote-size, 11px);
+  color: var(--fg-2, var(--app-text-secondary));
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-row .err {
-  color: #f56c6c;
+  color: var(--danger, var(--el-color-danger));
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

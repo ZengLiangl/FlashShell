@@ -55,7 +55,6 @@
 
     <div class="rail-gap" />
 
-    <span class="rail-tip">FlashShell</span>
     <div class="rail-sep" aria-hidden="true" />
 
     <button type="button" class="nav-item" title="系统设置" aria-label="系统设置" @click="$emit('open-settings')">

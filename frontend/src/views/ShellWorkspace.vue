@@ -9,20 +9,22 @@
         :class="{ collapsed: leftCollapsed, resizing: isResizing }"
         :style="{ '--shell-side-width': leftPanelWidth + 'px' }"
       >
-        <!-- macOS 红绿灯占位：侧栏展开时顶栏安全区改到左侧，避免挡住内容、tabs 不再重复留白 -->
-        <div v-if="!leftCollapsed" class="shell-left-traffic-spacer" aria-hidden="true"
-          @dblclick="onChromeTitleDblActivate" @mousedown="onChromeTitlePointerDown" />
-        <ShellMonitorPanel
-          v-if="monitorSession && (!leftCollapsed || sideHold)"
-          :active-machine="monitorMachineName"
-          :active-connected="monitorConnected"
-          :connecting="monitorConnecting"
-          @toggle-connection="onToggleConnection"
-        />
-        <LocalFileTreePanel
-          v-else-if="localFileSession && (!leftCollapsed || sideHold)"
-          @path-change="onLocalPathChange"
-        />
+        <div class="shell-left-inner">
+          <!-- macOS 红绿灯占位：侧栏展开时顶栏安全区改到左侧，避免挡住内容、tabs 不再重复留白 -->
+          <div v-if="!leftCollapsed" class="shell-left-traffic-spacer" aria-hidden="true"
+            @dblclick="onChromeTitleDblActivate" @mousedown="onChromeTitlePointerDown" />
+          <ShellMonitorPanel
+            v-if="monitorSession && (!leftCollapsed || sideHold)"
+            :active-machine="monitorMachineName"
+            :active-connected="monitorConnected"
+            :connecting="monitorConnecting"
+            @toggle-connection="onToggleConnection"
+          />
+          <LocalFileTreePanel
+            v-else-if="localFileSession && (!leftCollapsed || sideHold)"
+            @path-change="onLocalPathChange"
+          />
+        </div>
         <!-- 右边框：拖拽改宽 + 悬停显示收起 -->
         <div
           v-if="!leftCollapsed"
@@ -122,6 +124,7 @@
             <ShellConnectionHistory
               v-else
               :records="historyRecords"
+              :machines="machines"
               :sessions="sessions"
               :workspace-sessions="workspaceSessions"
               :active="active"
@@ -130,6 +133,7 @@
               @clear="clearHistory"
               @remove="removeHistory"
               @add-machine="$emit('add-machine')"
+              @edit-machine="(m) => $emit('edit-machine', m)"
               @add-local="onAddLocal"
             />
           </template>
@@ -321,8 +325,8 @@ export default {
     const filePanelLayoutDragging = ref(false)
     const leftCollapsed = ref(false)
     /** 手动收起侧栏时，等内容裁完再卸载 */
-    const TAB_SWITCH_MS = 240
-    const LEFT_PANEL_WIDTH_TRANSITION_MS = 340
+    const TAB_SWITCH_MS = 230
+    const LEFT_PANEL_WIDTH_TRANSITION_MS = 260
     const instantLayout = ref(false)
     const sideHold = ref(false)
     let sideReady = false
@@ -1323,7 +1327,7 @@ export default {
 .shell-left-panel {
   position: relative;
   overflow: visible;
-  transition: width 220ms var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition: width var(--motion-slow, 240ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
   flex-shrink: 0;
   border-right: 1px solid var(--app-border);
   background-color: var(--app-panel-bg);
@@ -1332,7 +1336,28 @@ export default {
   min-height: 0;
 }
 
+.shell-left-inner {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--motion-slow, 240ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.shell-left-panel.collapsed .shell-left-inner {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+}
+
 .shell-workspace.is-tab-snap .shell-left-panel,
+.shell-workspace.is-tab-snap .shell-left-inner,
 .shell-workspace.is-tab-snap :deep(.file-body-clip) {
   transition: none !important;
 }
@@ -1345,7 +1370,8 @@ export default {
   box-sizing: border-box;
 }
 
-.shell-left-panel.resizing {
+.shell-left-panel.resizing,
+.shell-left-panel.resizing .shell-left-inner {
   transition: none;
 }
 

@@ -20,6 +20,7 @@
         <button
           type="button"
           class="aux-action-btn is-send"
+          aria-label="发送多行命令"
           :disabled="!draft.trim() || !sessionId"
           @click="send"
         >
@@ -27,7 +28,7 @@
         </button>
       </el-tooltip>
       <el-tooltip content="关闭撰写栏" placement="top">
-        <button type="button" class="aux-action-btn is-close" @click="close">
+        <button type="button" class="aux-action-btn is-close" aria-label="关闭撰写栏" @click="close">
           <el-icon :size="14"><Close /></el-icon>
         </button>
       </el-tooltip>
@@ -103,28 +104,13 @@ export default {
 .shell-compose-bar {
   flex-shrink: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-5, 12px);
-  border-bottom: 1px solid var(--term-border);
-  background: oklch(24% 0.02 240);
-  padding: 6px 12px;
+  border-bottom: 1px solid var(--border, var(--app-border));
+  background: var(--surface, var(--app-card-bg));
+  padding: 8px 12px;
   box-sizing: border-box;
-  font-size: 12px;
-}
-
-.compose-label {
-  color: var(--term-dim);
-  font-family: var(--font-mono);
-}
-
-.compose-input {
-  border: 1px solid var(--term-border);
-  border-radius: var(--radius-md, 8px);
-  background: var(--term-bg);
-  color: var(--term-fg);
-  font-family: var(--font-mono);
-  min-height: var(--hit-min, 28px);
-  max-height: 120px;
+  font-size: var(--type-callout-size, 12px);
 }
 
 .compose-main {
@@ -139,18 +125,18 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 28px;
+  min-height: 24px;
 }
 
 .compose-label {
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   font-weight: 600;
-  color: var(--app-text);
+  color: var(--fg, var(--app-text));
 }
 
 .compose-hint {
-  font-size: 11px;
-  color: var(--app-text-muted);
+  font-size: var(--type-footnote-size, 11px);
+  color: var(--muted, var(--app-text-muted));
   flex: 1;
   min-width: 0;
 }
@@ -160,32 +146,34 @@ export default {
   min-height: 72px;
   max-height: 180px;
   resize: vertical;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md, 8px);
-  background: var(--terminal-bg);
-  color: var(--terminal-fg, var(--app-text));
-  font-family: var(--app-font-family-mono, Consolas, monospace);
-  font-size: 13px;
-  line-height: 1.45;
+  border: 1px solid var(--border, var(--app-border));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2, var(--app-panel-bg));
+  color: var(--fg, var(--app-text));
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--type-body-size, 13px);
+  line-height: 1.48;
   padding: 8px 10px;
   box-sizing: border-box;
+  transition: border-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    box-shadow var(--motion-fast, 140ms) var(--ease-standard, ease);
 }
 
 .compose-input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--app-accent-color) 55%, var(--app-border));
+  border-color: var(--accent, var(--app-accent-color));
+  box-shadow: var(--focus-ring);
 }
 
 .compose-input::placeholder {
-  color: var(--app-text-muted);
+  color: var(--muted, var(--app-text-muted));
 }
 
 .aux-bar-actions {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  width: 60px;
+  gap: 4px;
   height: 28px;
   margin-top: 0;
   justify-content: flex-end;
@@ -193,39 +181,43 @@ export default {
 
 .aux-action-btn {
   box-sizing: border-box;
-  width: 28px;
-  height: 28px;
+  width: var(--hit-min, 28px);
+  height: var(--hit-min, 28px);
   padding: 0;
   margin: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm, 6px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--app-text-muted);
+  color: var(--muted, var(--app-text-muted));
   background: transparent;
-  transition: color 0.15s ease, background 0.15s ease, filter 0.15s ease;
+  transition: color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    background-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    transform var(--motion-fast, 140ms) var(--ease-standard, ease);
+}
+
+.aux-action-btn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .aux-action-btn.is-send {
-  color: #fff;
-  background: var(--app-accent-color);
+  color: var(--on-accent, #fff);
+  background: var(--accent, var(--app-accent-color));
 }
 
 .aux-action-btn.is-send:hover:not(:disabled) {
-  filter: brightness(1.08);
-  background: var(--app-accent-color);
+  background: var(--accent-strong, var(--app-accent-color));
 }
 
 .aux-action-btn.is-send:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  filter: none;
 }
 
 .aux-action-btn.is-close:hover {
-  color: var(--app-text);
-  background: color-mix(in srgb, var(--app-text) 10%, transparent);
+  color: var(--fg, var(--app-text));
+  background: color-mix(in oklch, var(--fg, var(--app-text)) 8%, transparent);
 }
 </style>

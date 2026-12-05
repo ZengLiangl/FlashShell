@@ -34,21 +34,25 @@
       </div>
 
       <div v-if="activeConnected" class="sysinfo-block">
-        <button type="button" class="sysinfo-toggle" @click="sysinfoOpen = !sysinfoOpen">
+        <button type="button" class="sysinfo-toggle" :aria-expanded="sysinfoOpen" @click="sysinfoOpen = !sysinfoOpen">
           <span>系统信息</span>
           <el-icon :class="{ rotated: sysinfoOpen }">
             <ArrowDown />
           </el-icon>
         </button>
-        <div v-show="sysinfoOpen" class="sysinfo-body">
-          <div v-if="sysinfoLoading && !sysinfo" class="empty-sm">加载中…</div>
-          <div v-else-if="sysinfoError" class="error-sm">{{ sysinfoError }}</div>
-          <template v-else-if="sysinfo">
-            <div v-for="row in sysinfoRows" :key="row.label" class="sysinfo-row">
-              <span class="sysinfo-label">{{ row.label }}</span>
-              <span class="sysinfo-value">{{ row.value || '-' }}</span>
+        <div class="fd-collapse-grid" :class="{ 'is-open': sysinfoOpen }" :inert="!sysinfoOpen || undefined">
+          <div class="fd-collapse-inner">
+            <div class="sysinfo-body">
+              <div v-if="sysinfoLoading && !sysinfo" class="empty-sm">加载中…</div>
+              <div v-else-if="sysinfoError" class="error-sm">{{ sysinfoError }}</div>
+              <template v-else-if="sysinfo">
+                <div v-for="row in sysinfoRows" :key="row.label" class="sysinfo-row">
+                  <span class="sysinfo-label">{{ row.label }}</span>
+                  <span class="sysinfo-value">{{ row.value || '-' }}</span>
+                </div>
+              </template>
             </div>
-          </template>
+          </div>
         </div>
       </div>
 
@@ -64,7 +68,7 @@
             {{ formatPct(snapshot?.cpuPercent) }}
           </span>
         </div>
-        <el-progress :percentage="clampPct(snapshot?.cpuPercent)" :stroke-width="12"
+        <el-progress :percentage="clampPct(snapshot?.cpuPercent)" :stroke-width="6"
           :status="progressStatus(snapshot?.cpuPercent)" :show-text="false" />
       </div>
 
@@ -75,7 +79,7 @@
             {{ formatPct(snapshot?.memPercent) }} · {{ snapshot?.memUsed || '0' }}/{{ snapshot?.memTotal || '0' }}
           </span>
         </div>
-        <el-progress :percentage="clampPct(snapshot?.memPercent)" :stroke-width="12"
+        <el-progress :percentage="clampPct(snapshot?.memPercent)" :stroke-width="6"
           :status="progressStatus(snapshot?.memPercent)" :show-text="false" />
       </div>
 
@@ -90,7 +94,7 @@
             {{ formatPct(snapshot?.swapPercent) }} · {{ snapshot?.swapUsed || '0' }}/{{ snapshot?.swapTotal || '0' }}
           </span>
         </div>
-        <el-progress :percentage="clampPct(snapshot?.swapPercent)" :stroke-width="12"
+        <el-progress :percentage="clampPct(snapshot?.swapPercent)" :stroke-width="6"
           :status="progressStatus(snapshot?.swapPercent)" :show-text="false" />
       </div>
 
@@ -853,7 +857,8 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: var(--space-5, 12px);
+  min-height: 30px;
+  margin-bottom: var(--space-4, 8px);
 }
 
 .monitor-header-spacer {
@@ -864,7 +869,9 @@ export default {
 
 .monitor-header h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-headline-size, 13px);
+  line-height: var(--type-headline-line, 1.36);
+  letter-spacing: var(--type-headline-track, -0.008em);
   font-weight: 600;
 }
 
@@ -874,27 +881,33 @@ export default {
 }
 
 .machine-title {
-  font-size: var(--type-title3-size);
-  line-height: var(--type-title3-line);
-  letter-spacing: var(--type-title3-track);
+  font-size: var(--type-title3-size, 15px);
+  line-height: var(--type-title3-line, 1.32);
+  letter-spacing: var(--type-title3-track, -0.011em);
   font-weight: 600;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4, 8px);
 }
 
 .field,
 .metric,
 .top-block {
-  margin-bottom: var(--space-6, 16px);
+  margin-bottom: var(--space-5, 12px);
 }
 
 .label {
-  font-size: 12px;
+  font-size: var(--type-footnote-size, 11.5px);
+  line-height: var(--type-footnote-line, 1.3);
   color: var(--app-text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
+}
+
+.top-block {
+  padding-top: var(--space-3, 6px);
+  border-top: 1px solid color-mix(in oklch, var(--app-border) 75%, transparent);
 }
 
 .top-block .label {
-  font-size: 13px;
+  font-size: var(--type-callout-size, 12px);
   font-weight: 600;
   color: var(--app-text);
   margin-bottom: 6px;
@@ -909,42 +922,50 @@ export default {
 
 .mono,
 .value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--type-callout-size, 12.5px);
+  font-variant-numeric: tabular-nums;
 }
 
 .metric {
-  margin-bottom: 16px;
+  padding: 8px 10px;
+  border-radius: var(--radius-lg, 10px);
+  background: color-mix(in oklch, var(--surface-2, var(--app-inset-bg)) 72%, transparent);
+  border: 1px solid color-mix(in oklch, var(--border, var(--app-border)) 65%, transparent);
+  margin-bottom: 8px;
 }
 
 .metric-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13px;
+  font-size: var(--type-callout-size, 12px);
   font-weight: 600;
   margin-bottom: 6px;
 }
 
 .metric-head span:first-child {
-  color: var(--app-text);
-  letter-spacing: 0.02em;
+  color: var(--app-text-secondary, var(--app-text));
+  letter-spacing: 0.01em;
 }
 
 .metric-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--type-callout-size, 12px);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--app-text);
 }
 
 .metric :deep(.el-progress-bar__outer) {
-  height: 12px;
-  background: color-mix(in srgb, var(--app-border) 65%, transparent);
+  height: 6px !important;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-border) 72%, transparent);
 }
 
 .metric :deep(.el-progress-bar__inner) {
-  border-radius: 6px;
+  border-radius: 999px;
+  transition: width 260ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) !important;
 }
 
 .metric.is-high .metric-head span:first-child {
@@ -962,22 +983,36 @@ export default {
 .top-head,
 .top-row {
   display: grid;
-  grid-template-columns: 48px 48px 52px minmax(0, 1fr);
+  grid-template-columns: 46px 46px 50px minmax(0, 1fr);
   gap: 6px;
   align-items: center;
-  padding: 6px 0;
-  font-size: 12px;
+  padding: 5px 4px;
+  font-size: var(--type-footnote-size, 11.5px);
+  font-variant-numeric: tabular-nums;
 }
 
 .top-head {
   color: var(--app-text-muted);
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid color-mix(in oklch, var(--app-border) 75%, transparent);
   padding-bottom: 4px;
   margin-bottom: 2px;
+  font-weight: 600;
 }
 
 .top-row {
-  border-bottom: 1px solid var(--app-border);
+  border-radius: var(--radius-xs, 4px);
+  border-bottom: 1px solid color-mix(in oklch, var(--app-border) 50%, transparent);
+  transition: background-color var(--motion-instant, 90ms) var(--ease-out, ease);
+}
+
+.top-row:last-child {
+  border-bottom: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .top-row:hover {
+    background: color-mix(in oklch, var(--fg, var(--app-text)) 5%, transparent);
+  }
 }
 
 .top-pid,
@@ -1048,11 +1083,13 @@ export default {
 }
 
 .net-up {
-  color: color-mix(in srgb, var(--app-text-muted) 82%, #9a8470 18%);
+  color: var(--warning, var(--el-color-warning));
+  font-variant-numeric: tabular-nums;
 }
 
 .net-down {
-  color: color-mix(in srgb, var(--app-text-muted) 82%, #708870 18%);
+  color: var(--success, var(--el-color-success));
+  font-variant-numeric: tabular-nums;
 }
 
 .net-iface {
@@ -1076,6 +1113,7 @@ export default {
   color: var(--app-text-muted);
   width: 28px;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .net-chart-bars {
@@ -1104,16 +1142,17 @@ export default {
   min-width: 0;
   max-width: 6px;
   min-height: 0;
-  border-radius: 1px 1px 0 0;
-  opacity: 0.85;
+  border-radius: 2px 2px 0 0;
+  opacity: 0.88;
+  transition: height 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 .net-bar-tx {
-  background: color-mix(in srgb, var(--app-text-muted) 78%, #9a8470 22%);
+  background: color-mix(in oklch, var(--warning, #d97706) 72%, var(--muted));
 }
 
 .net-bar-rx {
-  background: color-mix(in srgb, var(--app-text-muted) 78%, #708870 22%);
+  background: color-mix(in oklch, var(--success, #16a34a) 72%, var(--muted));
 }
 
 .sysinfo-block {
@@ -1126,17 +1165,25 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 0;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
   border: none;
+  border-radius: var(--radius-sm, 6px);
   background: transparent;
   color: var(--app-text);
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--motion-fast, 140ms) var(--ease-standard, ease);
+}
+
+.sysinfo-toggle:hover {
+  background: color-mix(in oklch, var(--fg, var(--app-text)) 5%, transparent);
 }
 
 .sysinfo-toggle .el-icon {
-  transition: transform 0.2s ease;
+  transition: transform var(--motion-base, 200ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1));
   color: var(--app-text-muted);
 }
 
@@ -1218,8 +1265,27 @@ export default {
   display: grid;
   gap: 6px;
   align-items: center;
-  font-size: 11px;
-  padding: 5px 0;
+  font-size: var(--type-footnote-size, 11.5px);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 4px;
+}
+
+.data-head {
+  color: var(--app-text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid color-mix(in oklch, var(--app-border) 75%, transparent);
+}
+
+.data-row {
+  border-radius: var(--radius-xs, 4px);
+  border-bottom: 1px solid color-mix(in oklch, var(--app-border) 45%, transparent);
+  transition: background-color var(--motion-instant, 90ms) var(--ease-out, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .data-row:hover {
+    background: color-mix(in oklch, var(--fg, var(--app-text)) 5%, transparent);
+  }
 }
 
 .proc-head,

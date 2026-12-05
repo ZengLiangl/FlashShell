@@ -138,58 +138,74 @@
                     </div>
                 </div>
 
-                <div v-if="expandedSubProjects[subProject.name]" class="commands-tree cmd-list">
-                    <div
-                        v-for="command in subProject.commands"
-                        :key="command.name"
-                        :ref="(el) => setCmdRef(`${subProject.name}-${command.name}`, el)"
-                        class="command-block"
-                        :class="{ open: expandedCommands[`${subProject.name}-${command.name}`] }"
-                    >
-                        <div class="command-row cmd-row tree-item">
-                            <button
-                                type="button"
-                                class="row-main"
-                                @click="onToggleCmd(subProject.name, command.name)"
+                <div
+                    class="fd-collapse-grid"
+                    :class="{ 'is-open': !!expandedSubProjects[subProject.name] }"
+                    :inert="!expandedSubProjects[subProject.name] || undefined"
+                >
+                    <div class="fd-collapse-inner">
+                        <div class="commands-tree cmd-list">
+                            <div
+                                v-for="command in subProject.commands"
+                                :key="command.name"
+                                :ref="(el) => setCmdRef(`${subProject.name}-${command.name}`, el)"
+                                class="command-block"
+                                :class="{ open: expandedCommands[`${subProject.name}-${command.name}`] }"
                             >
-                                <el-icon class="chevron sm" :class="{ open: expandedCommands[`${subProject.name}-${command.name}`] }">
-                                    <ArrowRight />
-                                </el-icon>
-                                <div class="row-text">
-                                    <div class="command-name" :title="command.name">{{ command.name }}</div>
-                                    <div class="command-meta">
-                                        <el-tag size="small" :type="getCommandTagType(command.type)" effect="plain">
-                                            {{ getCommandTypeText(command.type) }}
-                                        </el-tag>
-                                        <el-tag v-if="command.parallel" size="small" type="warning" effect="plain">
-                                            并行
-                                        </el-tag>
-                                        <span class="meta-pill tag tag-info">{{ command.steps?.length || 0 }} 步骤</span>
+                                <div class="command-row cmd-row tree-item">
+                                    <button
+                                        type="button"
+                                        class="row-main"
+                                        @click="onToggleCmd(subProject.name, command.name)"
+                                    >
+                                        <el-icon class="chevron sm" :class="{ open: expandedCommands[`${subProject.name}-${command.name}`] }">
+                                            <ArrowRight />
+                                        </el-icon>
+                                        <div class="row-text">
+                                            <div class="command-name" :title="command.name">{{ command.name }}</div>
+                                            <div class="command-meta">
+                                                <el-tag size="small" :type="getCommandTagType(command.type)" effect="plain">
+                                                    {{ getCommandTypeText(command.type) }}
+                                                </el-tag>
+                                                <el-tag v-if="command.parallel" size="small" type="warning" effect="plain">
+                                                    并行
+                                                </el-tag>
+                                                <span class="meta-pill tag tag-info">{{ command.steps?.length || 0 }} 步骤</span>
+                                            </div>
+                                        </div>
+                                    </button>
+                                    <div class="row-actions icon-actions" @click.stop>
+                                        <el-tooltip content="仅执行此命令" placement="top">
+                                            <el-button
+                                                size="small"
+                                                type="primary"
+                                                circle
+                                                class="run-btn"
+                                                :disabled="status.isRunning"
+                                                @click="$emit('execute-cmd', { subProject, command })"
+                                            >
+                                                <el-icon><VideoPlay /></el-icon>
+                                            </el-button>
+                                        </el-tooltip>
                                     </div>
                                 </div>
-                            </button>
-                            <div class="row-actions icon-actions" @click.stop>
-                                <el-tooltip content="仅执行此命令" placement="top">
-                                    <el-button
-                                        size="small"
-                                        type="primary"
-                                        circle
-                                        class="run-btn"
-                                        :disabled="status.isRunning"
-                                        @click="$emit('execute-cmd', { subProject, command })"
-                                    >
-                                        <el-icon><VideoPlay /></el-icon>
-                                    </el-button>
-                                </el-tooltip>
-                            </div>
-                        </div>
 
-                        <div v-if="expandedCommands[`${subProject.name}-${command.name}`]" class="steps-list step-list">
-                            <div v-for="(step, index) in command.steps" :key="index" class="step-item">
-                                <div class="step-number s-num">{{ index + 1 }}</div>
-                                <div class="step-content s-cmd">
-                                    <div class="step-command" :title="stepDisplay(step)">{{ stepDisplay(step) }}</div>
-                                    <div v-if="stepMeta(step)" class="step-meta">{{ stepMeta(step) }}</div>
+                                <div
+                                    class="fd-collapse-grid"
+                                    :class="{ 'is-open': !!expandedCommands[`${subProject.name}-${command.name}`] }"
+                                    :inert="!expandedCommands[`${subProject.name}-${command.name}`] || undefined"
+                                >
+                                    <div class="fd-collapse-inner">
+                                        <div class="steps-list step-list">
+                                            <div v-for="(step, index) in command.steps" :key="index" class="step-item">
+                                                <div class="step-number s-num">{{ index + 1 }}</div>
+                                                <div class="step-content s-cmd">
+                                                    <div class="step-command" :title="stepDisplay(step)">{{ stepDisplay(step) }}</div>
+                                                    <div v-if="stepMeta(step)" class="step-meta">{{ stepMeta(step) }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -613,14 +629,15 @@ export default {
     border-radius: 6px;
     background: none;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--type-chrome-size, 13px);
     font-weight: 500;
     line-height: 1.3;
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: color 0.12s ease, background-color 0.12s ease;
+    transition: color var(--motion-instant, 90ms) var(--ease-out, ease),
+        background-color var(--motion-instant, 90ms) var(--ease-out, ease);
     -webkit-user-select: none;
     user-select: none;
 }
@@ -800,19 +817,22 @@ export default {
 
 .subproject-name,
 .sp-name {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-headline-size, 13px);
+    line-height: var(--type-headline-line, 1.36);
+    font-weight: 600;
     color: var(--fg);
 }
 
 .command-name {
-    font-size: 13px;
+    font-size: var(--type-body-size, 13px);
+    line-height: var(--type-body-line, 1.42);
     color: var(--fg-2);
 }
 
 .subproject-desc,
 .sp-desc {
-    font-size: 12px;
+    font-size: var(--type-callout-size, 12px);
+    line-height: var(--type-callout-line, 1.36);
     color: var(--muted);
     margin-top: 2px;
     overflow: hidden;

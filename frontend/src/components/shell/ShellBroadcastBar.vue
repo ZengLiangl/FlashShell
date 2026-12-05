@@ -61,6 +61,7 @@
         <button
           type="button"
           class="aux-action-btn is-send"
+          aria-label="发送广播命令"
           :disabled="!draft.trim() || !targetCount"
           @click="send"
         >
@@ -68,7 +69,7 @@
         </button>
       </el-tooltip>
       <el-tooltip content="关闭广播" placement="top">
-        <button type="button" class="aux-action-btn is-close" @click="close">
+        <button type="button" class="aux-action-btn is-close" aria-label="关闭广播栏" @click="close">
           <el-icon :size="14"><Close /></el-icon>
         </button>
       </el-tooltip>
@@ -210,62 +211,11 @@ export default {
   display: flex;
   align-items: center;
   gap: var(--space-5, 12px);
-  border-bottom: 1px solid var(--term-border);
-  background: oklch(24% 0.02 240);
-  padding: 6px 12px;
+  border-bottom: 1px solid var(--border, var(--app-border));
+  background: var(--surface, var(--app-card-bg));
+  padding: 8px 12px;
   box-sizing: border-box;
-  font-size: 12px;
-}
-
-.broadcast-meta {
-  color: var(--term-green);
-  font-family: var(--font-mono);
-  border-right: none;
-  padding-right: 0;
-}
-
-.broadcast-label {
-  color: var(--term-green);
-  font-weight: 500;
-}
-
-.broadcast-count {
-  color: var(--term-dim);
-}
-
-.target-chip {
-  height: 20px;
-  padding: 0 9px;
-  border-radius: 6px;
-  border: 1px solid var(--term-border);
-  color: var(--term-dim);
-  font-size: 12px;
-  background: transparent;
-}
-
-.target-chip.selected {
-  background: oklch(30% 0.04 150);
-  border-color: oklch(38% 0.06 150);
-  color: var(--term-green);
-}
-
-.broadcast-command {
-  flex: 1;
-  background: var(--term-bg);
-  border: 1px solid var(--term-border);
-  border-radius: var(--radius-md, 8px);
-  height: var(--control-size, 32px);
-}
-
-.cmd-prompt {
-  color: var(--term-green);
-  font-family: var(--font-mono);
-}
-
-.cmd-input {
-  color: var(--term-fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
 }
 
 .broadcast-main {
@@ -283,15 +233,15 @@ export default {
   gap: 6px;
   flex-shrink: 0;
   padding-right: 10px;
-  border-right: 1px solid var(--app-border);
+  border-right: 1px solid var(--border, var(--app-border));
 }
 
 .broadcast-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--app-accent-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent-color) 22%, transparent);
+  background: var(--accent, var(--app-accent-color));
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent, var(--app-accent-color)) 22%, transparent);
   animation: broadcast-pulse 1.6s ease-in-out infinite;
 }
 
@@ -301,14 +251,15 @@ export default {
 }
 
 .broadcast-label {
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   font-weight: 600;
-  color: var(--app-text);
+  color: var(--fg, var(--app-text));
 }
 
 .broadcast-count {
-  font-size: 11px;
-  color: var(--app-text-muted);
+  font-size: var(--type-footnote-size, 11px);
+  color: var(--muted, var(--app-text-muted));
+  font-variant-numeric: tabular-nums;
 }
 
 .broadcast-targets {
@@ -323,42 +274,53 @@ export default {
 
 .target-chip {
   flex-shrink: 0;
-  border: 1px solid var(--app-border);
-  background: var(--app-panel-bg);
-  color: var(--app-text-secondary);
-  font-size: 11px;
+  border: 1px solid var(--border, var(--app-border));
+  background: var(--surface-2, var(--app-panel-bg));
+  color: var(--fg-2, var(--app-text-secondary));
+  font-size: var(--type-footnote-size, 11px);
+  font-weight: 500;
   line-height: 1;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill, 999px);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: border-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    background-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    transform var(--motion-fast, 140ms) var(--ease-standard, ease);
 }
 
 .target-chip.selected {
-  border-color: color-mix(in srgb, var(--app-accent-color) 55%, var(--app-border));
-  color: var(--app-accent-color);
-  background: var(--app-accent-bg);
+  border-color: color-mix(in oklch, var(--accent, var(--app-accent-color)) 55%, var(--border));
+  color: var(--accent, var(--app-accent-color));
+  background: var(--accent-soft, var(--app-accent-bg));
 }
 
 .target-chip:hover {
-  border-color: var(--app-accent-color);
+  border-color: var(--accent, var(--app-accent-color));
+  color: var(--fg, var(--app-text));
+}
+
+.target-chip:active {
+  transform: scale(0.97);
 }
 
 .target-action {
   flex-shrink: 0;
   border: none;
   background: transparent;
-  color: var(--app-text-muted);
-  font-size: 11px;
+  color: var(--muted, var(--app-text-muted));
+  font-size: var(--type-footnote-size, 11px);
+  font-weight: 500;
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 4px;
-  transition: color 0.15s ease, background 0.15s ease;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm, 6px);
+  transition: color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    background-color var(--motion-fast, 140ms) var(--ease-standard, ease);
 }
 
 .target-action:hover {
-  color: var(--app-accent-color);
-  background: color-mix(in srgb, var(--app-accent-color) 10%, transparent);
+  color: var(--accent, var(--app-accent-color));
+  background: var(--accent-soft, var(--app-accent-bg));
 }
 
 .target-more {
@@ -366,7 +328,7 @@ export default {
 }
 
 .chip-mark {
-  color: var(--app-accent-color);
+  color: var(--accent, var(--app-accent-color));
 }
 
 .broadcast-command {
@@ -377,17 +339,25 @@ export default {
   min-width: 140px;
   margin-left: auto;
   padding: 0 10px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md, 8px);
-  background: var(--terminal-bg);
-  height: 32px;
+  border: 1px solid var(--border, var(--app-border));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2, var(--app-panel-bg));
+  height: var(--control-size, 32px);
   box-sizing: border-box;
+  transition: border-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    box-shadow var(--motion-fast, 140ms) var(--ease-standard, ease);
+}
+
+.broadcast-command:focus-within {
+  border-color: var(--accent, var(--app-accent-color));
+  box-shadow: var(--focus-ring);
 }
 
 .cmd-prompt {
-  color: var(--terminal-success, var(--app-accent-color));
-  font-family: var(--app-font-family-mono, Consolas, monospace);
-  font-size: 13px;
+  color: var(--accent, var(--app-accent-color));
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--type-body-size, 13px);
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -396,9 +366,9 @@ export default {
   min-width: 0;
   border: none;
   background: transparent;
-  color: var(--terminal-fg, var(--app-text));
-  font-family: var(--app-font-family-mono, Consolas, monospace);
-  font-size: 13px;
+  color: var(--fg, var(--app-text));
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--type-body-size, 13px);
   height: 100%;
 }
 
@@ -407,53 +377,56 @@ export default {
 }
 
 .cmd-input::placeholder {
-  color: var(--app-text-muted);
+  color: var(--muted, var(--app-text-muted));
 }
 
 .aux-bar-actions {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  width: 60px;
+  gap: 4px;
   justify-content: flex-end;
 }
 
 .aux-action-btn {
   box-sizing: border-box;
-  width: 28px;
-  height: 28px;
+  width: var(--hit-min, 28px);
+  height: var(--hit-min, 28px);
   padding: 0;
   margin: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm, 6px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--app-text-muted);
+  color: var(--muted, var(--app-text-muted));
   background: transparent;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    background-color var(--motion-fast, 140ms) var(--ease-standard, ease),
+    transform var(--motion-fast, 140ms) var(--ease-standard, ease);
+}
+
+.aux-action-btn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .aux-action-btn.is-send {
-  color: #fff;
-  background: var(--app-accent-color);
+  color: var(--on-accent, #fff);
+  background: var(--accent, var(--app-accent-color));
 }
 
 .aux-action-btn.is-send:hover:not(:disabled) {
-  filter: brightness(1.08);
-  background: var(--app-accent-color);
+  background: var(--accent-strong, var(--app-accent-color));
 }
 
 .aux-action-btn.is-send:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  filter: none;
 }
 
 .aux-action-btn.is-close:hover {
-  color: var(--app-text);
-  background: color-mix(in srgb, var(--app-text) 10%, transparent);
+  color: var(--fg, var(--app-text));
+  background: color-mix(in oklch, var(--fg, var(--app-text)) 8%, transparent);
 }
 </style>

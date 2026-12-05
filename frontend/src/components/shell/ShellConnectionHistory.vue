@@ -62,10 +62,12 @@
         <ShellHistoryList
           embedded
           :records="records"
+          :machines="machines"
           :sessions="sessions"
           :workspace-sessions="workspaceSessions"
           :keyword="keyword"
           @connect="onRowConnect"
+          @edit-machine="(m) => $emit('edit-machine', m)"
           @clear="$emit('clear')"
           @remove="(row) => $emit('remove', row)"
         />
@@ -94,11 +96,12 @@ export default {
   components: { Search, Plus, Monitor, Connection, ShellHistoryList },
   props: {
     records: { type: Array, default: () => [] },
+    machines: { type: Array, default: () => [] },
     sessions: { type: Array, default: () => [] },
     workspaceSessions: { type: Array, default: () => [] },
     active: { type: Boolean, default: true },
   },
-  emits: ['connect', 'open-picker', 'clear', 'remove', 'add-machine', 'add-local'],
+  emits: ['connect', 'open-picker', 'clear', 'remove', 'add-machine', 'add-local', 'edit-machine'],
   setup(props, { emit }) {
     const keyword = ref('')
     const searchInputRef = ref(null)
@@ -158,12 +161,12 @@ export default {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 36px 32px 28px;
+  padding: 40px 32px 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   box-sizing: border-box;
 }
 
@@ -173,16 +176,18 @@ export default {
 
 .shell-landing-title {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--type-title1-size, 21px);
+  line-height: var(--type-title1-line, 1.24);
+  letter-spacing: var(--type-title1-track, -0.02em);
   font-weight: 650;
-  letter-spacing: -0.03em;
   color: var(--app-text);
 }
 
 .shell-landing-lead {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
+  margin: 6px 0 0;
+  font-size: var(--type-body-size, 13px);
+  line-height: var(--type-body-line, 1.42);
+  letter-spacing: var(--type-body-track, -0.004em);
   color: var(--app-text-muted);
 }
 
@@ -191,8 +196,26 @@ export default {
 }
 
 .shell-landing-toolbar :deep(.el-input__wrapper) {
-  min-height: 40px;
-  border-radius: var(--app-radius-lg);
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface, var(--app-panel-bg));
+  box-shadow:
+    0 0 0 1px var(--border, var(--app-border)) inset,
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-sm);
+  transition: box-shadow var(--motion-fast, 150ms) var(--ease-out, ease);
+}
+
+.shell-landing-toolbar :deep(.el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px var(--accent) inset, var(--focus-ring) !important;
+}
+
+.shell-landing-toolbar :deep(.el-input__inner) {
+  height: 36px !important;
+  line-height: 36px !important;
+  font-size: var(--type-body-size, 13px);
 }
 
 .shell-landing-actions {
@@ -206,32 +229,46 @@ export default {
   display: flex;
   align-items: center;
   gap: var(--space-5, 12px);
-  min-height: 64px;
-  padding: var(--space-5, 12px);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
+  min-height: 66px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklch, var(--border, var(--app-border)) 88%, transparent);
+  border-radius: 14px;
   background: var(--app-panel-bg);
+  box-shadow: 0 1px 0 var(--material-sheen, transparent) inset, var(--shadow-sm);
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition:
+    background-color var(--motion-fast, 150ms) var(--ease-out, ease),
+    border-color var(--motion-fast, 150ms) var(--ease-out, ease),
+    box-shadow var(--motion-base, 200ms) var(--ease-out, ease),
+    transform var(--motion-fast, 150ms) var(--ease-out, ease);
 }
 
-.shell-landing-action:hover {
-  border-color: color-mix(in srgb, var(--app-accent-color) 45%, var(--app-border));
-  background: color-mix(in srgb, var(--app-accent-color) 8%, var(--app-panel-bg));
+@media (hover: hover) and (pointer: fine) {
+  .shell-landing-action:hover {
+    border-color: color-mix(in oklch, var(--accent) 44%, var(--border));
+    background: var(--app-panel-bg);
+    box-shadow: 0 1px 0 var(--material-sheen, transparent) inset, var(--shadow-md);
+    transform: translateY(-1.5px);
+  }
+}
+
+.shell-landing-action:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .shell-landing-action-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--app-radius-md);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: var(--app-accent-color);
-  background: color-mix(in srgb, var(--app-accent-color) 14%, transparent);
+  background: linear-gradient(145deg, color-mix(in oklch, var(--accent) 18%, var(--surface)), var(--accent-soft));
+  border: 1px solid color-mix(in oklch, var(--accent) 22%, transparent);
 }
 
 .shell-landing-action-copy {
@@ -242,13 +279,16 @@ export default {
 }
 
 .shell-landing-action-copy b {
-  font-size: 13px;
+  font-size: var(--type-headline-size, 13px);
+  line-height: var(--type-headline-line, 1.36);
+  letter-spacing: var(--type-headline-track, -0.008em);
   font-weight: 600;
   color: var(--app-text);
 }
 
 .shell-landing-action-copy span {
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
+  line-height: var(--type-callout-line, 1.36);
   color: var(--app-text-muted);
   white-space: nowrap;
   overflow: hidden;

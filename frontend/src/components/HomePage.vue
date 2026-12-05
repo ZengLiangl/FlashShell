@@ -4,73 +4,78 @@
     @dblclick="onChromeTitleDblActivate"
     @mousedown="onChromeTitlePointerDown"
   >
-    <AppSearch
-      ref="searchInputRef"
-      v-model="machineKeyword"
-      class="home-search-wrap"
-      placeholder="查找主机或输入 SSH 地址快速连接…"
-      @enter="onSearchEnter"
-    />
-    <div class="home-header-spacer" />
-    <div class="home-header-actions">
-      <AppButton class="home-toolbar-btn home-toolbar-btn--icon" title="新建主机" aria-label="新建主机" @click="$emit('add-machine')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </AppButton>
-      <AppButton
-        class="home-toolbar-btn home-toolbar-btn--icon"
-        :title="liveSessionCount > 0 ? '返回终端' : '打开终端'"
-        :aria-label="liveSessionCount > 0 ? '返回终端' : '打开终端'"
-        @click="$emit('open-shell')"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 17l6-6-6-6M12 19h8" />
-        </svg>
-      </AppButton>
-      <AppButton class="home-toolbar-btn home-toolbar-btn--icon" title="配置文件" aria-label="配置文件" @click.stop="toggleConfigMenu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" />
-        </svg>
-      </AppButton>
-    </div>
-
-    <div v-show="configMenuOpen" class="dropdown home-config-dropdown" @click.stop>
-      <div class="dd-label">业务配置文件</div>
-      <template v-if="configFiles.length">
-        <button
-          v-for="file in configFiles"
-          :key="file"
-          type="button"
-          class="dd-item"
-          :class="{ active: file === currentConfig }"
-          @click="onConfigCommand(`switch:${file}`)"
-        >
-          <svg
-            v-if="file === currentConfig"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            aria-hidden="true"
-          >
-            <path d="M5 13l4 4L19 7" />
+    <div class="home-header-inner">
+      <AppSearch
+        ref="searchInputRef"
+        v-model="machineKeyword"
+        class="home-search-wrap"
+        placeholder="查找主机或输入 SSH 地址快速连接…"
+        @enter="onSearchEnter"
+      />
+      <div class="home-header-spacer" />
+      <div class="home-header-actions">
+        <AppButton class="home-toolbar-btn home-toolbar-btn--icon" title="新建主机" aria-label="新建主机" @click="$emit('add-machine')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
           </svg>
-          {{ basename(file) }}
-        </button>
-      </template>
-      <button v-else type="button" class="dd-item" disabled>无法加载配置文件</button>
-      <div class="dd-sep" />
-      <button type="button" class="dd-item" @click="onConfigCommand('edit-pipeline')">编辑任务流水线</button>
-      <button type="button" class="dd-item" @click="onConfigCommand('reload')">刷新</button>
-      <button type="button" class="dd-item" @click="onConfigCommand('refresh')">刷新配置列表</button>
-      <div class="dd-sep" />
-      <button type="button" class="dd-item" @click="onConfigCommand('open-global')">打开全局配置</button>
-      <button type="button" class="dd-item" @click="onConfigCommand('open-current')">打开当前配置</button>
+        </AppButton>
+        <AppButton
+          class="home-toolbar-btn home-toolbar-btn--icon"
+          :title="liveSessionCount > 0 ? '返回终端' : '打开终端'"
+          :aria-label="liveSessionCount > 0 ? '返回终端' : '打开终端'"
+          @click="$emit('open-shell')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 17l6-6-6-6M12 19h8" />
+          </svg>
+        </AppButton>
+        <AppButton class="home-toolbar-btn home-toolbar-btn--icon" title="配置文件" aria-label="配置文件" @click.stop="toggleConfigMenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" />
+          </svg>
+        </AppButton>
+      </div>
+
+      <Transition name="fd-menu">
+        <div v-if="configMenuOpen" class="dropdown home-config-dropdown" @click.stop>
+          <div class="dd-label">业务配置文件</div>
+          <template v-if="configFiles.length">
+            <button
+              v-for="file in configFiles"
+              :key="file"
+              type="button"
+              class="dd-item"
+              :class="{ active: file === currentConfig }"
+              @click="onConfigCommand(`switch:${file}`)"
+            >
+              <svg
+                v-if="file === currentConfig"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                aria-hidden="true"
+              >
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+              {{ basename(file) }}
+            </button>
+          </template>
+          <button v-else type="button" class="dd-item" disabled>无法加载配置文件</button>
+          <div class="dd-sep" />
+          <button type="button" class="dd-item" @click="onConfigCommand('edit-pipeline')">编辑任务流水线</button>
+          <button type="button" class="dd-item" @click="onConfigCommand('reload')">刷新</button>
+          <button type="button" class="dd-item" @click="onConfigCommand('refresh')">刷新配置列表</button>
+          <div class="dd-sep" />
+          <button type="button" class="dd-item" @click="onConfigCommand('open-global')">打开全局配置</button>
+          <button type="button" class="dd-item" @click="onConfigCommand('open-current')">打开当前配置</button>
+        </div>
+      </Transition>
     </div>
   </header>
 
   <div class="home-scroll">
+    <div class="home-scroll-inner">
     <template v-if="hasProjects">
       <SectionTitle title="任务项目" :count="projects.length">
         <template #icon>
@@ -109,7 +114,7 @@
       <SectionTitle v-if="pinnedMachines.length" title="置顶主机" :count="pinnedMachines.length">
         <template #icon>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="7" rx="2" /><rect x="2" y="13" width="20" height="7" rx="2" /><path d="M6 7.5h.01M6 16.5h.01" />
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
           </svg>
         </template>
       </SectionTitle>
@@ -164,7 +169,7 @@
       <SectionTitle title="全部主机" :count="(machines || []).length">
         <template #icon>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+            <rect x="2" y="4" width="20" height="7" rx="2" /><rect x="2" y="13" width="20" height="7" rx="2" /><path d="M6 7.5h.01M6 16.5h.01" />
           </svg>
         </template>
         <template v-if="availableTags.length" #actions>
@@ -209,6 +214,7 @@
     <div v-if="showHomeEmpty" class="home-empty show">
       <p class="home-empty-title">无匹配结果</p>
       <p class="home-empty-desc">试试其他关键词或标签</p>
+    </div>
     </div>
   </div>
 </template>
@@ -477,10 +483,10 @@ export default {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  height: 32px;
-  min-height: 32px;
+  height: var(--search-height, 30px);
+  min-height: var(--search-height, 30px);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill, 999px);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--fg-2);
@@ -488,26 +494,32 @@ export default {
   line-height: var(--type-body-line);
   letter-spacing: var(--type-body-track);
   font-weight: 500;
-  box-shadow: none;
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-sm);
   transition: background-color var(--motion-fast) var(--ease-standard),
     border-color var(--motion-fast) var(--ease-standard),
     color var(--motion-instant) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
     transform var(--motion-fast) var(--ease-standard);
 }
 
 .home-header-actions :deep(.home-toolbar-btn:hover) {
-  border-color: var(--border-strong);
-  background: var(--surface-2);
+  border-color: color-mix(in oklch, var(--accent) 36%, var(--border-strong));
+  background: var(--surface);
   color: var(--fg);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-md);
 }
 
 .home-header-actions :deep(.home-toolbar-btn:active) {
-  transform: scale(0.97);
+  transform: scale(0.95);
 }
 
 .home-header-actions :deep(.home-toolbar-btn--icon) {
-  width: 32px;
-  min-width: 32px;
+  width: var(--search-height, 30px);
+  min-width: var(--search-height, 30px);
   padding: 0;
 }
 
@@ -519,10 +531,11 @@ export default {
 
 .home-config-dropdown {
   position: absolute;
-  top: calc(100% - 4px);
-  right: 18px;
-  min-width: 200px;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 204px;
   z-index: 200;
+  transform-origin: top right;
 }
 
 .home-config-dropdown .dd-item svg {

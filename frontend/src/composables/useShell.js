@@ -704,7 +704,44 @@ export function useShell() {
     }
 
     const pendingId = markTabConnecting(sessionID)
+    const tabBefore = openTabs.value.find((t) => t.machineName === sessionID)
+    const latestConfigName = String(tabBefore?.configName || '').trim()
+    const resolvedFromId = resolveRemoteConfigName(sessionID)
+    const renamed = !!latestConfigName && latestConfigName !== resolvedFromId && !isPendingSession(sessionID)
+
     try {
+      if (renamed) {
+        const realId = await App.ConnectShell(latestConfigName)
+        if (!realId) throw new Error('未返回会话 ID')
+        if (!openTabs.value.some((t) => t.machineName === sessionID)) return false
+        finalizeShellOutputMigration(sessionID, realId)
+        const idx = openTabs.value.findIndex((t) => t.machineName === sessionID)
+        if (idx >= 0) {
+          const live =
+            sessions.value.find((s) => s.machineName === realId) || {
+              machineName: realId,
+              configName: latestConfigName,
+              kind: 'remote',
+              connected: false,
+              connecting: true,
+            }
+          openTabs.value[idx] = {
+            ...openTabs.value[idx],
+            ...live,
+            machineName: realId,
+            configName: latestConfigName,
+            tabLabel: live.tabLabel || openTabs.value[idx].tabLabel,
+          }
+          replaceTabOrder(sessionID, realId)
+          broadcastTargets.value = broadcastTargets.value.map((id) => (id === sessionID ? realId : id))
+          splitSessionIds.value = splitSessionIds.value.map((id) => (id === sessionID ? realId : id))
+          dedupeOpenTabs(realId)
+        }
+        await syncSessions()
+        activeMachine.value = realId
+        return true
+      }
+
       const id = await App.ReconnectShell(sessionID)
       const realId = id || sessionID
       if (!openTabs.value.some((t) => t.machineName === sessionID || t.machineName === pendingId)) {
@@ -726,6 +763,52 @@ export function useShell() {
       ElMessage.error('重连失败: ' + error)
       return false
     }
+  }
+
+  /** 查找某台机器对应的全部已打开远程标签 */
+  const findTabsForMachine = (name) => {
+    const target = String(name || '').trim()
+    if (!target) return []
+    return openTabs.value.filter((t) => {
+      if (!t?.machineName || t.kind === 'local' || isLocalSession(t.machineName)) return false
+      return t.configName === target || resolveRemoteConfigName(t.machineName) === target
+    })
+  }
+
+  /** 机器配置编辑保存后，同步更新已打开标签的元数据（含重命名后的 configName / tabLabel） */
+  const syncTabsForEditedMachine = ({ oldName = '', newName = '', host = '', user = '' } = {}) => {
+    const prev = String(oldName || '').trim()
+    const next = String(newName || '').trim()
+    if (!prev && !next) return
+    const matchName = prev || next
+    for (const tab of openTabs.value) {
+      if (!tab?.machineName || tab.kind === 'local' || isLocalSession(tab.machineName)) continue
+      const tabCfg = tab.configName || resolveRemoteConfigName(tab.machineName)
+      if (tabCfg !== matchName && tabCfg !== next) continue
+      if (next) {
+        tab.configName = next
+        if (prev && prev !== next) {
+          if (tab.tabLabel === prev) {
+            tab.tabLabel = next
+          } else if (tab.tabLabel && tab.tabLabel.startsWith(`${prev}-`)) {
+            tab.tabLabel = `${next}${tab.tabLabel.slice(prev.length)}`
+          }
+        }
+      }
+      if (host) tab.host = host
+      if (user) tab.user = user
+    }
+  }
+
+  /** 断开并立即使用最新配置重连某台机器的所有已连接标签 */
+  const reconnectMachineTabs = async (machineName) => {
+    const targets = findTabsForMachine(machineName).filter((t) => t.connected || t.connecting)
+    if (!targets.length) return false
+    for (const tab of targets) {
+      await disconnect(tab.machineName)
+      await connectOrReconnect(tab.machineName)
+    }
+    return true
   }
 
   /** 软断开：关闭 SSH，保留 tab 与终端历史 */
@@ -1099,6 +1182,9 @@ export function useShell() {
     ensureShellReady,
     restoreShellSessionsOnStartup,
     updateTabLastCwd,
+    findTabsForMachine,
+    syncTabsForEditedMachine,
+    reconnectMachineTabs,
     isMachineConnected: (name) => isMachineConnected(name, sessions.value),
   }
 }

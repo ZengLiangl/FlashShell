@@ -19,14 +19,14 @@
                     />
                     <span v-if="localQuery" class="search-count">{{ matchSummary }}</span>
                     <div class="search-actions">
-                        <button type="button" class="search-icon-btn" title="上一个" @click="$emit('search-prev')">
+                        <button type="button" class="search-icon-btn" title="上一个" aria-label="上一个匹配项" @click="$emit('search-prev')">
                             <el-icon :size="14"><CaretTop /></el-icon>
                         </button>
-                        <button type="button" class="search-icon-btn" title="下一个" @click="$emit('search-next')">
+                        <button type="button" class="search-icon-btn" title="下一个" aria-label="下一个匹配项" @click="$emit('search-next')">
                             <el-icon :size="14"><CaretBottom /></el-icon>
                         </button>
                         <span class="search-sep" aria-hidden="true"></span>
-                        <button type="button" class="search-icon-btn search-close" title="关闭" @click="$emit('close-search')">
+                        <button type="button" class="search-icon-btn search-close" title="关闭" aria-label="关闭搜索" @click="$emit('close-search')">
                             <el-icon :size="14"><Close /></el-icon>
                         </button>
                     </div>
@@ -200,7 +200,7 @@ export default {
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0 8px;
-    height: var(--control-size, 32px);
+    height: var(--search-height, 30px);
 }
 
 .search-count {

@@ -15,45 +15,57 @@
    ========================================================================== */
 
 :root {
-  /* ---------- 字体阶（相对正文缩放，跟随系统设置里的 --app-font-size）----------
-     行高用无单位倍数：大标题更紧，正文更松。字距仍按字号反向。 */
-  --type-body-size: var(--app-font-size, 14px);
+  /* ---------- 字体阶（对齐 macOS HIG 10 级字阶，跟随系统设置 --app-font-size）----------
+     1. 标题与正文同源缩放，但窗口固定高度 Chrome（顶栏/标签/分段器）采用受控字号，避免大字号撑破顶栏；
+     2. Headline 与 Body 同字号、靠 Semibold 字重拉开层级（Apple WWDC Typography 规范）；
+     3. 最小字号兜底 ≥ 10.5px，严格遵守 macOS 可达性底线（≥ 10pt）；
+     4. 行高针对中英混排微调：大标题紧（1.20），正文舒展（1.42），字距按字号反向光学补偿。 */
+  --type-body-size: var(--app-font-size, 13px);
   --type-scale: var(--type-body-size);
 
-  --type-large-title-size: calc(var(--type-scale) + 13px);
-  --type-large-title-line: 1.23;
-  --type-large-title-track: -0.022em;
+  --type-large-title-size: calc(var(--type-scale) + 11px);
+  --type-large-title-line: 1.2;
+  --type-large-title-track: -0.024em;
 
-  --type-title1-size: calc(var(--type-scale) + 9px);
-  --type-title1-line: 1.27;
-  --type-title1-track: -0.019em;
+  --type-title1-size: calc(var(--type-scale) + 7px);
+  --type-title1-line: 1.24;
+  --type-title1-track: -0.020em;
 
-  --type-title2-size: calc(var(--type-scale) + 4px);
-  --type-title2-line: 1.29;
-  --type-title2-track: -0.014em;
+  --type-title2-size: calc(var(--type-scale) + 3px);
+  --type-title2-line: 1.28;
+  --type-title2-track: -0.015em;
 
-  --type-title3-size: calc(var(--type-scale) + 2px);
-  --type-title3-line: 1.33;
-  --type-title3-track: -0.010em;
+  --type-title3-size: calc(var(--type-scale) + 1.5px);
+  --type-title3-line: 1.32;
+  --type-title3-track: -0.011em;
 
-  --type-headline-size: calc(var(--type-scale) + 1px);
+  --type-headline-size: var(--type-scale);
   --type-headline-line: 1.36;
-  --type-headline-track: -0.006em;
+  --type-headline-track: -0.008em;
 
-  --type-body-line: 1.38;
-  --type-body-track: -0.003em;
+  --type-body-line: 1.42;
+  --type-body-track: -0.004em;
 
-  --type-callout-size: calc(var(--type-scale) - 1px);
-  --type-callout-line: 1.33;
+  /* 固定高度导航栏 / 标签页 / 分段控件专用字号（不随正文无限放大，对齐 macOS 13pt 控件字号） */
+  --type-chrome-size: clamp(12px, calc(var(--type-scale) - 1px), 13.5px);
+  --type-chrome-line: 1.25;
+  --type-chrome-track: -0.003em;
+
+  --type-callout-size: max(11.5px, calc(var(--type-scale) - 1.5px));
+  --type-callout-line: 1.36;
   --type-callout-track: 0em;
 
-  --type-footnote-size: calc(var(--type-scale) - 2px);
-  --type-footnote-line: 1.27;
+  --type-subheadline-size: max(11px, calc(var(--type-scale) - 2px));
+  --type-subheadline-line: 1.32;
+  --type-subheadline-track: 0.004em;
+
+  --type-footnote-size: max(11px, calc(var(--type-scale) - 2.5px));
+  --type-footnote-line: 1.3;
   --type-footnote-track: 0.008em;
 
-  --type-caption-size: calc(var(--type-scale) - 3px);
-  --type-caption-line: 1.3;
-  --type-caption-track: 0.014em;
+  --type-caption-size: max(10.5px, calc(var(--type-scale) - 3px));
+  --type-caption-line: 1.26;
+  --type-caption-track: 0.012em;
 
   /* 等宽（终端、地址、计数）比同字号 UI 字体略小、字距略松，读数更稳 */
   --type-mono-track: 0.01em;
@@ -80,22 +92,29 @@
   --radius-2xl: 16px;
   --radius-pill: 999px;
 
-  /* ---------- 动效（时长 4 档 + 缓动 3 种）---------- */
-  --motion-instant: 90ms;   /* 颜色/底色这类纯装饰变化 */
-  --motion-fast: 140ms;     /* 按下、hover、开关 */
-  --motion-base: 200ms;     /* 弹层、菜单、进度 */
-  --motion-slow: 280ms;     /* 抽屉、面板、整块区域 */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* ---------- 动效（Apple Fluid Interfaces 曲线 + 非对称进出时长）----------
+     - 严禁 UI 入场使用 ease-in；入场统一用强减速曲线迅速响应指针；
+     - 抽屉/面板/分段滑块用 iOS/macOS 阻尼曲线 cubic-bezier(0.32, 0.72, 0, 1)；
+     - 退场比入场更快（~70% 时长），避免挡住下一步操作。 */
+  --motion-instant: 90ms;   /* 纯颜色/高亮态即时过渡 */
+  --motion-fast: 150ms;     /* 按下反馈、小菜单、开关 */
+  --motion-exit: 140ms;     /* 弹层/浮层快速收起 */
+  --motion-base: 200ms;     /* 对话框、折叠区、卡片浮起 */
+  --motion-slow: 240ms;     /* 侧边栏、底部 SFTP 抽屉 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
 
-  /* ---------- 材质（半透明层，注意不要叠加）---------- */
-  --material-chrome-bg: color-mix(in oklch, var(--surface) 78%, transparent);
-  --material-chrome-blur: blur(18px) saturate(160%);
-  --material-popover-bg: color-mix(in oklch, var(--surface) 92%, transparent);
+  /* ---------- 材质（半透明层，严格区分功能层与内容层，不要叠加）---------- */
+  --material-chrome-bg: color-mix(in oklch, var(--surface) 80%, transparent);
+  --material-chrome-blur: blur(20px) saturate(165%);
+  --material-popover-bg: color-mix(in oklch, var(--surface) 90%, transparent);
   --material-popover-blur: blur(24px) saturate(180%);
   --material-hairline: color-mix(in oklch, var(--fg) 10%, transparent);
-  --material-sheen: color-mix(in oklch, #fff 55%, transparent);
+  --material-sheen: color-mix(in oklch, #fff 60%, transparent);
 
   /* ---------- 焦点环 ---------- */
   --focus-ring: 0 0 0 3px color-mix(in oklch, var(--accent) 32%, transparent);
@@ -104,11 +123,22 @@
   /* 最小可点击尺寸（Apple 建议 ≥ 28pt 于指针环境，≥ 44 于触摸） */
   --hit-min: 28px;
 
+  /* 统一搜索输入框高度（全应用所有搜索栏严格对齐） */
+  --search-height: 30px;
+
   /* 窗口顶栏 40；行内控件 32；图标栏 48；设置/模态导航 224（均为 8 的倍数） */
   --chrome-size: var(--space-10);
   --control-size: var(--space-9);
   --rail-size: 48px;
   --nav-width: 224px;
+}
+
+html.dark {
+  /* 暗色模式下降低顶边高光与发丝边亮度，避免出现刺眼白线 */
+  --material-chrome-bg: color-mix(in oklch, var(--surface) 78%, transparent);
+  --material-popover-bg: color-mix(in oklch, var(--surface) 86%, transparent);
+  --material-hairline: color-mix(in oklch, #fff 11%, transparent);
+  --material-sheen: color-mix(in oklch, #fff 9%, transparent);
 }
 
 /* ==========================================================================
@@ -163,8 +193,10 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* 计数、连接次数等数字：等宽数字避免跳动 */
-:where(.ml-meta-count, .picker-segment-count, .ncount, .el-badge__content, .mline-count) {
+/* 计数、连接次数、实时监控/传输/审批倒计时等数字：等宽数字避免跳动 */
+:where(.ml-meta-count, .picker-segment-count, .picker-search-section-count, .ncount,
+  .el-badge__content, .mline-count, .stat-value, .stat-num, .metric-value, .top-row,
+  .data-row, .transfer-size, .transfer-speed, .approval-countdown, .progress-stats) {
   font-variant-numeric: tabular-nums;
 }
 
@@ -206,10 +238,13 @@ body,
 
 /* 键盘焦点：统一焦点环（鼠标点击不出现） */
 :where(.btn, .chip, .el-button, .icon-btn, .seg button, .rail .nav-item, .mn-item,
-  .picker-nav-item, .project-card, .machine, .sp-row, .cmd-row, .tab, .session-tab):focus-visible {
+  .picker-nav-item, .picker-segment-btn, .picker-clear-btn, .project-card, .machine,
+  .sp-row, .cmd-row, .tab, .session-tab, .tool-btn, .hub-nav-item, .hub-hit,
+  .shell-landing-action, .stat-card, .subnav-item, .sysinfo-toggle, .panel-edge-btn,
+  .aux-action-btn, .target-chip, .target-action, .bind-capture, .snippet-main,
+  .win-btn, .split-pane-zoom, .split-pane-unsplit, .search-icon-btn):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: var(--radius-md);
 }
 
 /* 裸 input 的焦点环。
@@ -257,31 +292,51 @@ body,
   box-shadow: none;
 }
 
-/* 弹层：更轻、更厚一点的材质，带亮边模拟受光 */
-:where(.el-popper, .el-dropdown__popper, .el-select__popper, .el-tooltip__popper, .pane-ctx-menu, .picker-panel) {
+/* 弹层：功能层采用 Liquid Glass 材质，带顶边细高光模拟受光；内容层不叠毛玻璃 */
+:where(.el-popper, .el-dropdown__popper, .el-select__popper, .el-tooltip__popper,
+  .pane-ctx-menu, .ctx-menu, .dropdown, .tab-menu, .shell-aux-bars) {
   background: var(--material-popover-bg);
   backdrop-filter: var(--material-popover-blur);
   -webkit-backdrop-filter: var(--material-popover-blur);
   border: 1px solid var(--material-hairline);
   box-shadow:
     0 1px 0 var(--material-sheen) inset,
-    0 12px 32px -8px color-mix(in oklch, #000 28%, transparent);
+    0 12px 32px -8px color-mix(in oklch, #000 24%, transparent);
 }
 
 /* ==========================================================================
-   4. 动效：弹层从触发点「生长」出来（origin-aware），而不是整块淡入
+   4. 动效：弹层从触发点「生长」出来（origin-aware），非对称进出
    ========================================================================== */
 
-/* Element Plus 默认 dialog 是纵向滑入 + 淡入；改成轻微缩放 + 淡入，更像材质到位 */
-.el-dialog {
+/* Element Plus Dialog：入场 200ms 阻尼展开，退场 140ms 干脆收起（模态居中保持 center） */
+.el-overlay-dialog {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.dialog-fade-enter-active {
+  transition: opacity var(--motion-base) var(--ease-out) !important;
+}
+
+.dialog-fade-leave-active {
+  transition: opacity var(--motion-exit) var(--ease-exit) !important;
+}
+
+.dialog-fade-enter-active .el-dialog {
   animation: fd-dialog-in var(--motion-base) var(--ease-emphasized) both;
-  transform-origin: center top;
+  transform-origin: center center;
+}
+
+.dialog-fade-leave-active .el-dialog {
+  animation: fd-dialog-out var(--motion-exit) var(--ease-exit) both;
+  transform-origin: center center;
 }
 
 @keyframes fd-dialog-in {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(-6px);
+    transform: scale(0.96) translateY(6px);
   }
   to {
     opacity: 1;
@@ -289,18 +344,47 @@ body,
   }
 }
 
-/* 弹层菜单：从触发点方向展开
-   EP Tooltip 的 popper 类名是 .el-popper.el-tooltip（无 __popper 后缀），勿对其做 transform 动画 */
+@keyframes fd-dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.975) translateY(4px);
+  }
+}
+
+/* 弹层菜单：按弹出方向锚定 transform-origin（origin-aware），从触发点自然展开
+   EP Tooltip 的 popper 类名是 .el-popper.el-tooltip，勿对其做 transform 动画避免打断定位 */
 .el-dropdown__popper,
 .el-select__popper,
-.pane-ctx-menu,
 .el-popper:not(.el-tooltip):not([role='tooltip']) {
+  transform-origin: top center;
+  animation: fd-popover-in var(--motion-fast) var(--ease-emphasized) both;
+}
+
+.el-popper[data-popper-placement^='top']:not(.el-tooltip):not([role='tooltip']) {
+  transform-origin: bottom center;
+}
+
+.el-popper[data-popper-placement='bottom-end']:not(.el-tooltip):not([role='tooltip']) {
+  transform-origin: top right;
+}
+
+.el-popper[data-popper-placement='bottom-start']:not(.el-tooltip):not([role='tooltip']) {
+  transform-origin: top left;
+}
+
+.pane-ctx-menu,
+.ctx-menu {
+  transform-origin: top left;
   animation: fd-popover-in var(--motion-fast) var(--ease-emphasized) both;
 }
 
 .el-popper.el-tooltip,
 .el-popper[role='tooltip'] {
-  animation: fd-tooltip-in var(--motion-fast) var(--ease-standard) both;
+  animation: fd-tooltip-in 120ms var(--ease-out) both;
 }
 
 @keyframes fd-tooltip-in {
@@ -315,7 +399,7 @@ body,
 @keyframes fd-popover-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -323,9 +407,48 @@ body,
   }
 }
 
-/* 折叠/展开：chevron 旋转用统一时长 */
-:where(.chevron, .chev, .project-switch-chevron) {
-  transition: transform var(--motion-fast) var(--ease-standard);
+/* 通用下拉菜单 / 顶栏浮层 Vue Transition（fd-menu） */
+.fd-menu-enter-active {
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-emphasized);
+}
+
+.fd-menu-leave-active {
+  transition:
+    opacity 110ms var(--ease-exit),
+    transform 110ms var(--ease-exit);
+}
+
+.fd-menu-enter-from,
+.fd-menu-leave-to {
+  opacity: 0;
+  transform: scale(0.95) translateY(-4px);
+}
+
+/* 折叠区通用平滑展开容器（CSS Grid 0fr -> 1fr，告别生硬闪现） */
+.fd-collapse-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-emphasized),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.fd-collapse-grid.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fd-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 折叠/展开：chevron 旋转用统一阻尼曲线 */
+:where(.chevron, .chev, .project-switch-chevron, .ml-group-caret) {
+  transition: transform var(--motion-fast) var(--ease-emphasized), color var(--motion-instant) var(--ease-out);
 }
 
 /* ==========================================================================
@@ -371,19 +494,26 @@ body,
     -webkit-backdrop-filter: none;
   }
 
-  :where(.el-popper, .el-dropdown__popper, .el-select__popper, .el-tooltip__popper, .pane-ctx-menu, .picker-panel) {
-    background: var(--surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  :where(.el-popper, .el-dropdown__popper, .el-select__popper, .el-tooltip__popper,
+    .pane-ctx-menu, .ctx-menu, .dropdown, .tab-menu, .shell-aux-bars,
+    .vault-unlock-overlay, .shell-conn-overlay, .modal-backdrop, .split-drop-overlay) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :where(.el-popper, .el-dropdown__popper, .el-select__popper, .el-tooltip__popper,
+    .pane-ctx-menu, .ctx-menu, .dropdown, .tab-menu, .shell-aux-bars) {
+    background: var(--surface) !important;
   }
 }
 
 @media (prefers-contrast: more) {
-  :where(.el-input__wrapper, .btn, .chip, .el-button, .el-card, .picker-panel, .el-popper) {
+  :where(.el-input__wrapper, .btn, .chip, .el-button, .el-card, .picker-panel, .el-popper,
+    .stat-card, .shell-landing-action, .ctx-menu, .pane-ctx-menu) {
     border-color: var(--border-strong, currentColor);
   }
 
-  :where(.muted, .pc-desc, .m-sub, .sp-desc, .ml-addr) {
+  :where(.muted, .pc-desc, .m-sub, .sp-desc, .ml-addr, .system-setting-hint, .hub-sub) {
     color: var(--fg-2);
   }
 }
@@ -511,24 +641,46 @@ body,
 }
 
 /* ==========================================================================
-   9. 页面层级：宽屏限制内容宽度并居中，让视线不横跨整屏
+   9. 页面层级：宽屏限制内容宽度并居中，顶栏与列表共享同一条对齐基线
    ========================================================================== */
 
-@media (min-width: 1200px) {
-  .home-scroll {
-    width: 100%;
-    max-width: 1180px;
-    margin-inline: auto;
-  }
+.home-header {
+  padding: var(--space-4) var(--space-8);
 }
 
-/* 区块之间统一留白：标题上 20、下 12，卡片/列表之间 12 */
+.home-header-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  position: relative;
+}
+
+.home-scroll {
+  width: 100%;
+  padding: var(--space-3) var(--space-8) var(--space-9);
+}
+
+.home-scroll-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+/* 区块之间统一留白：标题上 24、下 12，卡片/列表之间 12 */
 .home-section-title {
-  margin: var(--space-7) var(--space-1) var(--space-5);
+  margin: var(--space-8) var(--space-1) var(--space-5);
+  font-size: var(--type-subheadline-size);
+  line-height: var(--type-subheadline-line);
+  letter-spacing: var(--type-subheadline-track);
+  font-weight: 600;
+  color: var(--fg-2);
 }
 
 .home-section-title:first-child {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 /* 机器分组头：与行同一节奏（8/12 内距、8 圆角），过渡换成令牌 */
@@ -629,4 +781,242 @@ body,
 /* 单元格内的小按钮/图标：按下反馈与全局一致 */
 .el-table .el-button:active:not(.is-disabled) {
   transform: scale(0.96);
+}
+
+/* ==========================================================================
+   10. Apple 原生桌面质感精修（macOS Sequoia / Tahoe 视觉语言）
+   ========================================================================== */
+
+/* 10.1 弹窗背景遮罩：柔和模糊空间景深，遵守降透明偏好 */
+.el-overlay {
+  background-color: oklch(14% 0.015 245 / 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html.dark .el-overlay {
+  background-color: oklch(6% 0.01 245 / 0.56);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .el-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* 10.2 Dialog：16px 连续大圆角 + 顶部受光高光 + 深度层次投影 */
+.el-dialog {
+  border-radius: var(--radius-2xl, 16px) !important;
+  border: 1px solid var(--material-hairline, var(--border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 24px 64px -12px oklch(10% 0.02 245 / 0.32),
+    0 4px 16px -4px oklch(10% 0.02 245 / 0.12) !important;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--material-hairline, var(--border));
+}
+
+.el-dialog__footer {
+  border-top: 1px solid var(--material-hairline, var(--border));
+  background: color-mix(in oklch, var(--surface-2) 48%, var(--surface));
+}
+
+.el-dialog__headerbtn {
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.el-dialog__headerbtn:hover {
+  background: color-mix(in oklch, var(--fg) 8%, transparent);
+}
+
+/* 10.4 Apple Toggle 开关质感 */
+.el-switch__core {
+  border-radius: var(--radius-pill) !important;
+  transition: background-color var(--motion-fast) var(--ease-emphasized),
+    border-color var(--motion-fast) var(--ease-emphasized);
+}
+
+.el-switch__core .el-switch__action {
+  box-shadow: 0 1px 3px oklch(0% 0 0 / 0.28), 0 0 0 0.5px oklch(0% 0 0 / 0.06);
+  transition: transform var(--motion-fast) var(--ease-emphasized) !important;
+}
+
+/* 10.5 首页顶栏：Liquid Glass 吸顶毛玻璃 */
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--material-chrome-bg) !important;
+  backdrop-filter: var(--material-chrome-blur);
+  -webkit-backdrop-filter: var(--material-chrome-blur);
+  border-bottom: 1px solid var(--material-hairline) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .home-header {
+    background: var(--surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* 10.6 首页主机卡片（Apple Bento Card）：14px 圆角 + 双层投影 + 悬停微浮 + Squircle 图标 */
+.ml-stack--cards .ml-list--grid {
+  gap: 12px;
+}
+
+.ml-stack--cards .ml-item {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklch, var(--border) 86%, transparent);
+  background: var(--surface);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-sm);
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-base) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ml-stack--cards .ml-item:hover {
+    border-color: color-mix(in oklch, var(--accent) 44%, var(--border));
+    background: var(--surface);
+    box-shadow:
+      0 1px 0 var(--material-sheen, transparent) inset,
+      var(--shadow-md);
+    transform: translateY(-1.5px);
+  }
+}
+
+.ml-stack--cards .ml-item:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.ml-stack--cards .ml-item.connected,
+.ml-stack--cards .ml-item.is-connected {
+  border-color: color-mix(in oklch, var(--accent) 36%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--accent) 6%, var(--surface)) 0%,
+    var(--surface) 64%
+  );
+}
+
+.ml-stack--cards .ml-machine-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--surface-2), color-mix(in oklch, var(--surface-2) 60%, var(--bg)));
+  border: 1px solid color-mix(in oklch, var(--fg) 7%, transparent);
+  box-shadow: 0 1px 0 var(--material-sheen, transparent) inset;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.ml-stack--cards .ml-item.connected .ml-machine-icon,
+.ml-stack--cards .ml-item.is-connected .ml-machine-icon {
+  background: linear-gradient(145deg, color-mix(in oklch, var(--accent) 18%, var(--surface)), var(--accent-soft));
+  border-color: color-mix(in oklch, var(--accent) 26%, transparent);
+  color: var(--accent);
+}
+
+.ml-stack--cards .ml-name {
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line);
+  letter-spacing: var(--type-headline-track);
+  font-weight: 600;
+}
+
+.ml-stack--cards .ml-addr {
+  font-family: var(--font-mono);
+  font-size: var(--type-callout-size);
+  line-height: var(--type-callout-line);
+  letter-spacing: var(--type-mono-track);
+  color: var(--muted);
+}
+
+/* 10.7 筛选胶囊（AppChip） */
+.chip {
+  height: 26px;
+  padding: 0 11px;
+  font-size: var(--type-callout-size, 12px);
+  font-weight: 500;
+  box-shadow: 0 1px 0 var(--material-sheen, transparent) inset;
+}
+
+.chip.active {
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--accent) 16%, transparent);
+}
+
+/* 10.8 设置中心 Inset Grouped Card（macOS System Settings 质感） */
+.settings-hub-dialog .setting-card,
+.settings-hub-dialog .bind-group,
+.settings-hub-dialog .mcp-setting-item,
+.settings-hub-dialog .vault-stat-item {
+  border-radius: var(--radius-xl, 12px);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-sm);
+}
+
+.settings-hub-dialog .hub-nav-item {
+  border-radius: var(--radius-md, 8px);
+  padding: 7px 10px;
+}
+
+.settings-hub-dialog .hub-nav-item.active {
+  background: var(--accent-soft);
+  box-shadow: 0 1px 0 var(--material-sheen, transparent) inset;
+}
+
+/* 10.9 命令面板（macOS Spotlight 质感） */
+.cmd-palette-dialog.el-dialog {
+  border-radius: var(--radius-2xl, 16px) !important;
+  background: var(--material-popover-bg) !important;
+  backdrop-filter: var(--material-popover-blur);
+  -webkit-backdrop-filter: var(--material-popover-blur);
+}
+
+/* 10.10 全应用工具条搜索框高度统一（着陆页 Hero 搜索框单独保持 38px 主搜索尺度） */
+.search,
+.hub-search .el-input__wrapper,
+.settings-search-bar .el-input__wrapper,
+.picker-toolbar .el-input__wrapper,
+.cmd-palette-dialog .el-input__wrapper,
+.terminal-header .search-bar {
+  height: var(--search-height, 30px) !important;
+  min-height: var(--search-height, 30px) !important;
+  box-sizing: border-box;
+}
+
+.hub-search .el-input__inner,
+.settings-search-bar .el-input__inner,
+.picker-toolbar .el-input__inner,
+.cmd-palette-dialog .el-input__inner {
+  height: calc(var(--search-height, 30px) - 2px) !important;
+  line-height: calc(var(--search-height, 30px) - 2px) !important;
+}
+
+.kbd {
+  box-shadow: 0 1px 0 var(--border-strong, var(--border));
 }

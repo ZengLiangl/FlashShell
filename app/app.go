@@ -2010,6 +2010,8 @@ func (a *App) ReconnectShell(sessionID string) (string, error) {
 	workVars := a.configManager.GetWorkPathVars()
 	if err := a.shellPool.ConnectID(sessionID, prepared, workVars, a.shellHandlerFor(sessionID), func(_ string, connectErr error) {
 		if connectErr == nil {
+			// 重连后重置辅助通道，确保 SFTP/监控也使用最新机器配置与新 PTY 连接
+			_ = a.shellAuxPool.Disconnect(configName)
 			a.onRemoteShellConnected(sessionID, machineConfig, configName)
 		}
 		a.emitShellSessions()

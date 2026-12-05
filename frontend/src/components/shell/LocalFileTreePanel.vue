@@ -241,7 +241,8 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  min-height: 30px;
+  margin-bottom: var(--space-4, 8px);
 }
 
 .panel-header-spacer {
@@ -252,7 +253,9 @@ export default {
 
 .panel-header h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--type-headline-size, 13px);
+  line-height: var(--type-headline-line, 1.36);
+  letter-spacing: var(--type-headline-track, -0.008em);
   font-weight: 600;
 }
 
@@ -261,40 +264,47 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-4, 8px);
 }
 
 .tree-wrap {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border: 1px solid color-mix(in oklch, var(--app-border) 82%, transparent);
+  border-radius: var(--radius-lg, 10px);
   padding: 6px;
-  background: var(--app-bg);
+  background: color-mix(in oklch, var(--surface-2, var(--app-bg)) 76%, var(--surface, var(--app-panel-bg)));
 }
 
 .empty {
   padding: 16px 8px;
-  font-size: 12px;
+  font-size: var(--type-callout-size, 12px);
   color: var(--app-text-muted);
 }
 
 .tree-wrap :deep(.el-tree) {
   background: transparent;
   color: var(--app-text);
+  font-size: var(--type-callout-size, 12.5px);
   --el-tree-node-hover-bg-color: var(--app-accent-bg);
   --el-tree-text-color: var(--app-text);
 }
 
 .tree-wrap :deep(.el-tree-node__content) {
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 6px);
   height: 28px;
+  transition: background-color var(--motion-instant, 90ms) var(--ease-out, ease),
+    color var(--motion-instant, 90ms) var(--ease-out, ease);
 }
 
-.tree-wrap :deep(.el-tree-node__content:focus),
+.tree-wrap :deep(.el-tree-node__content:focus) {
+  outline: none;
+}
+
 .tree-wrap :deep(.el-tree-node__content:focus-visible) {
   outline: none;
+  box-shadow: var(--focus-ring-tight);
 }
 
 .tree-wrap :deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {

@@ -141,11 +141,14 @@ export default {
   min-width: 260px;
   max-width: 420px;
   padding: 28px 32px;
-  border-radius: 12px;
-  background: var(--app-card-bg, #fff);
-  border: 1px solid var(--app-border, #e4e7ed);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+  border-radius: var(--radius-2xl, 16px);
+  background: var(--app-card-bg, var(--surface));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 16px 48px -8px color-mix(in oklch, #000 30%, transparent);
   text-align: center;
+  animation: fd-dialog-in var(--motion-base, 200ms) var(--ease-emphasized, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
 .conn-icon {
