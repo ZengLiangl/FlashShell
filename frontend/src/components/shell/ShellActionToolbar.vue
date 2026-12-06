@@ -69,19 +69,32 @@
           </el-tooltip>
         </div>
 
-        <div class="tool-item">
-          <el-tooltip content="文件传输" placement="top" :show-after="280">
+        <div class="tool-item" :class="{ 'tool-item-auto': transferActiveCount > 0 }">
+          <el-tooltip :content="transferTooltip" placement="top" :show-after="280">
             <button
               type="button"
-              class="tool-btn tool-btn-badge"
-              aria-label="文件传输"
+              data-transfer-anchor
+              class="tool-btn"
+              :class="{
+                active: transferVisible,
+                'transfer-pill-btn': transferActiveCount > 0,
+              }"
+              :aria-label="transferTooltip"
               :aria-pressed="transferVisible"
-              :class="{ active: transferVisible }"
               @click="$emit('open-transfer')"
             >
-              <el-badge :value="transferActiveCount" :hidden="!transferActiveCount" :max="99">
-                <el-icon class="tool-icon"><Upload /></el-icon>
-              </el-badge>
+              <template v-if="transferActiveCount > 0">
+                <span class="transfer-pill-dir">{{ transferDirGlyph }}</span>
+                <span class="transfer-pill-pct">{{ transferSummary.percent }}%</span>
+                <span v-if="transferSummary.speedText" class="transfer-pill-speed">{{ transferSummary.speedText }}</span>
+                <span v-if="transferActiveCount > 1" class="transfer-pill-count">×{{ transferActiveCount }}</span>
+                <span
+                  class="transfer-pill-bar"
+                  :style="{ width: `${Math.max(4, Math.min(100, transferSummary.percent || 0))}%` }"
+                  aria-hidden="true"
+                />
+              </template>
+              <el-icon v-else class="tool-icon"><Upload /></el-icon>
             </button>
           </el-tooltip>
         </div>
@@ -196,6 +209,10 @@ export default {
     tunnelDialogVisible: { type: Boolean, default: false },
     hasActiveTunnel: { type: Boolean, default: false },
     transferActiveCount: { type: Number, default: 0 },
+    transferSummary: {
+      type: Object,
+      default: () => ({ activeCount: 0, percent: 0, speedText: '', direction: '' }),
+    },
     searchVisible: { type: Boolean, default: false },
     transferVisible: { type: Boolean, default: false },
     commandPaletteVisible: { type: Boolean, default: false },
@@ -216,7 +233,19 @@ export default {
     const tunnelTooltip = computed(() => (
       props.hasActiveTunnel ? 'SSH 隧道（已连接）' : 'SSH 隧道'
     ))
-    return { tunnelOpen, tunnelTooltip }
+    const transferDirGlyph = computed(() => {
+      const dir = props.transferSummary?.direction
+      if (dir === 'download') return '↓'
+      if (dir === 'copy') return '⇄'
+      return '↑'
+    })
+    const transferTooltip = computed(() => {
+      if (props.transferActiveCount > 0) {
+        return `传输中心（${props.transferActiveCount} 项进行中，点击展开详情）`
+      }
+      return '传输中心'
+    })
+    return { tunnelOpen, tunnelTooltip, transferDirGlyph, transferTooltip }
   },
 }
 </script>
@@ -338,5 +367,63 @@ export default {
 .tool-btn-danger:hover {
   color: var(--danger, var(--app-danger-color, #f56c6c));
   background: var(--danger-soft, color-mix(in srgb, #f56c6c 12%, transparent));
+}
+.tool-item-auto {
+  width: auto;
+  margin: 0 2px;
+}
+
+.tool-item-auto :deep(.el-tooltip__trigger) {
+  width: auto;
+}
+
+.tool-btn.transfer-pill-btn {
+  position: relative;
+  width: auto;
+  height: 22px;
+  padding: 0 8px;
+  gap: 5px;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--accent) 28%, transparent);
+  color: var(--accent, var(--app-accent-color));
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.tool-btn.transfer-pill-btn:hover {
+  background: color-mix(in oklch, var(--accent) 20%, transparent);
+  color: var(--accent, var(--app-accent-color));
+}
+
+.tool-btn.transfer-pill-btn.active::after {
+  display: none;
+}
+
+.transfer-pill-dir {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.transfer-pill-speed {
+  opacity: 0.82;
+}
+
+.transfer-pill-count {
+  opacity: 0.78;
+  font-size: 10.5px;
+}
+
+.transfer-pill-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent, var(--app-accent-color));
+  transition: width 160ms linear;
 }
 </style>

@@ -9,15 +9,6 @@
     <div class="tb-spacer" />
 
     <div class="tb-right">
-      <AppSegmented
-        v-if="showModeSeg"
-        :model-value="segValue"
-        :options="segOptions"
-        aria-label="任务与终端"
-        @update:model-value="onSegChange"
-      />
-      <span v-if="showModeSeg" class="tb-sep" aria-hidden="true" />
-
       <!-- 新建窗口暂隐藏
       <AppIconBtn title="新建窗口" :aria-label="`新建窗口 (${newWindowLabel})`" @click="onNewWindow">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
@@ -25,17 +16,6 @@
         </svg>
       </AppIconBtn>
       -->
-
-      <AppIconBtn
-        v-if="activeView !== 'home'"
-        title="配置文件"
-        aria-label="配置文件"
-        @click.stop="toggleConfigMenu"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" />
-        </svg>
-      </AppIconBtn>
 
       <AppIconBtn title="系统设置" aria-label="系统设置" @click="openSettings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

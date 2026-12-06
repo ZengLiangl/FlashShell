@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 	"sync"
+	"time"
 
 	"FlashDock/define"
 
@@ -114,13 +115,16 @@ func (sm *ShellSessionManager) Connect(sessionID string, machine *define.Machine
 	sm.connecting = true
 	sm.mu.Unlock()
 
-	client := NewSSHClient(machine, workVars)
+	var client *SSHClient
 	borrowed := false
 	if sharedClient != nil && sharedClient.IsConnected() && sharedClient.remoteMachine != nil {
 		client = sharedClient
 		borrowed = true
-	} else if err := client.Connect(machine, false); err != nil {
-		return err
+	} else {
+		client = NewSSHClient(machine, workVars)
+		if err := client.Connect(machine, false); err != nil {
+			return err
+		}
 	}
 
 	sensitive, err := machine.GetSensitiveData()
@@ -218,6 +222,11 @@ func (sm *ShellSessionManager) Connect(sessionID string, machine *define.Machine
 	return nil
 }
 
+const (
+	ptyBatchWindow   = 8 * time.Millisecond
+	ptyBatchMaxBytes = 32 * 1024
+)
+
 func (sm *ShellSessionManager) readPTY(stdout io.Reader, handler ShellOutputHandler, ctx context.Context, done chan struct{}) {
 	defer close(done)
 
@@ -227,10 +236,85 @@ func (sm *ShellSessionManager) readPTY(stdout io.Reader, handler ShellOutputHand
 		}
 	})
 
+	// 微批合并 PTY 零碎输出（8ms 或满 32KB 立即 flush），降低 Wails IPC 频次与前后端 GC 峰值
+	var outCh chan []byte
+	var flushDone chan struct{}
+	stopFlusher := func() {}
+	if handler.OnData != nil {
+		outCh = make(chan []byte, 64)
+		flushDone = make(chan struct{})
+		var closeOnce sync.Once
+		stopFlusher = func() {
+			closeOnce.Do(func() {
+				close(outCh)
+				<-flushDone
+			})
+		}
+		defer stopFlusher()
+
+		go func() {
+			defer close(flushDone)
+			pending := make([]byte, 0, ptyBatchMaxBytes)
+			flush := func() {
+				if len(pending) == 0 {
+					return
+				}
+				out := make([]byte, len(pending))
+				copy(out, pending)
+				handler.OnData(out)
+				if cap(pending) > ptyBatchMaxBytes*2 {
+					pending = make([]byte, 0, ptyBatchMaxBytes)
+				} else {
+					pending = pending[:0]
+				}
+			}
+			var timer *time.Timer
+			var timerC <-chan time.Time
+			stopTimer := func() {
+				if timer == nil {
+					return
+				}
+				if !timer.Stop() {
+					select {
+					case <-timer.C:
+					default:
+					}
+				}
+				timerC = nil
+			}
+			for {
+				select {
+				case chunk, ok := <-outCh:
+					if !ok {
+						stopTimer()
+						flush()
+						return
+					}
+					pending = append(pending, chunk...)
+					if len(pending) >= ptyBatchMaxBytes {
+						stopTimer()
+						flush()
+					} else if timerC == nil {
+						if timer == nil {
+							timer = time.NewTimer(ptyBatchWindow)
+						} else {
+							timer.Reset(ptyBatchWindow)
+						}
+						timerC = timer.C
+					}
+				case <-timerC:
+					timerC = nil
+					flush()
+				}
+			}
+		}()
+	}
+
 	buf := make([]byte, 4096)
 	for {
 		select {
 		case <-ctx.Done():
+			stopFlusher()
 			return
 		default:
 		}
@@ -238,13 +322,14 @@ func (sm *ShellSessionManager) readPTY(stdout io.Reader, handler ShellOutputHand
 		n, err := stdout.Read(buf)
 		if n > 0 {
 			cleaned := filter.Feed(buf[:n])
-			if len(cleaned) > 0 && handler.OnData != nil {
+			if len(cleaned) > 0 && outCh != nil {
 				chunk := make([]byte, len(cleaned))
 				copy(chunk, cleaned)
-				handler.OnData(chunk)
+				outCh <- chunk
 			}
 		}
 		if err != nil {
+			stopFlusher()
 			var disconnectMsg string
 			if err != io.EOF {
 				disconnectMsg = fmt.Sprintf("[连接断开] %v", err)

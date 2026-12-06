@@ -128,7 +128,7 @@ func (a *App) Startup(ctx context.Context) {
 	a.applyDesktopChromeFromConfig()
 	a.initCredentialVault()
 	a.StartAutoPortForwards()
-	warmAppIconPresetCache()
+	// 应用图标预设缩略图改为打开设置页时按需懒生成，避免启动时解码 11 张大图造成 15-30MB 堆峰值
 	a.startMCP()
 }
 

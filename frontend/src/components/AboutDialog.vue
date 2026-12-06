@@ -9,7 +9,7 @@
     >
         <div class="about-container">
             <div class="brand">
-                <img class="brand-mark" src="../assets/appicon.png" alt="" aria-hidden="true" />
+                <img class="brand-mark" :src="appIconPreview || defaultAppIcon" alt="" aria-hidden="true" />
                 <div>
                     <h2>FlashShell</h2>
                     <p class="subtitle">多会话 SSH / SFTP 桌面终端</p>
@@ -161,6 +161,8 @@ import {
     isUsableUpdateResult,
 } from '../utils/updateCheckCache'
 import { resolveUpdateDownloadSources } from '../utils/updateDownloadSources'
+import { useAppIcon } from '../composables/useAppIcon'
+import defaultAppIcon from '../assets/appicon.png'
 
 marked.setOptions({
     breaks: true,
@@ -179,6 +181,7 @@ export default {
     },
     emits: ['update:modelValue', 'skipped', 'dismissed'],
     setup(props, { emit }) {
+        const { appIconPreview } = useAppIcon()
         const visibleProxy = ref(props.modelValue)
         const versionLabel = ref('…')
         const checking = ref(false)
@@ -497,6 +500,8 @@ export default {
             openPackage,
             pauseDownload,
             skipThisVersion,
+            appIconPreview,
+            defaultAppIcon,
             promptMode: computed(() => props.promptMode),
         }
     }

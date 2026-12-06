@@ -41,6 +41,12 @@ type appIconPresetDef struct {
 
 var appIconPresetDefs = []appIconPresetDef{
 	{ID: "default", Label: "默认"},
+	{ID: "glass", Label: "液态玻璃", FileName: "dock-glass.png"},
+	{ID: "obsidian", Label: "极简黑曜", FileName: "dock-obsidian.png"},
+	{ID: "sunset", Label: "暖阳琥珀", FileName: "dock-sunset.png"},
+	{ID: "emerald", Label: "翡翠极客", FileName: "dock-emerald.png"},
+	{ID: "glacier", Label: "冰川银白", FileName: "dock-glacier.png"},
+	{ID: "nebula", Label: "星云紫光", FileName: "dock-nebula.png"},
 	{ID: "helm", Label: "Helm", FileName: "dock-helm.png"},
 	{ID: "pipeline", Label: "任务流水线", FileName: "dock-pipeline.png"},
 	{ID: "shell", Label: "Shell 终端", FileName: "dock-shell.png"},

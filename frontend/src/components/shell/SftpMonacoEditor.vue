@@ -40,6 +40,21 @@ export default {
       if (!hostRef.value || editor) return
       setupMonacoEnvironment()
       monaco = await import('monaco-editor')
+      // 未打包独立 ts/css/html 语言服务 worker 时，关闭后台语义校验，保留全部语法高亮与编辑能力
+      monaco.languages.typescript?.typescriptDefaults?.setDiagnosticsOptions({
+        noSemanticValidation: true,
+        noSyntaxValidation: true,
+        noSuggestionDiagnostics: true,
+      })
+      monaco.languages.typescript?.javascriptDefaults?.setDiagnosticsOptions({
+        noSemanticValidation: true,
+        noSyntaxValidation: true,
+        noSuggestionDiagnostics: true,
+      })
+      monaco.languages.css?.cssDefaults?.setOptions({ validate: false })
+      monaco.languages.css?.scssDefaults?.setOptions({ validate: false })
+      monaco.languages.css?.lessDefaults?.setOptions({ validate: false })
+      if (!hostRef.value) return
       editor = monaco.editor.create(hostRef.value, {
         value: props.modelValue || '',
         language: monacoLanguageFromPath(props.path),

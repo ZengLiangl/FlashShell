@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	_ "syscall"
 
@@ -25,6 +26,10 @@ var assets embed.FS
 
 // main is the entry point for the application
 func main() {
+	// 桌面端温和收紧 GC 比例（默认 100 → 50），显著降低常驻 RSS；若用户显式配置了 GOGC 则尊重外部设置
+	if os.Getenv("GOGC") == "" {
+		debug.SetGCPercent(50)
+	}
 	if mcp.HasStdioFlag(os.Args[1:]) {
 		if err := mcp.RunStdio(); err != nil {
 			println("MCP stdio:", err.Error())

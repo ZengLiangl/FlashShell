@@ -11,7 +11,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    AboutDialog: typeof import('./components/AboutDialog.vue')['default']
     AppBrand: typeof import('./components/ui/AppBrand.vue')['default']
     AppButton: typeof import('./components/ui/AppButton.vue')['default']
     AppChip: typeof import('./components/ui/AppChip.vue')['default']
@@ -24,7 +23,6 @@ declare module 'vue' {
     AppSegmented: typeof import('./components/ui/AppSegmented.vue')['default']
     AppTag: typeof import('./components/ui/AppTag.vue')['default']
     AuditLogView: typeof import('./components/AuditLogView.vue')['default']
-    ConfigEditorDialog: typeof import('./components/ConfigEditorDialog.vue')['default']
     ElAlert: typeof import('element-plus/es')['ElAlert']
     ElAside: typeof import('element-plus/es')['ElAside']
     ElBadge: typeof import('element-plus/es')['ElBadge']
@@ -66,9 +64,7 @@ declare module 'vue' {
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
     ElTree: typeof import('element-plus/es')['ElTree']
     HomePage: typeof import('./components/HomePage.vue')['default']
-    HostKeyTrustDialog: typeof import('./components/shell/HostKeyTrustDialog.vue')['default']
     LocalFileTreePanel: typeof import('./components/shell/LocalFileTreePanel.vue')['default']
-    MachineAsidePanel: typeof import('./components/MachineAsidePanel.vue')['default']
     MachineConfigDialog: typeof import('./components/MachineConfigDialog.vue')['default']
     MachineConnectList: typeof import('./components/shell/MachineConnectList.vue')['default']
     MachineContextMenu: typeof import('./components/shell/MachineContextMenu.vue')['default']
@@ -82,10 +78,8 @@ declare module 'vue' {
     SectionTitle: typeof import('./components/ui/SectionTitle.vue')['default']
     SensitiveVaultPanel: typeof import('./components/SensitiveVaultPanel.vue')['default']
     ServiceCredentialsPanel: typeof import('./components/ServiceCredentialsPanel.vue')['default']
-    SettingsHubDialog: typeof import('./components/SettingsHubDialog.vue')['default']
     SftpConflictDialog: typeof import('./components/shell/SftpConflictDialog.vue')['default']
     SftpFileOpenerDialog: typeof import('./components/shell/SftpFileOpenerDialog.vue')['default']
-    SftpMonacoEditor: typeof import('./components/shell/SftpMonacoEditor.vue')['default']
     ShellActionToolbar: typeof import('./components/shell/ShellActionToolbar.vue')['default']
     ShellBroadcastBar: typeof import('./components/shell/ShellBroadcastBar.vue')['default']
     ShellCommandPalette: typeof import('./components/shell/ShellCommandPalette.vue')['default']

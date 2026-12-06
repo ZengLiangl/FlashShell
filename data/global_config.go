@@ -337,19 +337,22 @@ func NormalizeWindowsName(name string) string {
 // NormalizeAppIconPreset 校验 Dock 图标预设 id
 func NormalizeAppIconPreset(preset string) string {
 	switch strings.TrimSpace(preset) {
-	case "helm", "pipeline", "shell", "split", "broadcast", "sftp", "tunnel", "yaml", "parallel", "secure", "custom":
+	case "glass", "obsidian", "sunset", "emerald", "glacier", "nebula",
+		"helm", "pipeline", "shell", "split", "broadcast", "sftp", "tunnel", "yaml", "parallel", "secure", "custom":
 		return strings.TrimSpace(preset)
-	// 兼容旧预设 id → 相近模块
-	case "aurora", "ocean", "midnight", "slate":
-		return "helm"
-	case "emerald", "lime", "teal", "green":
-		return "pipeline"
+	// 兼容旧预设 id → 相近风格
+	case "aurora", "ocean":
+		return "glass"
+	case "midnight", "slate":
+		return "obsidian"
+	case "lime", "teal", "green":
+		return "emerald"
 	case "frost":
-		return "shell"
-	case "sunset", "gold", "amber":
-		return "sftp"
-	case "nebula", "purple", "rose":
-		return "parallel"
+		return "glacier"
+	case "gold", "amber":
+		return "sunset"
+	case "purple", "rose":
+		return "nebula"
 	case "ember":
 		return "secure"
 	default:

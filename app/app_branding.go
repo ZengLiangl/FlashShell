@@ -26,6 +26,21 @@ func (a *App) ListAppIconPresets() []AppIconPresetInfo {
 	return listAppIconPresets()
 }
 
+// GetCurrentAppIconPreview 返回当前生效的应用图标缩略图（data URL），供应用顶栏/关于页实时联动
+func (a *App) GetCurrentAppIconPreview() string {
+	preset := "default"
+	if a.configManager != nil {
+		if cfg, err := a.configManager.GetGlobalConfig(); err == nil && cfg != nil {
+			preset = resolveAppIconPreset(cfg.AppIconPreset)
+		}
+	}
+	pngBytes, err := presetPNGBytes(preset)
+	if err != nil || len(pngBytes) == 0 {
+		return ""
+	}
+	return previewDataURLFromPNG(pngBytes)
+}
+
 // PickCustomAppIcon 选择图片并保存到 ~/.flashshell/icons/custom.png，返回预设 id "custom"
 func (a *App) PickCustomAppIcon() (string, error) {
 	if a.ctx == nil {

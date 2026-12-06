@@ -129,7 +129,7 @@
   /* 窗口顶栏 40；行内控件 32；图标栏 48；设置/模态导航 224（均为 8 的倍数） */
   --chrome-size: var(--space-10);
   --control-size: var(--space-9);
-  --rail-size: 48px;
+  --rail-size: 40px;
   --nav-width: 224px;
 }
 
@@ -859,18 +859,8 @@ html.dark .el-overlay {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--material-chrome-bg) !important;
-  backdrop-filter: var(--material-chrome-blur);
-  -webkit-backdrop-filter: var(--material-chrome-blur);
-  border-bottom: 1px solid var(--material-hairline) !important;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .home-header {
-    background: var(--surface) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+  background: transparent;
+  border-bottom: none;
 }
 
 /* 10.6 首页主机卡片（Apple Bento Card）：14px 圆角 + 双层投影 + 悬停微浮 + Squircle 图标 */

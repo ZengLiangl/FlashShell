@@ -7,11 +7,11 @@ export const TASK_OUTPUT_MAX_LINES = 1000
 /** Shell 命令历史每作用域条数上限（默认） */
 export const SHELL_COMMAND_HISTORY_MAX = 200
 
-/** 活跃 Shell 标签输出缓冲上限（字节） */
-export const SHELL_OUTPUT_BUFFER_ACTIVE_MAX = 2 * 1024 * 1024
+/** 活跃 Shell 标签输出缓冲上限（字节，覆盖完整滚动回放同时避免 2MB 双缓冲常驻） */
+export const SHELL_OUTPUT_BUFFER_ACTIVE_MAX = 1024 * 1024
 
-/** 后台 Shell 标签输出缓冲上限（字节） */
-export const SHELL_OUTPUT_BUFFER_BACKGROUND_MAX = 512 * 1024
+/** 后台 Shell 标签输出缓冲上限（字节，约 3000+ 行输出，满足休眠恢复回放） */
+export const SHELL_OUTPUT_BUFFER_BACKGROUND_MAX = 256 * 1024
 
 export function clampShellTerminalScrollback(n) {
   const v = Number(n)

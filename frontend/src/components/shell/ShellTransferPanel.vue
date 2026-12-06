@@ -1,100 +1,112 @@
 <template>
-  <el-drawer
-    v-model="visibleProxy"
-    direction="rtl"
-    size="420px"
-    :append-to-body="true"
-    class="shell-transfer-drawer"
-  >
-    <template #header>
-      <div class="transfer-header">
-        <span class="transfer-title">全局传输中心</span>
-        <div class="transfer-toolbar icon-actions">
-          <el-tooltip content="打开下载目录" placement="top">
-            <el-button size="small" text type="primary" @click="openDownloadDir">
-              <el-icon><FolderOpened /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全部暂停" placement="top">
-            <el-button size="small" text type="warning" @click="pauseAll">
-              <el-icon><VideoPause /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全部继续" placement="top">
-            <el-button size="small" text type="primary" @click="resumeAll">
-              <el-icon><VideoPlay /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="清除已结束" placement="top">
-            <el-button size="small" text @click="clearFinished">
-              <el-icon><Delete /></el-icon>
-            </el-button>
-          </el-tooltip>
+  <Teleport to="body">
+    <Transition name="transfer-popover">
+      <div
+        v-if="visibleProxy"
+        ref="popoverRef"
+        class="transfer-popover"
+        :style="popoverStyle"
+        role="dialog"
+        aria-label="全局传输中心"
+      >
+        <div class="transfer-header">
+          <span class="transfer-title">传输中心</span>
+          <span v-if="activeCount > 0" class="transfer-count-pill">{{ activeCount }} 进行中</span>
+          <div class="transfer-toolbar icon-actions">
+            <el-tooltip content="打开下载目录" placement="top">
+              <el-button size="small" text type="primary" @click="openDownloadDir">
+                <el-icon><FolderOpened /></el-icon>
+              </el-button>
+            </el-tooltip>
+            <el-tooltip v-if="activeCount > 0" content="全部暂停" placement="top">
+              <el-button size="small" text type="warning" @click="pauseAll">
+                <el-icon><VideoPause /></el-icon>
+              </el-button>
+            </el-tooltip>
+            <el-tooltip v-if="hasPaused" content="全部继续" placement="top">
+              <el-button size="small" text type="primary" @click="resumeAll">
+                <el-icon><VideoPlay /></el-icon>
+              </el-button>
+            </el-tooltip>
+            <el-tooltip v-if="hasFinished" content="清除已结束" placement="top">
+              <el-button size="small" text @click="clearFinished">
+                <el-icon><Delete /></el-icon>
+              </el-button>
+            </el-tooltip>
+            <button type="button" class="popover-close-btn" title="收起 (Esc)" aria-label="收起" @click="close">×</button>
+          </div>
+        </div>
+
+        <div class="transfer-body">
+          <div v-if="records.length === 0" class="transfer-empty">暂无传输记录</div>
+          <ul v-else class="transfer-list">
+            <li v-for="item in records" :key="item.id" class="transfer-item">
+              <div class="transfer-head">
+                <span class="dir-tag" :class="item.direction">{{ directionLabel(item.direction) }}</span>
+                <span class="name" :title="item.name">{{ item.name }}</span>
+                <span class="status" :class="item.status">{{ statusLabel(item) }}</span>
+              </div>
+              <div class="meta" :title="itemMetaTitle(item)">
+                {{ itemMetaText(item) }}
+              </div>
+              <el-progress
+                v-if="item.status === 'running' || item.status === 'pending' || item.status === 'queued'"
+                :percentage="Math.min(100, Math.round(item.percent || 0))"
+                :stroke-width="4"
+                :show-text="false"
+              />
+              <div class="progress-footer">
+                <div class="progress-row">
+                  <span v-if="item.status === 'queued'">排队中（优先级 {{ item.priority || 0 }}）</span>
+                  <span v-else-if="item.status === 'running' || item.status === 'pending'">
+                    {{ formatSize(item.transferred) }}
+                    <template v-if="item.total > 0"> / {{ formatSize(item.total) }}</template>
+                    <template v-if="item.speedBps > 0"> · {{ formatSpeed(item.speedBps) }}</template>
+                  </span>
+                  <span v-else-if="item.status === 'done'">
+                    {{ formatSize(item.total || item.transferred) }} · 完成
+                    <template v-if="avgSpeedBps(item) > 0"> · 平均 {{ formatSpeed(avgSpeedBps(item)) }}</template>
+                  </span>
+                  <span v-else-if="item.status === 'paused'">已暂停 · {{ formatSize(item.transferred) }}</span>
+                  <span v-else-if="item.status === 'error'" class="err" :title="item.error">{{ item.error || '失败' }}</span>
+                </div>
+                <div class="item-actions icon-actions">
+                  <el-tooltip v-if="item.status === 'queued'" content="优先传输" placement="top">
+                    <el-button size="small" text type="primary" @click="prioritizeItem(item)">优先</el-button>
+                  </el-tooltip>
+                  <el-tooltip v-if="item.status === 'running' || item.status === 'pending' || item.status === 'queued'" content="暂停" placement="top">
+                    <el-button size="small" text type="warning" @click="pauseItem(item)">
+                      <el-icon><VideoPause /></el-icon>
+                    </el-button>
+                  </el-tooltip>
+                  <el-tooltip v-if="item.status === 'paused' || item.status === 'error'" content="继续" placement="top">
+                    <el-button size="small" text type="primary" @click="resumeItem(item)">
+                      <el-icon><VideoPlay /></el-icon>
+                    </el-button>
+                  </el-tooltip>
+                  <el-tooltip content="删除" placement="top">
+                    <el-button size="small" text type="danger" @click="removeItem(item)">
+                      <el-icon><Delete /></el-icon>
+                    </el-button>
+                  </el-tooltip>
+                </div>
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
-    </template>
-    <div v-if="records.length === 0" class="transfer-empty">暂无传输记录</div>
-    <ul v-else class="transfer-list">
-      <li v-for="item in records" :key="item.id" class="transfer-item">
-        <div class="transfer-head">
-          <span class="dir-tag" :class="item.direction">{{ directionLabel(item.direction) }}</span>
-          <span class="name" :title="item.name">{{ item.name }}</span>
-          <span class="status" :class="item.status">{{ statusLabel(item) }}</span>
-        </div>
-        <div class="meta" :title="itemMetaTitle(item)">
-          {{ itemMetaText(item) }}
-        </div>
-        <el-progress
-          v-if="item.status === 'running' || item.status === 'pending' || item.status === 'queued'"
-          :percentage="Math.min(100, Math.round(item.percent || 0))"
-          :stroke-width="6"
-          :show-text="false"
-        />
-        <div class="progress-row">
-          <span v-if="item.status === 'queued'">排队中（优先级 {{ item.priority || 0 }}）</span>
-          <span v-else-if="item.status === 'running' || item.status === 'pending'">
-            {{ formatSize(item.transferred) }}
-            <template v-if="item.total > 0"> / {{ formatSize(item.total) }}</template>
-            <template v-if="item.speedBps > 0"> · {{ formatSpeed(item.speedBps) }}</template>
-          </span>
-          <span v-else-if="item.status === 'done'">
-            {{ formatSize(item.total || item.transferred) }} · 完成
-            <template v-if="avgSpeedBps(item) > 0"> · 平均 {{ formatSpeed(avgSpeedBps(item)) }}</template>
-          </span>
-          <span v-else-if="item.status === 'paused'">已暂停 · {{ formatSize(item.transferred) }}</span>
-          <span v-else-if="item.status === 'error'" class="err" :title="item.error">{{ item.error || '失败' }}</span>
-        </div>
-        <div class="item-actions icon-actions">
-          <el-tooltip v-if="item.status === 'queued'" content="优先传输" placement="top">
-            <el-button size="small" text type="primary" @click="prioritizeItem(item)">优先</el-button>
-          </el-tooltip>
-          <el-tooltip v-if="item.status === 'running' || item.status === 'pending' || item.status === 'queued'" content="暂停" placement="top">
-            <el-button size="small" text type="warning" @click="pauseItem(item)">
-              <el-icon><VideoPause /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip v-if="item.status === 'paused' || item.status === 'error'" content="继续" placement="top">
-            <el-button size="small" text type="primary" @click="resumeItem(item)">
-              <el-icon><VideoPlay /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="删除" placement="top">
-            <el-button size="small" text type="danger" @click="removeItem(item)">
-              <el-icon><Delete /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </li>
-    </ul>
-  </el-drawer>
+    </Transition>
+  </Teleport>
 </template>
 
 <script>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { FolderOpened, Delete, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import * as App from '../../../wailsjs/go/app/App'
-import { EventsOn, EventsOff } from '../../../wailsjs/runtime/runtime'
+import { EventsOn } from '../../../wailsjs/runtime/runtime'
+
+const POPOVER_WIDTH = 380
 
 export default {
   name: 'ShellTransferPanel',
@@ -102,29 +114,63 @@ export default {
   props: {
     modelValue: { type: Boolean, default: false },
   },
-  emits: ['update:modelValue', 'active-change'],
+  emits: ['update:modelValue', 'active-change', 'summary-change'],
   setup(props, { emit, expose }) {
     const visibleProxy = ref(props.modelValue)
+    const popoverRef = ref(null)
+    const popoverStyle = ref({ left: '16px', bottom: '46px' })
     const records = ref([])
-    /** 用户手动关闭后，同一批传输进度不再自动打开；新任务会清掉此标记 */
-    const suppressAutoOpen = ref(false)
     const EVENT = 'shell:transfer'
 
-    watch(() => props.modelValue, (v) => { visibleProxy.value = v })
-    watch(visibleProxy, (v, prev) => {
-      emit('update:modelValue', v)
-      if (!v && prev) {
-        // 用户关掉抽屉
-        suppressAutoOpen.value = true
+    const updatePopoverPosition = () => {
+      if (typeof window === 'undefined') return
+      const anchor = document.querySelector('[data-transfer-anchor]')
+      if (!anchor) {
+        popoverStyle.value = { left: '16px', bottom: '46px' }
+        return
       }
+      const rect = anchor.getBoundingClientRect()
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const pad = 12
+      const left = Math.max(pad, Math.min(rect.left, vw - POPOVER_WIDTH - pad))
+      const bottom = Math.max(44, vh - rect.top + 8)
+      popoverStyle.value = {
+        left: `${Math.round(left)}px`,
+        bottom: `${Math.round(bottom)}px`,
+      }
+    }
+
+    const onOutsidePointerDown = (e) => {
+      if (!visibleProxy.value) return
+      const target = e.target
+      if (popoverRef.value?.contains?.(target)) return
+      if (target?.closest?.('[data-transfer-anchor]')) return
+      if (target?.closest?.('.el-popper')) return
+      visibleProxy.value = false
+    }
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && visibleProxy.value) {
+        visibleProxy.value = false
+      }
+    }
+
+    watch(() => props.modelValue, (v) => { visibleProxy.value = v })
+    watch(visibleProxy, (v) => {
+      emit('update:modelValue', v)
       if (v) {
-        // 手动打开则恢复自动打开能力（针对后续新任务）
-        // 注意：关掉后 suppress 为 true，进度事件不会再打开
+        nextTick(updatePopoverPosition)
       }
     })
 
-    const activeCount = computed(() =>
-      records.value.filter((r) => r.status === 'running' || r.status === 'pending' || r.status === 'queued').length,
+    const activeRecords = computed(() =>
+      records.value.filter((r) => r.status === 'running' || r.status === 'pending' || r.status === 'queued'),
+    )
+    const activeCount = computed(() => activeRecords.value.length)
+    const hasPaused = computed(() => records.value.some((r) => r.status === 'paused'))
+    const hasFinished = computed(() =>
+      records.value.some((r) => r.status === 'done' || r.status === 'error'),
     )
 
     watch(activeCount, (n) => emit('active-change', n), { immediate: true })
@@ -170,10 +216,7 @@ export default {
       }
     }
 
-    const open = () => {
-      suppressAutoOpen.value = false
-      visibleProxy.value = true
-    }
+    const open = () => { visibleProxy.value = true }
     const close = () => { visibleProxy.value = false }
 
     const openDownloadDir = async () => {
@@ -329,31 +372,90 @@ export default {
       return s || ''
     }
 
+    const formatCompactSpeed = (bps) => {
+      if (!bps || bps <= 0) return ''
+      const units = ['B/s', 'K/s', 'M/s', 'G/s']
+      let v = bps
+      let i = 0
+      while (v >= 1024 && i < units.length - 1) {
+        v /= 1024
+        i++
+      }
+      return i === 0 ? `${Math.round(v)}${units[i]}` : `${v.toFixed(v >= 10 ? 0 : 1)}${units[i]}`
+    }
+
+    const transferSummary = computed(() => {
+      const list = activeRecords.value
+      if (!list.length) {
+        return { activeCount: 0, percent: 0, speedText: '', direction: '' }
+      }
+      let totalBytes = 0
+      let transferredBytes = 0
+      let pctSum = 0
+      let speedSum = 0
+      for (const r of list) {
+        if (r.total > 0) {
+          totalBytes += r.total
+          transferredBytes += Math.min(r.total, r.transferred || 0)
+        } else {
+          pctSum += Number(r.percent) || 0
+        }
+        if (r.status === 'running' && r.speedBps > 0) {
+          speedSum += r.speedBps
+        }
+      }
+      const percent = totalBytes > 0
+        ? Math.min(100, Math.round((transferredBytes / totalBytes) * 100))
+        : Math.min(100, Math.round(pctSum / list.length))
+      const primary = list.find((r) => r.status === 'running') || list[0]
+      return {
+        activeCount: list.length,
+        percent,
+        speedText: formatCompactSpeed(speedSum),
+        direction: primary?.direction || '',
+      }
+    })
+
+    watch(transferSummary, (summary) => emit('summary-change', summary), { immediate: true })
+
+    let offTransferEvent = null
+
     onMounted(async () => {
       await load()
-      EventsOn(EVENT, (payload) => {
+      // 发起新传输任务时自动弹出非模态浮层，方便立即看到进度；用户手动收起后，同任务的后续进度不再重复弹出
+      offTransferEvent = EventsOn(EVENT, (payload) => {
         if (!payload?.id) return
-        const isNewTask = (payload.status === 'pending' || payload.status === 'queued')
+        const isNewTask = (payload.status === 'pending' || payload.status === 'queued' || payload.status === 'running')
           && !records.value.some((r) => r.id === payload.id)
         upsert(payload)
-        if (isNewTask && !suppressAutoOpen.value) {
-          visibleProxy.value = true
-        } else if (isNewTask) {
-          suppressAutoOpen.value = false
+        if (isNewTask) {
           visibleProxy.value = true
         }
       })
+      window.addEventListener('pointerdown', onOutsidePointerDown, true)
+      window.addEventListener('keydown', onKeyDown)
+      window.addEventListener('resize', updatePopoverPosition)
     })
 
     onUnmounted(() => {
-      EventsOff(EVENT)
+      offTransferEvent?.()
+      offTransferEvent = null
+      window.removeEventListener('pointerdown', onOutsidePointerDown, true)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', updatePopoverPosition)
     })
 
     expose({ open, close, activeCount })
 
     return {
       visibleProxy,
+      popoverRef,
+      popoverStyle,
       records,
+      activeCount,
+      hasPaused,
+      hasFinished,
+      close,
       openDownloadDir,
       clearFinished,
       pauseAll,
@@ -375,32 +477,107 @@ export default {
 </script>
 
 <style scoped>
+.transfer-popover {
+  position: fixed;
+  z-index: 2600;
+  width: 380px;
+  max-width: calc(100vw - 24px);
+  max-height: min(440px, calc(100vh - 96px));
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--material-popover-bg, var(--surface, #1c1f26));
+  backdrop-filter: var(--material-popover-blur, blur(20px));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(20px));
+  border: 1px solid var(--material-hairline, var(--app-border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, rgba(255, 255, 255, 0.08)) inset,
+    0 18px 40px -12px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  transform-origin: bottom left;
+}
+
+.transfer-popover-enter-active {
+  transition:
+    opacity 170ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 170ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.transfer-popover-leave-active {
+  transition:
+    opacity 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform 110ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
+}
+
+.transfer-popover-enter-from,
+.transfer-popover-leave-to {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+}
+
 .transfer-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  padding-right: 4px;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--material-hairline, var(--app-border));
+  flex-shrink: 0;
 }
 
 .transfer-title {
   flex-shrink: 0;
-  font-size: var(--type-title3-size);
+  font-size: var(--type-body-size, 13px);
   font-weight: 600;
   color: var(--app-text, var(--el-text-color-primary));
-  line-height: var(--type-title3-line);
-  letter-spacing: var(--type-title3-track);
+  line-height: 1.3;
+}
+
+.transfer-count-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft, color-mix(in srgb, var(--app-accent-color) 14%, transparent));
+  color: var(--accent, var(--app-accent-color));
+  font-variant-numeric: tabular-nums;
 }
 
 .transfer-toolbar {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   flex-wrap: nowrap;
   gap: 0;
-  width: auto;
-  margin: 0;
+  margin-left: auto;
+}
+
+.popover-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted, var(--app-text-muted));
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.popover-close-btn:hover {
+  background: color-mix(in oklch, var(--fg, #fff) 8%, transparent);
+  color: var(--app-text);
+}
+
+.transfer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
 }
 
 .status.queued {
@@ -408,10 +585,10 @@ export default {
 }
 
 .transfer-empty {
-  padding: 32px 12px;
+  padding: 28px 12px;
   text-align: center;
   color: var(--app-text-muted);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .transfer-list {
@@ -420,14 +597,22 @@ export default {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .transfer-item {
-  padding: var(--space-5, 12px);
-  border: 1px solid var(--app-border);
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
   border-radius: 8px;
-  background: var(--app-panel-bg);
+  background: color-mix(in srgb, var(--app-panel-bg) 75%, transparent);
+}
+
+.progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .transfer-head {
@@ -502,7 +687,8 @@ export default {
 }
 
 .progress-row {
-  margin-top: 4px;
+  flex: 1;
+  min-width: 0;
   font-size: var(--type-footnote-size, 11px);
   color: var(--fg-2, var(--app-text-secondary));
   font-variant-numeric: tabular-nums;
@@ -517,8 +703,8 @@ export default {
 }
 
 .item-actions {
+  flex-shrink: 0;
   justify-content: flex-end;
-  margin-top: 4px;
-  width: 100%;
+  width: auto;
 }
 </style>

@@ -536,12 +536,6 @@ html.is-mac-hidden-titlebar .terminal-header {
   --wails-draggable: drag;
 }
 
-html.is-mac-hidden-titlebar .shell-workspace.has-left-chrome .shell-left-traffic-spacer {
-  display: block;
-  --wails-draggable: drag;
-}
-
-html.is-windows-frameless .shell-left-traffic-spacer,
 html.is-mac-hidden-titlebar .shell-monitor .monitor-header,
 html.is-windows-frameless .shell-monitor .monitor-header,
 html.is-mac-hidden-titlebar .local-file-tree .panel-header,

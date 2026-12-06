@@ -59,10 +59,7 @@ func (a *ShellAuxManager) Connect(machine *define.Machine, workVars map[string]s
 		_ = client.Close()
 		return err
 	}
-	// SFTP 初始化可能较慢，不持有 a.mu；sudo 模式留给 EnsureFileBackend 提权打开
-	if rm := client.remoteMachine; rm != nil && !machine.SftpSudo {
-		_ = rm.EnsureSFTP()
-	}
+	// SFTP 改为按需懒初始化（首次调用 EnsureFileBackend / 展开 SFTP 面板时建立），降低终端登录后的常驻内存与远端开销
 
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -79,15 +76,11 @@ func (a *ShellAuxManager) Connect(machine *define.Machine, workVars map[string]s
 	return nil
 }
 
-// Attach 复用 PTY 已有 SSH 连接初始化 Exec/SFTP（避免第二路 TCP 触发 MaxSessions / packet too long）。
-// SFTP 尽力初始化：失败不阻断监控（Exec 不依赖 SFTP）。
+// Attach 复用 PTY 已有 SSH 连接初始化 Exec 辅助通道（避免第二路 TCP 触发 MaxSessions / packet too long）。
+// SFTP 改为按需懒挂载（首次文件操作时由 EnsureFileBackend 打开），避免仅使用终端时占用额外子系统与内存。
 func (a *ShellAuxManager) Attach(client *SSHClient, machineName, host string) error {
 	if client == nil || !client.IsConnected() {
 		return fmt.Errorf("共享 SSH 未连接")
-	}
-	cfg := resolveMachine(machineName)
-	if rm := client.remoteMachine; rm != nil && (cfg == nil || !cfg.SftpSudo) {
-		_ = rm.EnsureSFTP()
 	}
 
 	a.mu.Lock()

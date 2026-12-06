@@ -19,6 +19,51 @@
         <el-tab-pane label="概览" name="overview">
       <div class="machine-title">{{ activeMachine }}</div>
 
+      <div v-if="showOverviewSkeleton" class="mon-skeleton" aria-busy="true" aria-label="监控数据加载中">
+        <div class="field">
+          <div class="label">IP</div>
+          <div class="mon-skel-line" style="width: 58%" />
+        </div>
+
+        <div class="field">
+          <div class="label">运行时长</div>
+          <div class="mon-skel-line" style="width: 44%" />
+        </div>
+
+        <div class="metric">
+          <div class="metric-head">
+            <span>CPU</span>
+            <span class="mon-skel-pill" style="width: 34px" />
+          </div>
+          <div class="mon-skel-bar" />
+        </div>
+
+        <div class="metric">
+          <div class="metric-head">
+            <span>内存</span>
+            <span class="mon-skel-pill" style="width: 78px" />
+          </div>
+          <div class="mon-skel-bar" />
+        </div>
+
+        <div class="top-block">
+          <div class="label">CPU 占用 TOP5</div>
+          <div class="top-head">
+            <span class="top-pid">PID</span>
+            <span class="top-mem">内存</span>
+            <span class="top-cpu">CPU</span>
+            <span class="top-cmd">命令</span>
+          </div>
+          <div v-for="n in 5" :key="n" class="mon-skel-top-row">
+            <span class="mon-skel-cell" style="width: 30px" />
+            <span class="mon-skel-cell" style="width: 28px" />
+            <span class="mon-skel-cell" style="width: 28px" />
+            <span class="mon-skel-cell" :style="{ width: `${55 + ((n * 13) % 35)}%` }" />
+          </div>
+        </div>
+      </div>
+
+      <template v-else>
       <div class="field">
         <div class="label">IP</div>
         <div class="value-row">
@@ -43,7 +88,12 @@
         <div class="fd-collapse-grid" :class="{ 'is-open': sysinfoOpen }" :inert="!sysinfoOpen || undefined">
           <div class="fd-collapse-inner">
             <div class="sysinfo-body">
-              <div v-if="sysinfoLoading && !sysinfo" class="empty-sm">加载中…</div>
+              <div v-if="sysinfoLoading && !sysinfo" class="mon-skel-sysinfo" aria-busy="true">
+                <div v-for="n in 4" :key="n" class="mon-skel-sysinfo-row">
+                  <span class="mon-skel-cell" style="width: 38px" />
+                  <span class="mon-skel-cell" :style="{ width: `${46 + ((n * 15) % 40)}%` }" />
+                </div>
+              </div>
               <div v-else-if="sysinfoError" class="error-sm">{{ sysinfoError }}</div>
               <template v-else-if="sysinfo">
                 <div v-for="row in sysinfoRows" :key="row.label" class="sysinfo-row">
@@ -155,6 +205,7 @@
       </div>
 
       <div v-if="displayError" class="error">{{ displayError }}</div>
+      </template>
         </el-tab-pane>
 
         <el-tab-pane label="磁盘" name="disks">
@@ -163,7 +214,13 @@
             <el-button size="small" text type="primary" :loading="diskLoading" @click="loadDisks">刷新</el-button>
           </div>
           <div v-if="diskError" class="error-sm">{{ diskError }}</div>
-          <div v-else-if="diskLoading && !diskList.length" class="empty-sm">加载中…</div>
+          <div v-else-if="diskLoading && !diskList.length" class="mon-skel-table" aria-busy="true">
+            <div v-for="n in 5" :key="n" class="mon-skel-table-row">
+              <span class="mon-skel-cell" :style="{ width: `${45 + ((n * 11) % 35)}%` }" />
+              <span class="mon-skel-cell" style="width: 36px" />
+              <span class="mon-skel-cell" style="width: 32px" />
+            </div>
+          </div>
           <div v-else-if="!diskList.length" class="empty-sm">暂无数据</div>
           <div v-else class="data-table-wrap">
             <div class="data-head disk-head">
@@ -184,7 +241,13 @@
             <el-button size="small" text type="primary" :loading="processLoading" @click="loadProcesses">刷新</el-button>
           </div>
           <div v-if="processError" class="error-sm">{{ processError }}</div>
-          <div v-else-if="processLoading && !processList.length" class="empty-sm">加载中…</div>
+          <div v-else-if="processLoading && !processList.length" class="mon-skel-table" aria-busy="true">
+            <div v-for="n in 6" :key="n" class="mon-skel-table-row">
+              <span class="mon-skel-cell" style="width: 32px" />
+              <span class="mon-skel-cell" style="width: 28px" />
+              <span class="mon-skel-cell" :style="{ width: `${45 + ((n * 13) % 40)}%` }" />
+            </div>
+          </div>
           <div v-else-if="!processList.length" class="empty-sm">暂无数据</div>
           <div v-else class="data-table-wrap">
             <div class="data-head proc-head">
@@ -206,7 +269,13 @@
             <el-button size="small" text type="primary" :loading="portsLoading" @click="loadPorts">刷新</el-button>
           </div>
           <div v-if="portsError" class="error-sm">{{ portsError }}</div>
-          <div v-else-if="portsLoading && !portList.length" class="empty-sm">加载中…</div>
+          <div v-else-if="portsLoading && !portList.length" class="mon-skel-table" aria-busy="true">
+            <div v-for="n in 5" :key="n" class="mon-skel-table-row">
+              <span class="mon-skel-cell" style="width: 28px" />
+              <span class="mon-skel-cell" style="width: 48px" />
+              <span class="mon-skel-cell" :style="{ width: `${40 + ((n * 14) % 40)}%` }" />
+            </div>
+          </div>
           <div v-else-if="!portList.length" class="empty-sm">暂无数据</div>
           <div v-else class="data-table-wrap">
             <div class="data-head port-head">
@@ -382,6 +451,15 @@ export default {
       const err = snapshot.value?.error
       if (!err || isAuxMissingError(err)) return ''
       return err
+    })
+
+    /** 连接中或刚连上尚未拿到首帧有效监控数据时展示骨架屏，避免 0% / 0/0 / 暂无数据 突然跳变 */
+    const showOverviewSkeleton = computed(() => {
+      if (!props.activeMachine) return false
+      if (displayError.value) return false
+      if (props.connecting) return true
+      if (props.activeConnected && !hasUsefulSnapshot(snapshot.value)) return true
+      return false
     })
 
     /** 有交换分区（total>0）才展示；无 Swap 的机器不占位 */
@@ -763,7 +841,20 @@ export default {
           return
         }
         if (name && name !== prevName) {
-          restoreMonitorCache(name)
+          if (!restoreMonitorCache(name)) {
+            snapshot.value = zeroSnapshot(name)
+            netHistory.value = []
+            selectedNetIface.value = ''
+            netIfaces.value = []
+            sysinfo.value = null
+            sysinfoError.value = ''
+            processList.value = []
+            processError.value = ''
+            portList.value = []
+            portsError.value = ''
+            diskList.value = []
+            diskError.value = ''
+          }
         }
         loadSystemInfo()
         startTimer()
@@ -798,6 +889,7 @@ export default {
       onChromeTitlePointerDown,
       loading,
       displayError,
+      showOverviewSkeleton,
       hasSwap,
       netHistory,
       netIfaces,
@@ -1318,6 +1410,106 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 监控面板骨架屏（与真实内容等高，避免首帧数据到达时跳变） */
+.mon-skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.mon-skel-line,
+.mon-skel-pill,
+.mon-skel-bar,
+.mon-skel-cell {
+  display: inline-block;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--app-text-muted, #8e8e93) 12%, transparent) 25%,
+    color-mix(in srgb, var(--app-text-muted, #8e8e93) 22%, transparent) 50%,
+    color-mix(in srgb, var(--app-text-muted, #8e8e93) 12%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: mon-skel-shimmer 1.35s ease-in-out infinite;
+}
+
+.mon-skel-line {
+  height: 14px;
+  margin: 4px 0 2px;
+}
+
+.mon-skel-pill {
+  height: 12px;
+}
+
+.mon-skel-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.mon-skel-top-row {
+  display: grid;
+  grid-template-columns: 44px 40px 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 5px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--app-border) 40%, transparent);
+}
+
+.mon-skel-cell {
+  height: 11px;
+}
+
+.mon-skel-sysinfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.mon-skel-sysinfo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mon-skel-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.mon-skel-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--app-border) 40%, transparent);
+}
+
+@keyframes mon-skel-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mon-skel-line,
+  .mon-skel-pill,
+  .mon-skel-bar,
+  .mon-skel-cell {
+    animation: none;
+    background-position: 0 0;
+  }
 }
 </style>
 

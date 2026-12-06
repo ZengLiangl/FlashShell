@@ -66,7 +66,6 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
-import { WebglAddon } from 'xterm-addon-webgl'
 import { getTerminalSelectionText } from '../../utils/shellSelection'
 import { bindTerminalSelectionHit } from '../../utils/shellTerminalSelectionHit'
 import { rewriteClearScreen, createClearScreenState } from '../../utils/shellClearScreen'
@@ -1096,11 +1095,13 @@ export default {
       webglAddon = null
     }
 
-    /** 尝试启用 WebGL；失败则保持默认 canvas 渲染 */
-    const tryEnableWebgl = (terminal) => {
+    /** 尝试启用 WebGL；按需动态加载 addon，失败则保持默认 canvas 渲染 */
+    const tryEnableWebgl = async (terminal) => {
       disposeWebglAddon()
       if (!shellUseWebgl || !terminal) return
       try {
+        const { WebglAddon } = await import('xterm-addon-webgl')
+        if (!shellUseWebgl || term.value !== terminal) return
         const addon = new WebglAddon()
         addon.onContextLoss?.(() => {
           try {

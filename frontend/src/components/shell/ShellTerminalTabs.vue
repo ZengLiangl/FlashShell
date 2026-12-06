@@ -21,7 +21,7 @@
       </el-button>
 
       <div class="tabs-bar-left">
-        <div v-if="sessions.length" class="custom-session-tabs">
+        <div v-if="sessions.length" ref="tabsListRef" class="custom-session-tabs">
           <div v-for="session in orderedSessions" :key="session.machineName" class="session-tab" :class="{
             active: activeTab === session.machineName,
             'is-connected': session?.connected,
@@ -90,14 +90,6 @@
       </div>
 
       <div v-if="hideAppChrome" class="tabs-bar-right shell-top-chrome-actions">
-        <AppSegmented
-          v-if="showModeSeg"
-          model-value="shell"
-          :options="segOptions"
-          aria-label="任务与终端"
-          @update:model-value="onSegChange"
-        />
-        <span v-if="showModeSeg" class="tb-sep" aria-hidden="true" />
         <AppIconBtn title="系统设置" aria-label="系统设置" @click="openSettings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
@@ -210,6 +202,7 @@
             @exit-split="exitSplit" @focus-session="onFocusSession" />
         </div>
       </div>
+        <slot name="terminal-dock" />
       </div>
 
       <ul v-if="tabMenu.visible" class="pane-ctx-menu" :style="{ left: tabMenu.x + 'px', top: tabMenu.y + 'px' }"
@@ -373,6 +366,37 @@ export default {
   setup(props, { emit, expose }) {
     const isWindows = isWindowsPlatform()
     const activeTab = ref(props.activeMachine)
+    const tabsListRef = ref(null)
+
+    const scrollActiveTabIntoView = (sessionId = activeTab.value, { smooth = true } = {}) => {
+      if (!sessionId) return
+      nextTick(() => {
+        requestAnimationFrame(() => {
+          const container = tabsListRef.value
+          if (!container) return
+          const tabs = container.querySelectorAll('.session-tab')
+          let targetEl = null
+          for (const el of tabs) {
+            if (el.getAttribute('data-session-id') === sessionId) {
+              targetEl = el
+              break
+            }
+          }
+          if (!targetEl) return
+          const cRect = container.getBoundingClientRect()
+          const tRect = targetEl.getBoundingClientRect()
+          if (cRect.width <= 0 || tRect.width <= 0) return
+          const pad = 12
+          if (tRect.left < cRect.left + pad) {
+            const nextLeft = Math.max(0, container.scrollLeft - (cRect.left + pad - tRect.left))
+            container.scrollTo({ left: nextLeft, behavior: smooth ? 'smooth' : 'auto' })
+          } else if (tRect.right > cRect.right - pad) {
+            const nextLeft = container.scrollLeft + (tRect.right - (cRect.right - pad))
+            container.scrollTo({ left: nextLeft, behavior: smooth ? 'smooth' : 'auto' })
+          }
+        })
+      })
+    }
     const terminalRefs = ref({})
     const draggingTab = ref('')
     const draggingSplitPane = ref('')
@@ -444,6 +468,7 @@ export default {
     watch(() => props.activeMachine, (val) => {
       activeTab.value = val || ''
       if (!val) return
+      scrollActiveTabIntoView(val)
       nextTick(() => {
         terminalRefs.value[val]?.wakeTerminal?.()
         setTimeout(() => terminalRefs.value[val]?.wakeTerminal?.(), 120)
@@ -452,11 +477,24 @@ export default {
 
     watch(activeTab, (val) => {
       emit('update:activeMachine', val)
+      scrollActiveTabIntoView(val)
       nextTickFit(val)
       nextTick(() => {
         terminalRefs.value[val]?.wakeTerminal?.()
         setTimeout(() => terminalRefs.value[val]?.wakeTerminal?.(), 120)
       })
+    })
+
+    watch(() => props.viewVisible, (visible) => {
+      if (visible && activeTab.value) {
+        scrollActiveTabIntoView(activeTab.value, { smooth: false })
+      }
+    })
+
+    watch(() => orderedSessions.value.length, () => {
+      if (activeTab.value) {
+        scrollActiveTabIntoView(activeTab.value)
+      }
     })
 
     watch(splitViewVisible, (visible) => {
@@ -535,14 +573,10 @@ export default {
         || (session?.kind === 'local' || isLocalSession(session?.machineName)
           ? localTabLabel(session.machineName)
           : (session?.configName || session?.machineName))
-      const host = String(sessionMeta(session).host || '').trim()
       const cwdBase = cwdBasename(session?.lastCwd)
-      // 动态标题：有 cwd 时追加目录名；否则在标签不含主机时附上 hostname
+      // 动态标题：有 cwd 时追加目录名；不拼接 @IP，直接展示标签名
       if (cwdBase) {
         return `${base}:${cwdBase}`
-      }
-      if (host && base && !String(base).includes(host)) {
-        return `${base}@${host}`
       }
       return base
     }
@@ -1031,6 +1065,7 @@ export default {
 
     return {
       activeTab,
+      tabsListRef,
       dropReorderTarget,
       dropReorderAfter,
       tabReorderFrom,
@@ -1126,14 +1161,14 @@ export default {
 .tabs-bar.shell-top-chrome.app-top-chrome {
   padding: 0 var(--space-5, 12px) 0 var(--space-6, 16px);
   gap: var(--space-4, 8px);
-  height: var(--chrome-size, 40px);
-  min-height: var(--chrome-size, 40px);
+  height: 100%;
+  min-height: 0;
   align-items: center;
-  background: var(--surface);
-  border-bottom-color: var(--border);
+  background: transparent;
+  border-bottom: none;
 }
 
-.shell-top-chrome-actions {
+.tabs-bar-right.shell-top-chrome-actions {
   display: flex;
   align-items: center;
   gap: 6px;

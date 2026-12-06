@@ -13,6 +13,14 @@ export default defineConfig({
         }),
         Components({
             resolvers: [ElementPlusResolver({ importStyle: 'css' })],
+            excludeNames: [
+                'AboutDialog',
+                'ConfigEditorDialog',
+                'SettingsHubDialog',
+                'HostKeyTrustDialog',
+                'MachineAsidePanel',
+                'SftpMonacoEditor',
+            ],
             dts: 'src/components.d.ts',
         }),
     ],
@@ -23,17 +31,8 @@ export default defineConfig({
             external: [],
             output: {
                 manualChunks(id) {
-                    if (id.includes('node_modules/xterm')) {
-                        return 'xterm'
-                    }
-                    if (id.includes('node_modules/monaco-editor')) {
-                        return 'monaco'
-                    }
                     if (id.includes('node_modules/element-plus')) {
                         return 'element-plus'
-                    }
-                    if (id.includes('/views/ShellWorkspace.vue') || id.includes('/components/shell/')) {
-                        return 'shell'
                     }
                 },
             },

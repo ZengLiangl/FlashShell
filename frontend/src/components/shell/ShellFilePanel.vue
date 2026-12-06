@@ -4,8 +4,7 @@
     class="shell-file-panel"
     :class="{
       collapsed: !expanded,
-      'has-search': searchVisible,
-      'is-bare': !expanded && !searchVisible,
+      'is-bare': !expanded,
       'is-height-dragging': heightDragging,
     }"
   >
@@ -15,31 +14,6 @@
       title="拖动调整高度"
       @mousedown="startHeightResize"
     />
-    <div v-show="searchVisible" class="search-bar">
-      <el-input
-        ref="searchInputRef"
-        v-model="localSearchQuery"
-        size="small"
-        placeholder="搜索 (Enter 下一个, Shift+Enter 上一个)"
-        clearable
-        @keydown.enter.exact.prevent="emit('search-next')"
-        @keydown.enter.shift.exact.prevent="emit('search-prev')"
-        @keydown.esc.prevent="emit('close-search')"
-      />
-      <span v-if="localSearchQuery" class="search-count">{{ matchSummary }}</span>
-      <div class="search-actions">
-        <button type="button" class="search-icon-btn" title="上一个" @click="emit('search-prev')">
-          <el-icon :size="14"><CaretTop /></el-icon>
-        </button>
-        <button type="button" class="search-icon-btn" title="下一个" @click="emit('search-next')">
-          <el-icon :size="14"><CaretBottom /></el-icon>
-        </button>
-        <span class="search-sep" aria-hidden="true"></span>
-        <button type="button" class="search-icon-btn search-close" title="关闭" @click="emit('close-search')">
-          <el-icon :size="14"><Close /></el-icon>
-        </button>
-      </div>
-    </div>
     <div v-if="expanded" class="file-toolbar">
       <div class="toolbar-left">
         <div class="cwd-wrap">
@@ -449,7 +423,7 @@
       destroy-on-close
       class="sftp-editor-dialog"
     >
-      <SftpMonacoEditor v-model="editorContent" :path="editorPath" />
+      <SftpMonacoEditor v-if="editorVisible" v-model="editorContent" :path="editorPath" />
       <template #footer>
         <el-button @click="editorVisible = false">取消</el-button>
         <el-button type="primary" :loading="editorSaving" @click="saveEditor">保存</el-button>
@@ -499,14 +473,14 @@
 </template>
 
 <script>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import * as App from '../../../wailsjs/go/app/App'
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import { OnFileDrop, OnFileDropOff } from '../../../wailsjs/runtime/runtime'
 import SftpConflictDialog from './SftpConflictDialog.vue'
 import SftpFileOpenerDialog from './SftpFileOpenerDialog.vue'
-import SftpMonacoEditor from './SftpMonacoEditor.vue'
+const SftpMonacoEditor = defineAsyncComponent(() => import('./SftpMonacoEditor.vue'))
 import {
   mergedBookmarks,
   isPathBookmarked,
@@ -723,15 +697,6 @@ export default {
 
     watch(() => props.searchQuery, (v) => { localSearchQuery.value = v })
     watch(localSearchQuery, (v) => emit('update:searchQuery', v))
-    watch(() => props.searchVisible, async (visible) => {
-      // 与展开 SFTP 相同：占文档流、先抑制 RO fit，布局稳定后再统一 fit
-      emit('layout-resize-start')
-      await nextTick()
-      if (visible) {
-        searchInputRef.value?.focus?.()
-      }
-      notifyLayout()
-    })
 
     watch(expanded, (v) => {
       emit('update:expanded', v)
@@ -779,8 +744,9 @@ export default {
       terminalCwdByMachine[key] = terminalCwd.value
     }
 
-    /** 按会话记住目录树/文件列表，切 tab 先还原画面再静默刷新 */
-    const viewByMachine = Object.create(null)
+    /** 按会话记住目录树/文件列表（LRU 上限 6 台，防止大目录缓存长期滞留内存） */
+    const MAX_SFTP_VIEW_CACHE = 6
+    const viewByMachine = new Map()
 
     const liveExpandedKeys = () => {
       const keys = treeRef.value?.getExpandedKeys?.()
@@ -791,7 +757,8 @@ export default {
     const snapshotBrowseView = (name) => {
       const key = String(name || '').trim()
       if (!key) return
-      viewByMachine[key] = {
+      if (viewByMachine.has(key)) viewByMachine.delete(key)
+      viewByMachine.set(key, {
         cwd: cwd.value,
         pathDraft: pathDraft.value,
         entries: entries.value,
@@ -799,13 +766,19 @@ export default {
         nameFilter: nameFilter.value,
         treeRoot: treeRoot.value,
         expandedKeys: liveExpandedKeys(),
+      })
+      while (viewByMachine.size > MAX_SFTP_VIEW_CACHE) {
+        const oldestKey = viewByMachine.keys().next().value
+        viewByMachine.delete(oldestKey)
       }
     }
 
     const restoreBrowseView = (name) => {
       const key = String(name || '').trim()
-      const cached = key ? viewByMachine[key] : null
+      const cached = key ? viewByMachine.get(key) : null
       if (!canRestoreSftpBrowseView(cached)) return false
+      viewByMachine.delete(key)
+      viewByMachine.set(key, cached)
       cwd.value = cached.cwd
       pathDraft.value = cached.pathDraft || cached.cwd
       entries.value = cached.entries || []

@@ -242,6 +242,10 @@ export function GetConfigForRefresh() {
   return window['go']['app']['App']['GetConfigForRefresh']();
 }
 
+export function GetCurrentAppIconPreview() {
+  return window['go']['app']['App']['GetCurrentAppIconPreview']();
+}
+
 export function GetCurrentConfigPath() {
   return window['go']['app']['App']['GetCurrentConfigPath']();
 }

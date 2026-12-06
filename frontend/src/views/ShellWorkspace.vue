@@ -10,9 +10,6 @@
         :style="{ '--shell-side-width': leftPanelWidth + 'px' }"
       >
         <div class="shell-left-inner">
-          <!-- macOS 红绿灯占位：侧栏展开时顶栏安全区改到左侧，避免挡住内容、tabs 不再重复留白 -->
-          <div v-if="!leftCollapsed" class="shell-left-traffic-spacer" aria-hidden="true"
-            @dblclick="onChromeTitleDblActivate" @mousedown="onChromeTitlePointerDown" />
           <ShellMonitorPanel
             v-if="monitorSession && (!leftCollapsed || sideHold)"
             :active-machine="monitorMachineName"
@@ -158,39 +155,104 @@
               @transfer-started="transferVisible = true"
             />
           </template>
+          <template #terminal-dock>
+            <Transition name="floating-search">
+              <div
+                v-if="searchVisible"
+                class="terminal-floating-search"
+                role="search"
+                aria-label="搜索终端输出"
+              >
+                <svg class="tfs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input
+                  ref="floatingSearchInputRef"
+                  v-model="searchQuery"
+                  type="text"
+                  class="tfs-input"
+                  placeholder="搜索终端…"
+                  autocomplete="off"
+                  spellcheck="false"
+                  @keydown.enter.exact.prevent="findNext"
+                  @keydown.enter.shift.exact.prevent="findPrevious"
+                  @keydown.esc.prevent="closeSearch"
+                />
+                <span v-if="searchQuery" class="tfs-count">{{ searchMatchSummary }}</span>
+                <div class="tfs-actions">
+                  <button
+                    type="button"
+                    class="tfs-btn"
+                    title="上一个 (Shift+Enter)"
+                    aria-label="上一个"
+                    @click="findPrevious"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 15l-6-6-6 6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="tfs-btn"
+                    title="下一个 (Enter)"
+                    aria-label="下一个"
+                    @click="findNext"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <span class="tfs-sep" aria-hidden="true" />
+                  <button
+                    type="button"
+                    class="tfs-btn tfs-close"
+                    title="关闭 (Esc)"
+                    aria-label="关闭搜索"
+                    @click="closeSearch"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </Transition>
+
+            <ShellStatusBar
+              :connected-count="connectedCount"
+              :active-tab-label="activeTabLabel"
+              :tunnels="tunnelStatuses"
+              :app-info="appInfo"
+              :show-toolbar="workspaceSessions.length > 0"
+              :broadcast-enabled="broadcastEnabled"
+              :compose-enabled="composeEnabled"
+              :show-left-panel="showLeftPanel"
+              :left-panel-open="showLeftPanel && !leftCollapsed"
+              :left-panel-label="leftPanelExpandLabel"
+              :files-expanded="filePanelExpanded"
+              :active-is-local="isLocalSessionName(activeMachine)"
+              :active-connected="activeConnected"
+              :transfer-active-count="transferActiveCount"
+              :transfer-summary="transferSummary"
+              :search-visible="searchVisible"
+              :transfer-visible="transferVisible"
+              :command-palette-visible="commandPaletteVisible"
+              :tunnel-dialog-visible="tunnelDialogVisible"
+              @open-tunnels="tunnelDialogVisible = true"
+              @toggle-files="toggleFilePanel"
+              @toggle-search="toggleSearch"
+              @clear="clearTerminal"
+              @toggle-broadcast="toggleBroadcast"
+              @toggle-compose="toggleCompose"
+              @toggle-left-panel="toggleLeftPanel"
+              @open-command-palette="commandPaletteVisible = true"
+              @open-transfer="transferVisible = !transferVisible"
+            />
+          </template>
         </ShellTerminalTabs>
       </el-main>
     </el-container>
-
-    <ShellStatusBar
-      :connected-count="connectedCount"
-      :active-tab-label="activeTabLabel"
-      :tunnels="tunnelStatuses"
-      :app-info="appInfo"
-      :show-toolbar="workspaceSessions.length > 0"
-      :broadcast-enabled="broadcastEnabled"
-      :compose-enabled="composeEnabled"
-      :show-left-panel="showLeftPanel"
-      :left-panel-open="showLeftPanel && !leftCollapsed"
-      :left-panel-label="leftPanelExpandLabel"
-      :files-expanded="filePanelExpanded"
-      :active-is-local="isLocalSessionName(activeMachine)"
-      :active-connected="activeConnected"
-      :transfer-active-count="transferActiveCount"
-      :search-visible="searchVisible"
-      :transfer-visible="transferVisible"
-      :command-palette-visible="commandPaletteVisible"
-      :tunnel-dialog-visible="tunnelDialogVisible"
-      @open-tunnels="tunnelDialogVisible = true"
-      @toggle-files="toggleFilePanel"
-      @toggle-search="toggleSearch"
-      @clear="clearTerminal"
-      @toggle-broadcast="toggleBroadcast"
-      @toggle-compose="toggleCompose"
-      @toggle-left-panel="toggleLeftPanel"
-      @open-command-palette="commandPaletteVisible = true"
-      @open-transfer="transferVisible = true"
-    />
 
     <ShellTunnelDialog
       v-model="tunnelDialogVisible"
@@ -211,6 +273,7 @@
     <ShellTransferPanel
       v-model="transferVisible"
       @active-change="(n) => { transferActiveCount = n }"
+      @summary-change="(s) => { transferSummary = s }"
     />
 
     <ShellMachinePickerDialog
@@ -410,12 +473,14 @@ export default {
     const searchVisible = ref(false)
     const searchQuery = ref('')
     const searchMatchSummary = ref('')
+    const floatingSearchInputRef = ref(null)
     const SEARCH_INPUT_DEBOUNCE_MS = 180
     let searchQueryTimer = null
     const pickerVisible = ref(false)
     const pickerInitialTab = ref('')
     const transferVisible = ref(false)
     const transferActiveCount = ref(0)
+    const transferSummary = ref({ activeCount: 0, percent: 0, speedText: '', direction: '' })
     const composeEnabled = ref(false)
     const historyRecords = ref([])
     const cwdHints = reactive({})
@@ -667,19 +732,22 @@ export default {
         searchQuery.value = text
       }
       nextTick(() => {
-        filePanelRef.value?.focusSearch?.()
+        const input = floatingSearchInputRef.value
+        if (input) {
+          input.focus()
+          if (searchQuery.value) input.select?.()
+        }
         // 打开时立刻搜一次；清掉输入防抖，避免 180ms 后再 findNext 跳到下一处
         if (searchQueryTimer != null) {
           clearTimeout(searchQueryTimer)
           searchQueryTimer = null
         }
         if (!searchQuery.value.trim()) return
-        // 等搜索栏占位 + fit 完成后再建装饰，避免与 ResizeShell 叠在一起闪
         searchQueryTimer = setTimeout(() => {
           searchQueryTimer = null
           const result = tabsRef.value?.findNext?.()
           searchMatchSummary.value = formatSearchSummary(result)
-        }, 32)
+        }, 16)
       })
     }
 
@@ -1145,6 +1213,7 @@ export default {
       searchVisible,
       searchQuery,
       searchMatchSummary,
+      floatingSearchInputRef,
       pickerVisible,
       onChromeTitleDblActivate,
       onChromeTitlePointerDown,
@@ -1152,6 +1221,7 @@ export default {
       openPicker,
       transferVisible,
       transferActiveCount,
+      transferSummary,
       composeEnabled,
       historyRecords,
       cwdHints,
@@ -1362,14 +1432,6 @@ export default {
   transition: none !important;
 }
 
-
-.shell-left-traffic-spacer {
-  display: none;
-  flex-shrink: 0;
-  height: var(--chrome-size, 40px);
-  box-sizing: border-box;
-}
-
 .shell-left-panel.resizing,
 .shell-left-panel.resizing .shell-left-inner {
   transition: none;
@@ -1396,6 +1458,142 @@ export default {
   min-height: 0;
   padding: 0 !important;
   overflow: hidden;
+}
+
+/* 终端右上角悬浮搜索胶囊：零布局挤压、不触发 xterm resize，自动适配深浅主题 */
+.terminal-floating-search {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 316px;
+  max-width: calc(100% - 32px);
+  height: 34px;
+  padding: 0 6px 0 10px;
+  border-radius: 10px;
+  background: var(--material-popover-bg, color-mix(in oklch, var(--surface) 90%, transparent));
+  backdrop-filter: var(--material-popover-blur, blur(20px) saturate(175%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(20px) saturate(175%));
+  border: 1px solid var(--material-hairline, var(--border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 10px 28px -8px color-mix(in oklch, #000 32%, transparent);
+  color: var(--fg, var(--app-text));
+  box-sizing: border-box;
+}
+
+.terminal-floating-search:focus-within {
+  border-color: color-mix(in oklch, var(--accent, var(--app-accent-color)) 58%, var(--border));
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--accent, var(--app-accent-color)) 20%, transparent),
+    0 10px 28px -8px color-mix(in oklch, #000 32%, transparent);
+}
+
+.tfs-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--muted, var(--app-text-muted));
+  flex-shrink: 0;
+}
+
+.tfs-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  color: var(--fg, var(--app-text));
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 0;
+}
+
+.tfs-input:focus,
+.tfs-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.tfs-input::placeholder {
+  color: var(--muted, var(--app-text-muted));
+  opacity: 0.78;
+}
+
+.tfs-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--muted, var(--app-text-muted));
+  font-variant-numeric: tabular-nums;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.tfs-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tfs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted, var(--app-text-secondary));
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.tfs-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tfs-btn:hover {
+  background: color-mix(in oklch, var(--fg, var(--app-text)) 9%, transparent);
+  color: var(--fg, var(--app-text));
+}
+
+.tfs-close:hover {
+  background: color-mix(in oklch, var(--danger, #f56c6c) 14%, transparent);
+  color: var(--danger, #f56c6c);
+}
+
+.tfs-sep {
+  width: 1px;
+  height: 13px;
+  margin: 0 2px;
+  background: var(--border, var(--app-border));
+}
+
+.floating-search-enter-active {
+  transition:
+    opacity 150ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 150ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.floating-search-leave-active {
+  transition:
+    opacity 100ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0)),
+    transform 100ms var(--ease-exit, cubic-bezier(0.32, 0, 0.67, 0));
+}
+
+.floating-search-enter-from,
+.floating-search-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
 }
 
 .shell-tabs-area {

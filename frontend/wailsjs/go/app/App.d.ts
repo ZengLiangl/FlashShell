@@ -128,6 +128,8 @@ export function GetConfigFiles():Promise<Array<string>>;
 
 export function GetConfigForRefresh():Promise<define.Root>;
 
+export function GetCurrentAppIconPreview():Promise<string>;
+
 export function GetCurrentConfigPath():Promise<string>;
 
 export function GetGlobalAccounts():Promise<Array<data.GlobalAccountDTO>>;

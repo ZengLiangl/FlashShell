@@ -2181,11 +2181,13 @@ export default {
 }
 
 .shell-top-chrome-host {
-  flex: 0 0 auto;
+  flex: 0 0 var(--chrome-size, 40px);
   min-width: 0;
+  height: var(--chrome-size, 40px);
   min-height: var(--chrome-size, 40px);
+  box-sizing: border-box;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--material-hairline, var(--border));
 }
 
 .view.active {

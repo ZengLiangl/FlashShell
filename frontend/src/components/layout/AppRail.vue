@@ -33,7 +33,6 @@
       aria-label="终端"
       @click="$emit('change-view', 'shell')"
     >
-      <span v-if="sessionBadge > 0" class="ncount">{{ sessionBadge }}</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 17l6-6-6-6M12 19h8" />
       </svg>

@@ -1,10 +1,13 @@
 <template>
-  <div class="shell-status-bar">
-    <div class="status-left">
-      <el-tag v-if="activeTabLabel" size="small" type="info" class="session-tag">{{ activeTabLabel }}</el-tag>
-      <span v-if="showToolbar && activeTabLabel" class="status-left-sep" aria-hidden="true" />
+  <div
+    v-if="showToolbar"
+    class="shell-floating-bar-wrap"
+  >
+    <div
+      class="shell-floating-dock"
+      :class="{ 'is-engaged': isEngaged }"
+    >
       <ShellActionToolbar
-        v-if="showToolbar"
         :connected-count="connectedCount"
         :broadcast-enabled="broadcastEnabled"
         :compose-enabled="composeEnabled"
@@ -16,6 +19,7 @@
         :tunnel-dialog-visible="tunnelDialogVisible"
         :has-active-tunnel="hasActiveTunnel"
         :transfer-active-count="transferActiveCount"
+        :transfer-summary="transferSummary"
         :search-visible="searchVisible"
         :transfer-visible="transferVisible"
         :command-palette-visible="commandPaletteVisible"
@@ -29,10 +33,6 @@
         @open-transfer="$emit('open-transfer')"
         @clear="$emit('clear')"
       />
-    </div>
-
-    <div class="status-right">
-      <span class="app-info">{{ appInfo }}</span>
     </div>
   </div>
 </template>
@@ -70,6 +70,10 @@ export default {
     activeIsLocal: { type: Boolean, default: false },
     activeConnected: { type: Boolean, default: false },
     transferActiveCount: { type: Number, default: 0 },
+    transferSummary: {
+      type: Object,
+      default: () => ({ activeCount: 0, percent: 0, speedText: '', direction: '' }),
+    },
     searchVisible: { type: Boolean, default: false },
     transferVisible: { type: Boolean, default: false },
     commandPaletteVisible: { type: Boolean, default: false },
@@ -77,75 +81,137 @@ export default {
   },
   setup(props) {
     const hasActiveTunnel = computed(() => (props.tunnels || []).some((t) => t.active))
+    const isEngaged = computed(() => (
+      props.transferActiveCount > 0 ||
+      props.transferVisible ||
+      props.broadcastEnabled ||
+      props.searchVisible ||
+      props.composeEnabled
+    ))
 
-    return { hasActiveTunnel }
+    return { hasActiveTunnel, isEngaged }
   },
 }
 </script>
 
 <style scoped>
-.shell-status-bar {
-  flex-shrink: 0;
-  min-height: 36px;
-  height: auto;
-  box-sizing: border-box;
+.shell-floating-bar-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 30;
   display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.shell-floating-dock {
+  pointer-events: auto;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 4px 14px;
-  border-top: 1px solid var(--shell-chrome-border);
-  background: var(--shell-chrome-bg-2);
-  color: var(--shell-chrome-muted);
-  width: 100%;
-  gap: 12px;
-  overflow: hidden;
-  font-size: var(--type-footnote-size, 11.5px);
-  line-height: var(--type-footnote-line, 1.3);
+  gap: 0;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--material-popover-bg, color-mix(in oklch, var(--surface) 88%, transparent));
+  backdrop-filter: var(--material-popover-blur, blur(20px) saturate(175%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(20px) saturate(175%));
+  border: 1px solid var(--material-hairline, var(--border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 8px 24px -8px color-mix(in oklch, #000 22%, transparent);
+  color: var(--fg, var(--app-text));
+  opacity: 0.84;
+  transition:
+    opacity 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    box-shadow 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.status-left {
-  display: flex;
+.shell-floating-dock:hover,
+.shell-floating-dock:focus-within,
+.shell-floating-dock.is-engaged {
+  opacity: 1;
+  background: var(--surface, var(--app-panel-bg));
+  border-color: var(--border-strong, var(--app-border));
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    0 10px 28px -8px color-mix(in oklch, #000 28%, transparent);
+}
+
+.shell-floating-dock:hover {
+  transform: translateY(-1px);
+}
+
+.dock-session-pill {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-4, 8px);
-  flex: 1;
-  min-width: 0;
-  min-height: 28px;
-}
-
-.status-left-sep {
-  width: 1px;
-  height: 16px;
-  background: var(--shell-chrome-border);
-  flex-shrink: 0;
-}
-
-.status-left :deep(.session-tag.el-tag) {
-  --el-tag-bg-color: var(--surface, var(--app-panel-bg));
-  --el-tag-border-color: var(--shell-chrome-border, var(--app-border));
-  --el-tag-text-color: var(--shell-chrome-fg, var(--app-text-secondary));
-  box-sizing: border-box;
-  height: 28px;
-  padding: 0 10px;
+  gap: 6px;
+  max-width: 140px;
   font-family: var(--font-ui);
-  font-size: var(--type-callout-size, 12px);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: var(--type-callout-track, 0);
-  line-height: 26px;
-  border-radius: var(--radius-md, 8px);
+  color: var(--fg, var(--app-text));
+  user-select: none;
   flex-shrink: 0;
 }
 
-.status-right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+.dock-session-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted, var(--app-text-muted));
+  opacity: 0.55;
   flex-shrink: 0;
-  height: 100%;
 }
 
-.app-info {
-  font-size: var(--type-footnote-size, 11.5px);
-  color: var(--shell-chrome-muted);
+.dock-session-dot.is-online {
+  opacity: 1;
+  background: var(--success, #34c759);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--success, #34c759) 55%, transparent);
+}
+
+.dock-session-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-sep {
+  width: 1px;
+  height: 15px;
+  background: var(--border, var(--app-border));
   flex-shrink: 0;
+}
+
+/* 融入玻璃胶囊：去掉工具栏内层重复边框与背景，完全跟随深浅主题变量 */
+.shell-floating-dock :deep(.shell-action-toolbar) {
+  background: transparent;
+  border: none;
+  padding: 0;
+  height: 28px;
+}
+
+.shell-floating-dock :deep(.tool-btn) {
+  color: var(--muted, var(--app-text-secondary));
+}
+
+.shell-floating-dock :deep(.tool-btn:hover) {
+  color: var(--fg, var(--app-text));
+  background: color-mix(in oklch, var(--fg, var(--app-text)) 8%, transparent);
+}
+
+.shell-floating-dock :deep(.tool-btn.active) {
+  color: var(--accent, var(--app-accent-color));
+  background: var(--accent-soft, color-mix(in oklch, var(--accent) 14%, transparent));
+}
+
+.shell-floating-dock :deep(.tool-divider) {
+  background: var(--border, var(--app-border));
 }
 </style>

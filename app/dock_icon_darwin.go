@@ -67,6 +67,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	"unsafe"
 )
 
@@ -79,6 +80,7 @@ func setApplicationDockIconPNG(pngBytes []byte) {
 }
 
 func persistFinderAppIcon(pngBytes []byte, restoreDefault bool) {
+	now := time.Now()
 	for _, p := range candidateFlashDockAppBundles() {
 		cpath := C.CString(p)
 		if restoreDefault || len(pngBytes) == 0 {
@@ -87,6 +89,8 @@ func persistFinderAppIcon(pngBytes []byte, restoreDefault bool) {
 			C.flashdockSetFinderAppIconPNG(cpath, unsafe.Pointer(&pngBytes[0]), C.int(len(pngBytes)))
 		}
 		C.free(unsafe.Pointer(cpath))
+		// 更新 .app 目录时间戳，促使 macOS Finder / Launchpad（应用中心）及时刷新图标缓存
+		_ = os.Chtimes(p, now, now)
 	}
 }
 
