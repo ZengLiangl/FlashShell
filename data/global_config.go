@@ -338,6 +338,7 @@ func NormalizeWindowsName(name string) string {
 func NormalizeAppIconPreset(preset string) string {
 	switch strings.TrimSpace(preset) {
 	case "glass", "obsidian", "sunset", "emerald", "glacier", "nebula",
+		"bolt-glass", "bolt-obsidian", "bolt-sunset", "bolt-emerald", "bolt-glacier", "bolt-nebula",
 		"helm", "pipeline", "shell", "split", "broadcast", "sftp", "tunnel", "yaml", "parallel", "secure", "custom":
 		return strings.TrimSpace(preset)
 	// 兼容旧预设 id → 相近风格
