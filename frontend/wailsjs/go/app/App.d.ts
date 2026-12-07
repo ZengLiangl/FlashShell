@@ -396,6 +396,8 @@ export function RenameMachineGroup(arg1:string,arg2:string):Promise<void>;
 
 export function RenameShellRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function ReportFrontendError(arg1:string,arg2:string,arg3:string):Promise<void>;
+
 export function ResetVaultForgotMasterPassword():Promise<void>;
 
 export function ResetVaultReencrypt(arg1:string):Promise<void>;

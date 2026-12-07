@@ -75,3 +75,30 @@ func TestListKeepsDistinctMachines(t *testing.T) {
 		t.Fatalf("不同机器不应合并，实际 %d 条", got)
 	}
 }
+
+// 回归测试：历史中已有多条重复记录时，RecordConnect 合并不能越界 panic，且计数正确累加
+func TestRecordConnectMergesExistingDuplicatesWithoutPanic(t *testing.T) {
+	_ = IsolateConfigHome(t)
+	m := &ShellHistoryManager{
+		records: []define.ShellHistoryRecord{
+			{MachineID: "id-1", MachineName: "dup-host", Host: "10.0.0.1", Port: 22, User: "root", LastConnectedAt: 100, ConnectCount: 2},
+			{MachineID: "id-2", MachineName: "dup-host", Host: "10.0.0.1", Port: 22, User: "root", LastConnectedAt: 150, ConnectCount: 3},
+			{MachineID: "id-3", MachineName: "other-host", Host: "10.0.0.2", Port: 22, User: "root", LastConnectedAt: 120, ConnectCount: 1},
+			{MachineID: "id-4", MachineName: "dup-host", Host: "10.0.0.1", Port: 22, User: "root", LastConnectedAt: 180, ConnectCount: 4},
+		},
+	}
+
+	if err := m.RecordConnect(&define.Machine{ID: "id-new", Name: "dup-host"}, "10.0.0.1", 22, "root"); err != nil {
+		t.Fatalf("RecordConnect: %v", err)
+	}
+	if len(m.records) != 2 {
+		t.Fatalf("应合并为 2 条记录，实际 %d 条: %+v", len(m.records), m.records)
+	}
+	list := m.List()
+	if list[0].MachineName != "dup-host" || list[0].MachineID != "id-new" {
+		t.Fatalf("最新记录应为 dup-host(id-new)，实际 %+v", list[0])
+	}
+	if list[0].ConnectCount != 10 {
+		t.Fatalf("连接次数应为 2+3+4+1=10，实际 %d", list[0].ConnectCount)
+	}
+}

@@ -99,24 +99,26 @@ func (m *ShellHistoryManager) RecordConnect(machine *define.Machine, host string
 	// 若只按 ID 匹配就会不断堆积同名记录（最近连接里出现多条一样的主机）。
 	// 因此按「ID 或 名称」任一命中都视为同一台机器，命中多条时合并成一条。
 	matched := -1
-	for i := range m.records {
-		sameID := m.records[i].MachineID != "" && m.records[i].MachineID == machine.ID
-		sameName := m.records[i].MachineName == machine.Name
+	kept := m.records[:0]
+	for _, r := range m.records {
+		sameID := r.MachineID != "" && r.MachineID == machine.ID
+		sameName := r.MachineName == machine.Name
 		if !sameID && !sameName {
+			kept = append(kept, r)
 			continue
 		}
 		if matched < 0 {
-			matched = i
+			matched = len(kept)
+			kept = append(kept, r)
 			continue
 		}
 		// 已经命中过：合并计数后丢弃这一条
-		m.records[matched].ConnectCount += m.records[i].ConnectCount
-		if m.records[i].LastConnectedAt > m.records[matched].LastConnectedAt {
-			m.records[matched].LastConnectedAt = m.records[i].LastConnectedAt
+		kept[matched].ConnectCount += r.ConnectCount
+		if r.LastConnectedAt > kept[matched].LastConnectedAt {
+			kept[matched].LastConnectedAt = r.LastConnectedAt
 		}
-		m.records = append(m.records[:i], m.records[i+1:]...)
-		i--
 	}
+	m.records = kept
 
 	if matched >= 0 {
 		m.records[matched].MachineID = machine.ID

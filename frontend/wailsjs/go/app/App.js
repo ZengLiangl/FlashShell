@@ -778,6 +778,10 @@ export function RenameShellRemotePath(arg1, arg2, arg3) {
   return window['go']['app']['App']['RenameShellRemotePath'](arg1, arg2, arg3);
 }
 
+export function ReportFrontendError(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ReportFrontendError'](arg1, arg2, arg3);
+}
+
 export function ResetVaultForgotMasterPassword() {
   return window['go']['app']['App']['ResetVaultForgotMasterPassword']();
 }

@@ -19,6 +19,7 @@ import { installPopperAutoClose } from './utils/popperAutoClose'
 import { registerAppIcons } from './utils/registerIcons'
 import { isMacPlatform, isWindowsPlatform } from './utils/platform'
 import { installVaultSafeInvoke } from './utils/vaultSafeInvoke'
+import { installCrashReporter } from './utils/crashReporter'
 
 // 按钮点击获得焦点后，Enter/Space 会再次 toggle tooltip；图标按钮场景关闭该行为
 if (ElTooltip?.props?.triggerKeys) {
@@ -34,6 +35,7 @@ if (isWindowsPlatform()) {
 }
 
 const app = createApp(App)
+installCrashReporter(app)
 
 app.use(ElLoading)
 registerAppIcons(app)

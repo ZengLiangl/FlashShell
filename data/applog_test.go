@@ -93,18 +93,53 @@ func TestLogPanicWritesStack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("InitAppLog: %v", err)
 	}
+	crashPath := CurrentCrashLogPath()
+	if crashPath == "" || filepath.Base(crashPath) != AppCrashLogFileName {
+		t.Fatalf("unexpected crash path: %q", crashPath)
+	}
 	LogPanic("boom")
 	CloseAppLog()
-	data, err := os.ReadFile(path)
+	for _, p := range []string{path, crashPath} {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatalf("read %s: %v", p, err)
+		}
+		body := string(data)
+		if !strings.Contains(body, "PANIC: boom") {
+			t.Fatalf("missing panic in %s: %s", p, body)
+		}
+		if !strings.Contains(body, "goroutine") {
+			t.Fatalf("missing stack in %s: %s", p, body)
+		}
+	}
+}
+
+func TestLogCrashWritesDedicatedAndDailyLog(t *testing.T) {
+	_ = IsolateConfigHome(t)
+	t.Cleanup(func() {
+		CloseAppLog()
+		resetAppLogStateForTest()
+	})
+	path, err := InitAppLog()
 	if err != nil {
-		t.Fatalf("read: %v", err)
+		t.Fatalf("InitAppLog: %v", err)
 	}
-	body := string(data)
-	if !strings.Contains(body, "PANIC: boom") {
-		t.Fatalf("missing panic: %s", body)
-	}
-	if !strings.Contains(body, "goroutine") {
-		t.Fatalf("missing stack: %s", body)
+	crashPath := CurrentCrashLogPath()
+	LogCrash("vue:render", "cannot read properties of undefined", "at TerminalPane.vue:42")
+	CloseAppLog()
+
+	for _, p := range []string{path, crashPath} {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatalf("read %s: %v", p, err)
+		}
+		body := string(data)
+		if !strings.Contains(body, "CRASH [vue:render] cannot read properties of undefined") {
+			t.Fatalf("missing crash header in %s: %s", p, body)
+		}
+		if !strings.Contains(body, "at TerminalPane.vue:42") {
+			t.Fatalf("missing crash stack in %s: %s", p, body)
+		}
 	}
 }
 
@@ -114,6 +149,9 @@ func resetAppLogStateForTest() {
 	appLogFile = nil
 	appLogPath = ""
 	appLogWriter = nil
+	appCrashLogFile = nil
+	appCrashLogPath = ""
+	appCrashLogWriter = nil
 	origStdout = nil
 	origStderr = nil
 	logPipeW = nil

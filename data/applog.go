@@ -18,22 +18,29 @@ const (
 	AppLogFilePrefix = "flashshell-"
 	// AppLogFileSuffix 按天日志文件名后缀
 	AppLogFileSuffix = ".log"
+	// AppCrashLogFileName 独立闪退/崩溃日志文件名（位于 logs/ 下，不混入 heartbeat）
+	AppCrashLogFileName = "crash.log"
 	// AppLogRetentionDays 自动清理保留天数
 	AppLogRetentionDays = 5
 	appLogHeartbeatEvery = 30 * time.Second
+	maxCrashMessageBytes = 2048
+	maxCrashStackBytes   = 8192
 )
 
 var (
-	appLogMu       sync.Mutex
-	appLogFile     *os.File
-	appLogPath     string
-	appLogWriter   io.Writer
-	origStdout     *os.File
-	origStderr     *os.File
-	logPipeW       *os.File
-	logPipeDone    chan struct{}
-	heartbeatStop  chan struct{}
-	heartbeatDone  chan struct{}
+	appLogMu          sync.Mutex
+	appLogFile        *os.File
+	appLogPath        string
+	appLogWriter      io.Writer
+	appCrashLogFile   *os.File
+	appCrashLogPath   string
+	appCrashLogWriter io.Writer
+	origStdout        *os.File
+	origStderr        *os.File
+	logPipeW          *os.File
+	logPipeDone       chan struct{}
+	heartbeatStop     chan struct{}
+	heartbeatDone     chan struct{}
 )
 
 // bestEffortWriter 写入失败时忽略错误，避免控制台句柄无效拖垮 MultiWriter。
@@ -84,6 +91,13 @@ func CurrentAppLogPath() string {
 	appLogMu.Lock()
 	defer appLogMu.Unlock()
 	return appLogPath
+}
+
+// CurrentCrashLogPath 返回当前已打开的独立崩溃日志路径；未初始化时为空。
+func CurrentCrashLogPath() string {
+	appLogMu.Lock()
+	defer appLogMu.Unlock()
+	return appCrashLogPath
 }
 
 // InitAppLog 在配置目录 logs/ 下按天打开日志，将 stdout/stderr 镜像到文件，并清理过期文件。
@@ -137,8 +151,17 @@ func InitAppLog() (string, error) {
 	appLogPath = path
 	appLogWriter = fileWriter
 
-	// 运行时 fatal / 未捕获 panic 额外落到同一文件（复制 fd，关闭日志文件后仍可用）
-	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
+	crashPath := filepath.Join(dir, AppCrashLogFileName)
+	if cf, err := os.OpenFile(crashPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644); err == nil {
+		appCrashLogFile = cf
+		appCrashLogPath = crashPath
+		appCrashLogWriter = &lockedWriter{w: cf}
+		// 运行时 fatal / 未捕获 goroutine panic 写入独立 crash.log（不混入 heartbeat）
+		_ = debug.SetCrashOutput(cf, debug.CrashOptions{})
+	} else {
+		// 降级：写入当天运行日志
+		_ = debug.SetCrashOutput(f, debug.CrashOptions{})
+	}
 
 	stamp := now.Format("2006-01-02 15:04:05")
 	_, _ = fmt.Fprintf(appLogWriter, "\n======== FlashShell 启动 %s pid=%d log=%s ========\n", stamp, os.Getpid(), path)
@@ -196,6 +219,12 @@ func CloseAppLog() {
 		logPipeDone = nil
 	}
 	_ = debug.SetCrashOutput(nil, debug.CrashOptions{})
+	if appCrashLogFile != nil {
+		_ = appCrashLogFile.Close()
+		appCrashLogFile = nil
+		appCrashLogWriter = nil
+		appCrashLogPath = ""
+	}
 	_ = appLogFile.Close()
 	appLogFile = nil
 	appLogWriter = nil
@@ -227,7 +256,7 @@ func AppLogf(format string, args ...interface{}) {
 	}
 }
 
-// LogPanic 将 recover 到的 panic 与堆栈写入日志。
+// LogPanic 将 recover 到的 panic 与堆栈同时写入运行日志和独立 crash.log。
 func LogPanic(recovered interface{}) {
 	appLogMu.Lock()
 	w := appLogWriter
@@ -235,15 +264,87 @@ func LogPanic(recovered interface{}) {
 	if w == nil && f != nil {
 		w = f
 	}
+	cw := appCrashLogWriter
+	cf := appCrashLogFile
+	if cw == nil && cf != nil {
+		cw = cf
+	}
 	appLogMu.Unlock()
-	if w == nil {
+	if w == nil && cw == nil {
 		return
 	}
 	stamp := time.Now().Format("2006-01-02 15:04:05")
-	_, _ = fmt.Fprintf(w, "%s PANIC: %v\n%s\n", stamp, recovered, debug.Stack())
-	if f != nil {
-		_ = f.Sync()
+	entry := fmt.Sprintf("%s PANIC: %v\n%s\n", stamp, recovered, debug.Stack())
+	if cw != nil {
+		_, _ = io.WriteString(cw, entry)
+		if cf != nil {
+			_ = cf.Sync()
+		}
 	}
+	if w != nil {
+		_, _ = io.WriteString(w, entry)
+		if f != nil {
+			_ = f.Sync()
+		}
+	}
+}
+
+// LogCrash 将崩溃/未捕获异常（如前端 JS/Vue 报错）同时写入独立 crash.log 和当天运行日志。
+func LogCrash(source, message, stack string) {
+	source = strings.TrimSpace(source)
+	if source == "" {
+		source = "unknown"
+	}
+	message = truncateLogString(strings.TrimSpace(message), maxCrashMessageBytes)
+	stack = truncateLogString(strings.TrimSpace(stack), maxCrashStackBytes)
+	if message == "" && stack == "" {
+		return
+	}
+
+	appLogMu.Lock()
+	w := appLogWriter
+	f := appLogFile
+	if w == nil && f != nil {
+		w = f
+	}
+	cw := appCrashLogWriter
+	cf := appCrashLogFile
+	if cw == nil && cf != nil {
+		cw = cf
+	}
+	appLogMu.Unlock()
+	if w == nil && cw == nil {
+		return
+	}
+
+	stamp := time.Now().Format("2006-01-02 15:04:05")
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s CRASH [%s] %s\n", stamp, source, message)
+	if stack != "" {
+		b.WriteString(stack)
+		b.WriteByte('\n')
+	}
+	entry := b.String()
+
+	if cw != nil {
+		_, _ = io.WriteString(cw, entry)
+		if cf != nil {
+			_ = cf.Sync()
+		}
+	}
+	if w != nil {
+		_, _ = io.WriteString(w, entry)
+		if f != nil {
+			_ = f.Sync()
+		}
+	}
+}
+
+func truncateLogString(s string, maxBytes int) string {
+	if maxBytes <= 0 || len(s) <= maxBytes {
+		return s
+	}
+	return s[:maxBytes] + "...(truncated)"
 }
 
 func pruneOldAppLogs(dir string, now time.Time, keepDays int) error {

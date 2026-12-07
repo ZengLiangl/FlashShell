@@ -125,19 +125,44 @@ export default {
     const updatePopoverPosition = () => {
       if (typeof window === 'undefined') return
       const anchor = document.querySelector('[data-transfer-anchor]')
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const pad = 14
+      const topSafe = 52 // 40px 顶栏 + 12px 呼吸间距，绝不遮挡顶部标签栏
       if (!anchor) {
-        popoverStyle.value = { left: '16px', bottom: '46px' }
+        popoverStyle.value = {
+          right: '16px',
+          bottom: '56px',
+          maxHeight: `${Math.min(380, Math.max(180, vh - topSafe - 72))}px`,
+          transformOrigin: 'bottom right',
+        }
         return
       }
       const rect = anchor.getBoundingClientRect()
-      const vw = window.innerWidth
-      const vh = window.innerHeight
-      const pad = 12
-      const left = Math.max(pad, Math.min(rect.left, vw - POPOVER_WIDTH - pad))
-      const bottom = Math.max(44, vh - rect.top + 8)
-      popoverStyle.value = {
-        left: `${Math.round(left)}px`,
-        bottom: `${Math.round(bottom)}px`,
+      const width = Math.min(POPOVER_WIDTH, vw - pad * 2)
+      const centeredLeft = rect.left + rect.width / 2 - width / 2
+      const left = Math.max(pad, Math.min(centeredLeft, vw - width - pad))
+      const spaceAbove = rect.top - topSafe - 10
+      const spaceBelow = vh - rect.bottom - 16 - 10
+
+      if (spaceAbove >= 200 || spaceAbove >= spaceBelow) {
+        const bottom = Math.max(48, vh - rect.top + 10)
+        const maxH = Math.min(380, Math.max(160, Math.floor(spaceAbove)))
+        popoverStyle.value = {
+          left: `${Math.round(left)}px`,
+          bottom: `${Math.round(bottom)}px`,
+          maxHeight: `${maxH}px`,
+          transformOrigin: 'bottom center',
+        }
+      } else {
+        const top = Math.max(topSafe, rect.bottom + 10)
+        const maxH = Math.min(380, Math.max(160, Math.floor(spaceBelow)))
+        popoverStyle.value = {
+          left: `${Math.round(left)}px`,
+          top: `${Math.round(top)}px`,
+          maxHeight: `${maxH}px`,
+          transformOrigin: 'top center',
+        }
       }
     }
 
@@ -481,20 +506,19 @@ export default {
   position: fixed;
   z-index: 2600;
   width: 380px;
-  max-width: calc(100vw - 24px);
-  max-height: min(440px, calc(100vh - 96px));
+  max-width: calc(100vw - 28px);
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-lg, 12px);
   background: var(--material-popover-bg, var(--surface, #1c1f26));
-  backdrop-filter: var(--material-popover-blur, blur(20px));
-  -webkit-backdrop-filter: var(--material-popover-blur, blur(20px));
+  backdrop-filter: var(--material-popover-blur, blur(22px) saturate(180%));
+  -webkit-backdrop-filter: var(--material-popover-blur, blur(22px) saturate(180%));
   border: 1px solid var(--material-hairline, var(--app-border));
   box-shadow:
     0 1px 0 var(--material-sheen, rgba(255, 255, 255, 0.08)) inset,
-    0 18px 40px -12px rgba(0, 0, 0, 0.45);
+    0 18px 42px -12px rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  transform-origin: bottom left;
+  transform-origin: bottom center;
 }
 
 .transfer-popover-enter-active {
@@ -577,7 +601,7 @@ export default {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px 12px;
+  padding: 6px 8px;
 }
 
 .status.queued {
@@ -585,7 +609,7 @@ export default {
 }
 
 .transfer-empty {
-  padding: 28px 12px;
+  padding: 24px 12px;
   text-align: center;
   color: var(--app-text-muted);
   font-size: 12.5px;
@@ -597,14 +621,25 @@ export default {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .transfer-item {
-  padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+  padding: 7px 9px;
+  border: none;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--app-panel-bg) 75%, transparent);
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+
+.transfer-item + .transfer-item {
+  border-top: 1px solid color-mix(in oklch, var(--border, var(--app-border)) 55%, transparent);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.transfer-item:hover {
+  background: color-mix(in oklch, var(--fg, var(--app-text)) 5%, transparent);
 }
 
 .progress-footer {
