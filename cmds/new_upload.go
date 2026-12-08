@@ -76,16 +76,29 @@ func uploadFile(rm *define.RemoteMachine, localPath, remotePath, targetFileName 
 		return err
 	}
 
+	if rm == nil {
+		return fail(errors.New("远程连接未初始化"))
+	}
+	if rm.SFTPClient == nil {
+		if err := rm.EnsureSFTP(); err != nil {
+			return fail(err)
+		}
+	}
+	sftpClient := rm.SFTPClient
+	if sftpClient == nil {
+		return fail(errors.New("SFTP客户端未初始化"))
+	}
+
 	remoteDir := path.Dir(remotePath)
 	if remoteDir != "" && remoteDir != "." && remoteDir != "/" {
-		_ = rm.SFTPClient.MkdirAll(remoteDir)
+		_ = sftpClient.MkdirAll(remoteDir)
 	}
 
 	partRemote := utils.RemoteUploadPartPath(remotePath)
-	_ = rm.SFTPClient.Remove(partRemote)
+	_ = sftpClient.Remove(partRemote)
 
 	// 写入暂存文件，禁止对目标路径 Create/O_TRUNC
-	dstFile, err := rm.SFTPClient.Create(partRemote)
+	dstFile, err := sftpClient.Create(partRemote)
 	if err != nil {
 		return fail(fmt.Errorf("创建远程暂存文件失败: %w", err))
 	}
@@ -115,10 +128,10 @@ func uploadFile(rm *define.RemoteMachine, localPath, remotePath, targetFileName 
 	_ = dstFile.Close()
 	close(stopProgress)
 	if err != nil {
-		_ = rm.SFTPClient.Remove(partRemote)
+		_ = sftpClient.Remove(partRemote)
 		return fail(fmt.Errorf("文件传输失败: %w", err))
 	}
-	if err := utils.CommitRemoteUpload(rm.SFTPClient, partRemote, remotePath); err != nil {
+	if err := utils.CommitRemoteUpload(sftpClient, partRemote, remotePath); err != nil {
 		return fail(err)
 	}
 	reportTransfer(&define.SftpTransferRecord{

@@ -370,9 +370,12 @@ func (spr *SubProjectRunner) executeCommand(runID uint64, command define.Command
 		var ownsClient bool
 		if spr.shellPool != nil {
 			if shared := spr.shellPool.SharedClientForConfig(command.Machine); shared != nil && shared.IsConnected() {
-				sshClient = NewSSHClient(machineConfig, ctx.WorkPathVars)
-				sshClient.AttachRemote(shared.SharedRemoteMachine(), machineConfig, ctx.WorkPathVars)
-				utils.SendOutput(output, fmt.Sprintf("复用已连接 SSH: %s", command.Machine))
+				sharedRM := shared.SharedRemoteMachine()
+				if !CommandNeedsSFTP(command) || sharedRM.EnsureSFTP() == nil {
+					sshClient = NewSSHClient(machineConfig, ctx.WorkPathVars)
+					sshClient.AttachRemote(sharedRM, machineConfig, ctx.WorkPathVars)
+					utils.SendOutput(output, fmt.Sprintf("复用已连接 SSH: %s", command.Machine))
+				}
 			}
 		}
 		if sshClient == nil {

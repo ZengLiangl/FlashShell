@@ -319,6 +319,7 @@ type RemoteMachine struct {
 	alive      atomic.Bool
 	kaStop     chan struct{}
 	kaMu       sync.Mutex
+	sftpMu     sync.Mutex
 }
 
 // NewRemoteMachine 创建远程机器包装类
@@ -389,12 +390,15 @@ func (rm *RemoteMachine) Connect(machine *Machine, withSFTP bool) error {
 	return nil
 }
 
-// EnsureSFTP 在已有 SSH 连接上初始化 SFTP（可重复调用）。
+// EnsureSFTP 在已有 SSH 连接上初始化 SFTP（可重复调用，并发安全）。
 func (rm *RemoteMachine) EnsureSFTP() error {
-	if rm == nil || !rm.IsConnected() {
-		if rm != nil {
-			rm.SFTPClient = nil
-		}
+	if rm == nil {
+		return fmt.Errorf("SSH客户端未连接")
+	}
+	rm.sftpMu.Lock()
+	defer rm.sftpMu.Unlock()
+	if !rm.IsConnected() {
+		rm.SFTPClient = nil
 		return fmt.Errorf("SSH客户端未连接")
 	}
 	if rm.SFTPClient != nil {
@@ -415,7 +419,12 @@ func (rm *RemoteMachine) EnsureSFTP() error {
 
 // SetSFTPClient 注入已打开的 SFTP 客户端（如 sudo 提权通道）
 func (rm *RemoteMachine) SetSFTPClient(c *sftp.Client) {
+	if rm == nil {
+		return
+	}
+	rm.sftpMu.Lock()
 	rm.SFTPClient = c
+	rm.sftpMu.Unlock()
 }
 
 // Close 关闭连接
@@ -426,10 +435,12 @@ func (rm *RemoteMachine) Close() error {
 	rm.alive.Store(false)
 	rm.stopKeepalive()
 	var err error
+	rm.sftpMu.Lock()
 	if rm.SFTPClient != nil {
 		err = rm.SFTPClient.Close()
 		rm.SFTPClient = nil
 	}
+	rm.sftpMu.Unlock()
 	if rm.SSHClient != nil {
 		if closeErr := rm.SSHClient.Close(); closeErr != nil && err == nil {
 			err = closeErr
