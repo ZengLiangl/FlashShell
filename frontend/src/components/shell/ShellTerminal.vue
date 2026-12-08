@@ -1101,15 +1101,25 @@ export default {
       if (!shellUseWebgl || !terminal) return
       try {
         const { WebglAddon } = await import('xterm-addon-webgl')
-        if (!shellUseWebgl || term.value !== terminal) return
+        if (
+          !shellUseWebgl ||
+          term.value !== terminal ||
+          !terminal.element ||
+          !terminal.element.isConnected ||
+          terminal.element.clientWidth <= 0 ||
+          terminal.element.clientHeight <= 0
+        ) {
+          return
+        }
         const addon = new WebglAddon()
         addon.onContextLoss?.(() => {
+          if (webglAddon !== addon) return
+          webglAddon = null
           try {
             addon.dispose()
           } catch {
             // ignore
           }
-          if (webglAddon === addon) webglAddon = null
         })
         terminal.loadAddon(addon)
         webglAddon = addon
@@ -1283,8 +1293,10 @@ export default {
       teardownObservers()
       inputListener?.dispose?.()
       inputListener = null
-      disposeWebglAddon()
       if (term.value) {
+        // 先清空 webglAddon 引用，由 term.value.dispose() 统一取消 rAF 并销毁所有 addon，
+        // 避免提前 disposeWebglAddon() 清空 _renderer.value 导致在途 _innerRefresh 报空指针
+        webglAddon = null
         unbindAsciiInputListeners(term.value)
         notifyShellTerminalBlur()
         const host = term.value._flashdockCopyHost
@@ -1293,6 +1305,8 @@ export default {
         term.value.dispose()
         term.value = null
         fitAddon.value = null
+      } else {
+        disposeWebglAddon()
       }
       initialized = false
       sizeReady.value = false

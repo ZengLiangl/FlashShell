@@ -2157,6 +2157,8 @@ export default {
       toggleBroadcastTarget,
       setSplitSessions,
       toggleSplitSession,
+      reorderTabs,
+      updateTabLastCwd,
     };
   },
 };
