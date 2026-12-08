@@ -1742,6 +1742,30 @@ export default {
     let offThemeChanged = null
     let offSystemSettingsChanged = null
 
+    const onDisconnectedEnterKey = (e) => {
+      if (e.key !== 'Enter' || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+      if (!props.active || !props.viewVisible) return
+      if (props.connected || props.connecting || props.reconnecting) return
+      const target = e.target
+      if (target && target instanceof HTMLElement) {
+        // xterm 自身已聚焦时交由 terminal.onData('\r') 触发，避免重复 emit
+        if (target.classList.contains('xterm-helper-textarea')) return
+        const tag = target.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return
+        }
+        if (target.closest?.('.el-dialog, .el-message-box, .el-drawer, .el-popper')) {
+          return
+        }
+        if (tag === 'BUTTON' || target.closest?.('button')) {
+          return
+        }
+      }
+      if (document.querySelector('.el-overlay-dialog, .el-overlay-message-box')) return
+      e.preventDefault()
+      emit('reconnect', props.machineName)
+    }
+
     onMounted(() => {
       ensureShellAsciiInputListeners()
       setShellOutputSessionActive(props.machineName, props.active)
@@ -1752,6 +1776,7 @@ export default {
       offSystemSettingsChanged = EventsOn('system-settings:changed', onSystemSettingsChanged)
       window.addEventListener('click', hideContextMenu)
       window.addEventListener('blur', hideContextMenu)
+      window.addEventListener('keydown', onDisconnectedEnterKey)
     })
 
     onUnmounted(() => {
@@ -1761,6 +1786,7 @@ export default {
       offSystemSettingsChanged?.()
       window.removeEventListener('click', hideContextMenu)
       window.removeEventListener('blur', hideContextMenu)
+      window.removeEventListener('keydown', onDisconnectedEnterKey)
       window.removeEventListener('resize', scheduleFit)
       destroyTerminal()
     })
