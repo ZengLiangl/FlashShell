@@ -1748,21 +1748,22 @@ export default {
       if (props.connected || props.connecting || props.reconnecting) return
       const target = e.target
       if (target && target instanceof HTMLElement) {
-        // xterm 自身已聚焦时交由 terminal.onData('\r') 触发，避免重复 emit
-        if (target.classList.contains('xterm-helper-textarea')) return
-        const tag = target.tagName
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
-          return
-        }
-        if (target.closest?.('.el-dialog, .el-message-box, .el-drawer, .el-popper')) {
-          return
-        }
-        if (tag === 'BUTTON' || target.closest?.('button')) {
-          return
+        const isXtermTextarea = target.classList.contains('xterm-helper-textarea')
+        if (!isXtermTextarea) {
+          const tag = target.tagName
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+            return
+          }
+          if (target.closest?.('.el-dialog, .el-message-box, .el-drawer, .el-popper, .transfer-popover, .command-palette')) {
+            return
+          }
         }
       }
       if (document.querySelector('.el-overlay-dialog, .el-overlay-message-box')) return
+      // capture 阶段拦截并阻止继续冒泡：即使焦点停留在左侧 AppRail 按钮或顶栏上，
+      // 按 Enter 也会直接重连，且不会再次触发 AppRail/重新连接按钮的默认点击或重复 onData
       e.preventDefault()
+      e.stopPropagation()
       emit('reconnect', props.machineName)
     }
 
@@ -1776,7 +1777,7 @@ export default {
       offSystemSettingsChanged = EventsOn('system-settings:changed', onSystemSettingsChanged)
       window.addEventListener('click', hideContextMenu)
       window.addEventListener('blur', hideContextMenu)
-      window.addEventListener('keydown', onDisconnectedEnterKey)
+      window.addEventListener('keydown', onDisconnectedEnterKey, true)
     })
 
     onUnmounted(() => {
@@ -1786,7 +1787,7 @@ export default {
       offSystemSettingsChanged?.()
       window.removeEventListener('click', hideContextMenu)
       window.removeEventListener('blur', hideContextMenu)
-      window.removeEventListener('keydown', onDisconnectedEnterKey)
+      window.removeEventListener('keydown', onDisconnectedEnterKey, true)
       window.removeEventListener('resize', scheduleFit)
       destroyTerminal()
     })
