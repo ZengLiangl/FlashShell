@@ -239,7 +239,6 @@ import { AppBrand, AppIconBtn } from '../ui'
 import AppSegmented from '../ui/AppSegmented.vue'
 import { ElMessageBox } from 'element-plus'
 import { isWindowsPlatform } from '../../utils/platform'
-import { cwdBasename } from '../../utils/shellTerminalUx'
 import { onChromeTitleDblActivate, onChromeTitlePointerDown } from '../../utils/windowChrome'
 
 const MAX_SPLIT = 4
@@ -568,17 +567,13 @@ export default {
     }
 
     const tabDisplayLabel = (session) => {
-      const base =
+      // 标签栏保持干净，仅展示机器名/标签名（不拼 @IP 或 :目录名；lastCwd 仍由后台保留供 SFTP 跟随和恢复使用）
+      return (
         session?.tabLabel
         || (session?.kind === 'local' || isLocalSession(session?.machineName)
           ? localTabLabel(session.machineName)
           : (session?.configName || session?.machineName))
-      const cwdBase = cwdBasename(session?.lastCwd)
-      // 动态标题：有 cwd 时追加目录名；不拼接 @IP，直接展示标签名
-      if (cwdBase) {
-        return `${base}:${cwdBase}`
-      }
-      return base
+      )
     }
 
     const tabLabel = (session) => {

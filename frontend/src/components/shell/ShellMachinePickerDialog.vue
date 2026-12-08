@@ -249,7 +249,7 @@
 </template>
 
 <script>
-import { computed, ref, watch, nextTick, onMounted } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { Monitor, Plus, Search, Clock, List, Setting } from '@element-plus/icons-vue'
 import * as App from '../../../wailsjs/go/app/App'
 import {
@@ -652,6 +652,12 @@ export default {
     }
 
     const onSearchKeydown = (e) => {
+      if (e.key === 'Escape' && !e.isComposing) {
+        e.preventDefault()
+        e.stopPropagation()
+        visibleProxy.value = false
+        return
+      }
       if (e.key === 'ArrowDown') {
         e.preventDefault()
         moveSel(1)
@@ -667,6 +673,28 @@ export default {
         applySelected()
       }
     }
+
+    const onDialogKeydown = (e) => {
+      if (!visibleProxy.value) return
+      if (e.key !== 'Escape' || e.isComposing) return
+      // 若有嵌套 MessageBox/子弹窗在上层，交由上层处理
+      if (document.querySelector('.el-overlay-message-box')) return
+      e.preventDefault()
+      e.stopPropagation()
+      visibleProxy.value = false
+    }
+
+    watch(visibleProxy, (open) => {
+      if (open) {
+        window.addEventListener('keydown', onDialogKeydown, true)
+      } else {
+        window.removeEventListener('keydown', onDialogKeydown, true)
+      }
+    }, { immediate: true })
+
+    onUnmounted(() => {
+      window.removeEventListener('keydown', onDialogKeydown, true)
+    })
 
     const onAddLocal = () => {
       emit('add-local')

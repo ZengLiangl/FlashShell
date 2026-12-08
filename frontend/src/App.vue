@@ -1311,9 +1311,16 @@ export default {
         return;
       }
 
-      // 普通表单输入中不抢快捷键；xterm 隐藏 textarea 除外
-      // 快捷键录制按钮也要放行，否则捕获阶段会把按键吃掉
-      if (isFormFieldTarget(e.target) || isShortcutCaptureTarget(e.target)) {
+      // 快捷键录制按钮必须放行，否则捕获阶段会把按键吃掉
+      if (isShortcutCaptureTarget(e.target)) {
+        return;
+      }
+
+      const inFormField = isFormFieldTarget(e.target);
+      const hasMod = e.ctrlKey || e.metaKey || e.altKey;
+      // 输入框内保留不带修饰键的输入以及原生的复制/粘贴/查找/清空等操作；
+      // 带 Ctrl/Cmd/Alt 的全局系统/窗口/标签快捷键照常生效
+      if (inFormField && !hasMod) {
         return;
       }
 
@@ -1325,8 +1332,8 @@ export default {
         e.stopPropagation();
       };
 
-      // 终端搜索 — 任务模式 / Shell 模式统一在此处理
-      if (matchesShortcut(e, sc.find)) {
+      // 终端搜索 — 输入框内保留给原生或表单搜索，不抢焦点
+      if (!inFormField && matchesShortcut(e, sc.find)) {
         take();
         if (activeView.value === 'shell') {
           shellWorkspaceRef.value?.openSearch?.();
@@ -1336,16 +1343,16 @@ export default {
         return;
       }
 
-      // Ctrl+C：终端内交给 shell（SIGINT / 选区复制由终端处理），不抢
-      if (matchesShortcut(e, sc.copy)) {
+      // Ctrl+C：输入框和终端内均不抢
+      if (!inFormField && matchesShortcut(e, sc.copy)) {
         if (inXterm) return;
         take();
         copySelectedText();
         return;
       }
 
-      // Ctrl+V：终端内交给 xterm 原生粘贴；Shell 其它焦点则写入当前会话
-      if (matchesShortcut(e, sc.paste)) {
+      // Ctrl+V：输入框和终端内均不抢
+      if (!inFormField && matchesShortcut(e, sc.paste)) {
         if (inXterm) return;
         if (activeView.value === 'shell') {
           take();
@@ -1354,7 +1361,7 @@ export default {
         return;
       }
 
-      if (matchesShortcut(e, sc.clearOutput)) {
+      if (!inFormField && matchesShortcut(e, sc.clearOutput)) {
         take();
         clearOutput();
         return;
@@ -1450,8 +1457,8 @@ export default {
         }
       }
 
-      // Shell 终端字号：Ctrl/⌘ + = / - / 0（固定，不占用可配置快捷键表）
-      if (activeView.value === 'shell' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+      // Shell 终端字号：Ctrl/⌘ + = / - / 0（固定，不占用可配置快捷键表；输入框内不抢）
+      if (!inFormField && activeView.value === 'shell' && (e.ctrlKey || e.metaKey) && !e.altKey) {
         const code = String(e.code || '');
         const key = String(e.key || '');
         let nextSize = null;
