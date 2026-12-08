@@ -44,16 +44,16 @@
   --app-content-narrow: 520px;
   --app-content-dialog: 560px;
 
-  /* Shell 底部 chrome：介于终端与纯白面板之间，减轻硬切 */
-  --shell-chrome-bg: #f3f5f9;
-  --shell-chrome-bg-2: #eceff4;
+  /* Shell 底部 chrome：护眼雾灰，去掉刺眼感并减轻与终端的硬切 */
+  --shell-chrome-bg: #dce0e7;
+  --shell-chrome-bg-2: #d2d7e0;
   --shell-chrome-fg: var(--app-text);
   --shell-chrome-muted: var(--app-text-muted);
-  --shell-chrome-border: color-mix(in srgb, var(--app-border) 72%, transparent);
-  --shell-chrome-divider: color-mix(in srgb, var(--app-border) 55%, transparent);
-  --shell-chrome-highlight: #ffffff;
+  --shell-chrome-border: color-mix(in srgb, var(--app-border) 80%, transparent);
+  --shell-chrome-divider: color-mix(in srgb, var(--app-border) 62%, transparent);
+  --shell-chrome-highlight: #e7eaef;
   --shell-chrome-hover: color-mix(in srgb, var(--app-text) 6%, var(--shell-chrome-bg));
-  --shell-chrome-tab-active-bg: #ffffff;
+  --shell-chrome-tab-active-bg: #e7eaef;
   --shell-chrome-tab-active-fg: var(--app-text);
 }
 
