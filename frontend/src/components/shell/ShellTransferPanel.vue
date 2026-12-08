@@ -122,23 +122,35 @@ export default {
     const records = ref([])
     const EVENT = 'shell:transfer'
 
+    const findVisibleTransferAnchor = () => {
+      const anchors = document.querySelectorAll('[data-transfer-anchor]')
+      for (const el of anchors) {
+        const rect = el.getBoundingClientRect()
+        if (rect.width > 0 && rect.height > 0) {
+          return rect
+        }
+      }
+      return null
+    }
+
     const updatePopoverPosition = () => {
       if (typeof window === 'undefined') return
-      const anchor = document.querySelector('[data-transfer-anchor]')
+      const rect = findVisibleTransferAnchor()
       const vw = window.innerWidth
       const vh = window.innerHeight
       const pad = 14
       const topSafe = 52 // 40px 顶栏 + 12px 呼吸间距，绝不遮挡顶部标签栏
-      if (!anchor) {
+      // 任务模式等非 Shell 视图下，Shell 底栏锚点处于 v-show 隐藏态（rect 为 0x0），
+      // 固定贴在右下角底部状态栏上方，避免误算到左上角遮挡侧边栏与任务标题
+      if (!rect) {
         popoverStyle.value = {
           right: '16px',
-          bottom: '56px',
-          maxHeight: `${Math.min(380, Math.max(180, vh - topSafe - 72))}px`,
+          bottom: '52px',
+          maxHeight: `${Math.min(380, Math.max(180, vh - topSafe - 68))}px`,
           transformOrigin: 'bottom right',
         }
         return
       }
-      const rect = anchor.getBoundingClientRect()
       const width = Math.min(POPOVER_WIDTH, vw - pad * 2)
       const centeredLeft = rect.left + rect.width / 2 - width / 2
       const left = Math.max(pad, Math.min(centeredLeft, vw - width - pad))
