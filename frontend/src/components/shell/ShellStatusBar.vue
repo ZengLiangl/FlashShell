@@ -125,16 +125,15 @@ export default {
     0 8px 24px -8px color-mix(in oklch, #000 22%, transparent);
   color: var(--fg, var(--app-text));
   opacity: 0.84;
+  /* 只保留材质/颜色过渡：悬浮不再改变位置、尺寸与阴影，避免“浮起/放大”的观感 */
   transition:
     opacity 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
-    transform 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
     background-color 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
     border-color 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
     box-shadow 180ms var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.shell-floating-dock:hover,
-.shell-floating-dock:focus-within,
+/* 仅“有传输进行中 / 搜索打开 / 广播或排版中”时提亮，悬浮与聚焦保持静止 */
 .shell-floating-dock.is-engaged {
   opacity: 1;
   background: var(--surface, var(--app-panel-bg));
@@ -142,10 +141,6 @@ export default {
   box-shadow:
     0 1px 0 var(--material-sheen, transparent) inset,
     0 10px 28px -8px color-mix(in oklch, #000 28%, transparent);
-}
-
-.shell-floating-dock:hover {
-  transform: translateY(-1px);
 }
 
 .dock-session-pill {
