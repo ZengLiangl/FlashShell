@@ -1115,17 +1115,85 @@ export default {
         addon.onContextLoss?.(() => {
           if (webglAddon !== addon) return
           webglAddon = null
-          try {
-            addon.dispose()
-          } catch {
-            // ignore
-          }
+          // 上下文丢失回调可能正处在渲染帧内：延后一拍再销毁，避免在途刷新读到已换掉的渲染器
+          setTimeout(() => {
+            try {
+              addon.dispose()
+            } catch {
+              // ignore
+            }
+          }, 0)
         })
         terminal.loadAddon(addon)
         webglAddon = addon
       } catch (err) {
         console.warn('[shell] WebGL 渲染不可用，已回退 canvas:', err)
         disposeWebglAddon()
+      }
+    }
+
+    /** 渲染器已销毁且从未读到过有效尺寸时的兜底值：形状与 xterm 的 IRenderDimensions 一致，全是 0 */
+    const EMPTY_RENDER_DIMENSIONS = Object.freeze({
+      css: {
+        cell: Object.freeze({ width: 0, height: 0 }),
+        canvas: Object.freeze({ width: 0, height: 0 }),
+      },
+      device: {
+        cell: Object.freeze({ width: 0, height: 0 }),
+        canvas: Object.freeze({ width: 0, height: 0 }),
+      },
+    })
+
+    /**
+     * xterm 5.3 的 RenderService.dimensions 是无守卫的 getter（this._renderer.value.dimensions），
+     * 而 Viewport 的 _innerRefresh 是 requestAnimationFrame 回调：标签切走时 hibernate 会立刻
+     * dispose 终端并清空 _renderer.value，尚未执行的那一帧就会抛
+     * "undefined is not an object (evaluating 'this._renderer.value.dimensions')"。
+     * 这里在实例上加一层兜底：销毁后返回最后一次有效尺寸（此刻终端已不再绘制，尺寸仅供计算滚动条）。
+     */
+    const installRendererDimensionsGuard = (terminal) => {
+      try {
+        const renderService = terminal?._core?._renderService
+        if (!renderService || renderService.__flashdockDimsGuard) return
+        const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(renderService) || {}, 'dimensions')
+        if (!desc || typeof desc.get !== 'function') return
+        let lastValid = null
+        Object.defineProperty(renderService, 'dimensions', {
+          configurable: true,
+          enumerable: false,
+          get() {
+            try {
+              const dims = desc.get.call(this)
+              if (dims) lastValid = dims
+              return dims || lastValid || EMPTY_RENDER_DIMENSIONS
+            } catch {
+              return lastValid || EMPTY_RENDER_DIMENSIONS
+            }
+          },
+        })
+        renderService.__flashdockDimsGuard = true
+      } catch {
+        // 拿不到私有实现时不影响终端正常使用
+      }
+    }
+
+    /** 销毁前取消 xterm 内部已排队但还没执行的那一帧刷新 / 滚动同步，避免落在已销毁的渲染器上 */
+    const cancelPendingRenderFrames = (terminal) => {
+      try {
+        const core = terminal?._core
+        if (!core) return
+        const viewportFrame = core.viewport?._refreshAnimationFrame
+        if (viewportFrame != null) {
+          cancelAnimationFrame(viewportFrame)
+          core.viewport._refreshAnimationFrame = null
+        }
+        const debounceFrame = core._renderService?._renderDebouncer?._animationFrame
+        if (debounceFrame != null) {
+          cancelAnimationFrame(debounceFrame)
+          core._renderService._renderDebouncer._animationFrame = undefined
+        }
+      } catch {
+        // 私有字段缺失时忽略
       }
     }
 
@@ -1196,6 +1264,7 @@ export default {
       const fit = new FitAddon()
       terminal.loadAddon(fit)
       terminal.open(terminalRef.value)
+      installRendererDimensionsGuard(terminal)
       bindTerminalSelectionHit(terminal)
       term.value = terminal
       fitAddon.value = fit
@@ -1302,6 +1371,8 @@ export default {
         const host = term.value._flashdockCopyHost
         const handler = term.value._flashdockCopyHandler
         if (host && handler) host.removeEventListener('copy', handler, true)
+        // 先撤掉已排队、尚未执行的那一帧刷新，再销毁渲染器
+        cancelPendingRenderFrames(term.value)
         term.value.dispose()
         term.value = null
         fitAddon.value = null
