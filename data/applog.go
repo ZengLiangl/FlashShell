@@ -20,6 +20,10 @@ const (
 	AppLogFileSuffix = ".log"
 	// AppCrashLogFileName 独立闪退/崩溃日志文件名（位于 logs/ 下，不混入 heartbeat）
 	AppCrashLogFileName = "crash.log"
+	// AppCrashLogRotatedPrefix 跨天轮转后的崩溃日志前缀：crash-YYYY-MM-DD.log
+	AppCrashLogRotatedPrefix = "crash-"
+	// AppCrashLogRetentionDays 轮转后的崩溃日志保留天数（比心跳日志长，便于回溯闪退）
+	AppCrashLogRetentionDays = 30
 	// AppLogRetentionDays 自动清理保留天数
 	AppLogRetentionDays = 5
 	appLogHeartbeatEvery = 30 * time.Second
@@ -30,10 +34,12 @@ const (
 var (
 	appLogMu          sync.Mutex
 	appLogFile        *os.File
+	appLogDir         string
 	appLogPath        string
 	appLogWriter      io.Writer
 	appCrashLogFile   *os.File
 	appCrashLogPath   string
+	appCrashLogDay    string
 	appCrashLogWriter io.Writer
 	origStdout        *os.File
 	origStderr        *os.File
@@ -100,6 +106,79 @@ func CurrentCrashLogPath() string {
 	return appCrashLogPath
 }
 
+// openCrashLogLocked 打开当天的独立崩溃日志；跨天时先把旧的 crash.log 归档为 crash-YYYY-MM-DD.log。
+// 越界日期（进程启动时遗留的旧文件）按文件修改日期推断归属日。调用方必须持有 appLogMu。
+func openCrashLogLocked(dir string, now time.Time) (*os.File, error) {
+	today := now.Format("2006-01-02")
+	if appCrashLogFile != nil {
+		if appCrashLogDay == today {
+			return appCrashLogFile, nil
+		}
+		// 跨天：先摘掉运行时崩溃写入端，再关闭并归档旧文件
+		_ = debug.SetCrashOutput(nil, debug.CrashOptions{})
+		_ = appCrashLogFile.Close()
+		appCrashLogFile = nil
+		appCrashLogWriter = nil
+		appCrashLogPath = ""
+		rotateCrashLogLocked(dir, appCrashLogDay, today)
+		appCrashLogDay = ""
+	} else if appCrashLogDay == "" {
+		rotateCrashLogLocked(dir, "", today)
+	}
+
+	path := filepath.Join(dir, AppCrashLogFileName)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	if err != nil {
+		return nil, err
+	}
+	appCrashLogFile = f
+	appCrashLogPath = path
+	appCrashLogWriter = &lockedWriter{w: f}
+	appCrashLogDay = today
+	// 每次打开都留一条分隔行，便于区分同一天内的多次启动
+	_, _ = fmt.Fprintf(f, "======== crash log %s pid=%d ========\n", now.Format("2006-01-02 15:04:05"), os.Getpid())
+	_ = f.Sync()
+	// 运行时 fatal / 未捕获 goroutine panic 写入独立 crash.log（不混入 heartbeat）
+	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
+	return f, nil
+}
+
+// rotateCrashLogLocked 把 crash.log 归档为 crash-YYYY-MM-DD.log；day 为空时用文件修改日期推断。
+// today 相同的文件不归档。调用方必须持有 appLogMu 且已关闭 appCrashLogFile。
+func rotateCrashLogLocked(dir, day, today string) {
+	path := filepath.Join(dir, AppCrashLogFileName)
+	info, err := os.Stat(path)
+	if err != nil || info.Size() == 0 {
+		// 没有文件或空文件：直接复用，无需归档
+		return
+	}
+	if day == "" {
+		day = info.ModTime().Format("2006-01-02")
+	}
+	if day == today {
+		return
+	}
+	target := filepath.Join(dir, AppCrashLogRotatedPrefix+day+AppLogFileSuffix)
+	if err := os.Rename(path, target); err == nil {
+		return
+	}
+	// 归档目标已存在（同一天归档过多次）：追加合并，避免丢日志
+	src, err := os.Open(path)
+	if err != nil {
+		return
+	}
+	defer src.Close()
+	dst, err := os.OpenFile(target, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	if err != nil {
+		return
+	}
+	defer dst.Close()
+	if _, err := io.Copy(dst, src); err != nil {
+		return
+	}
+	_ = os.Remove(path)
+}
+
 // InitAppLog 在配置目录 logs/ 下按天打开日志，将 stdout/stderr 镜像到文件，并清理过期文件。
 // 路径固定，不提供自定义；失败时不影响应用继续启动。
 func InitAppLog() (string, error) {
@@ -125,6 +204,7 @@ func InitAppLog() (string, error) {
 	}
 
 	_ = pruneOldAppLogs(dir, now, AppLogRetentionDays)
+	_ = pruneOldCrashLogs(dir, now, AppCrashLogRetentionDays)
 
 	fileWriter := &lockedWriter{w: f}
 	origStdout = os.Stdout
@@ -150,15 +230,10 @@ func InitAppLog() (string, error) {
 	appLogFile = f
 	appLogPath = path
 	appLogWriter = fileWriter
+	appLogDir = dir
 
-	crashPath := filepath.Join(dir, AppCrashLogFileName)
-	if cf, err := os.OpenFile(crashPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644); err == nil {
-		appCrashLogFile = cf
-		appCrashLogPath = crashPath
-		appCrashLogWriter = &lockedWriter{w: cf}
-		// 运行时 fatal / 未捕获 goroutine panic 写入独立 crash.log（不混入 heartbeat）
-		_ = debug.SetCrashOutput(cf, debug.CrashOptions{})
-	} else {
+	// 独立崩溃日志：跨天时先归档为 crash-YYYY-MM-DD.log，避免只增不减
+	if _, err := openCrashLogLocked(dir, now); err != nil {
 		// 降级：写入当天运行日志
 		_ = debug.SetCrashOutput(f, debug.CrashOptions{})
 	}
@@ -224,6 +299,7 @@ func CloseAppLog() {
 		appCrashLogFile = nil
 		appCrashLogWriter = nil
 		appCrashLogPath = ""
+		appCrashLogDay = ""
 	}
 	_ = appLogFile.Close()
 	appLogFile = nil
@@ -259,6 +335,11 @@ func AppLogf(format string, args ...interface{}) {
 // LogPanic 将 recover 到的 panic 与堆栈同时写入运行日志和独立 crash.log。
 func LogPanic(recovered interface{}) {
 	appLogMu.Lock()
+	now := time.Now()
+	if appLogDir != "" {
+		// 长时间不重启时也要跨天轮转 crash.log
+		_, _ = openCrashLogLocked(appLogDir, now)
+	}
 	w := appLogWriter
 	f := appLogFile
 	if w == nil && f != nil {
@@ -273,7 +354,7 @@ func LogPanic(recovered interface{}) {
 	if w == nil && cw == nil {
 		return
 	}
-	stamp := time.Now().Format("2006-01-02 15:04:05")
+	stamp := now.Format("2006-01-02 15:04:05")
 	entry := fmt.Sprintf("%s PANIC: %v\n%s\n", stamp, recovered, debug.Stack())
 	if cw != nil {
 		_, _ = io.WriteString(cw, entry)
@@ -302,6 +383,11 @@ func LogCrash(source, message, stack string) {
 	}
 
 	appLogMu.Lock()
+	now := time.Now()
+	if appLogDir != "" {
+		// 长时间不重启时也要跨天轮转 crash.log
+		_, _ = openCrashLogLocked(appLogDir, now)
+	}
 	w := appLogWriter
 	f := appLogFile
 	if w == nil && f != nil {
@@ -317,7 +403,7 @@ func LogCrash(source, message, stack string) {
 		return
 	}
 
-	stamp := time.Now().Format("2006-01-02 15:04:05")
+	stamp := now.Format("2006-01-02 15:04:05")
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s CRASH [%s] %s\n", stamp, source, message)
 	if stack != "" {
@@ -379,6 +465,45 @@ func parseAppLogFileDay(name string) (time.Time, bool) {
 		return time.Time{}, false
 	}
 	mid := strings.TrimSuffix(strings.TrimPrefix(name, AppLogFilePrefix), AppLogFileSuffix)
+	day, err := time.ParseInLocation("2006-01-02", mid, time.Local)
+	if err != nil {
+		return time.Time{}, false
+	}
+	return day, true
+}
+
+// pruneOldCrashLogs 清理超过保留天数的轮转崩溃日志（crash-YYYY-MM-DD.log），当前 crash.log 始终保留。
+func pruneOldCrashLogs(dir string, now time.Time, keepDays int) error {
+	if keepDays <= 0 {
+		return nil
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	oldestKeep := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).
+		AddDate(0, 0, -(keepDays - 1))
+	for _, ent := range entries {
+		if ent.IsDir() {
+			continue
+		}
+		name := ent.Name()
+		day, ok := parseCrashLogFileDay(name)
+		if !ok {
+			continue
+		}
+		if day.Before(oldestKeep) {
+			_ = os.Remove(filepath.Join(dir, name))
+		}
+	}
+	return nil
+}
+
+func parseCrashLogFileDay(name string) (time.Time, bool) {
+	if !strings.HasPrefix(name, AppCrashLogRotatedPrefix) || !strings.HasSuffix(name, AppLogFileSuffix) {
+		return time.Time{}, false
+	}
+	mid := strings.TrimSuffix(strings.TrimPrefix(name, AppCrashLogRotatedPrefix), AppLogFileSuffix)
 	day, err := time.ParseInLocation("2006-01-02", mid, time.Local)
 	if err != nil {
 		return time.Time{}, false

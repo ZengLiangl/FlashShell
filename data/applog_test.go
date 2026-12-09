@@ -143,14 +143,114 @@ func TestLogCrashWritesDedicatedAndDailyLog(t *testing.T) {
 	}
 }
 
+func TestInitAppLogRotatesStaleCrashLog(t *testing.T) {
+	dir := IsolateConfigHome(t)
+	t.Cleanup(func() {
+		CloseAppLog()
+		resetAppLogStateForTest()
+	})
+	logDir := filepath.Join(dir, AppLogDirName)
+	if err := os.MkdirAll(logDir, 0755); err != nil {
+		t.Fatalf("mkdir logs: %v", err)
+	}
+	yesterday := time.Now().AddDate(0, 0, -1)
+	crashPath := filepath.Join(logDir, AppCrashLogFileName)
+	if err := os.WriteFile(crashPath, []byte("2026-12-08 20:00:00 CRASH [window.error] stale\n"), 0644); err != nil {
+		t.Fatalf("write stale crash log: %v", err)
+	}
+	if err := os.Chtimes(crashPath, yesterday, yesterday); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+
+	if _, err := InitAppLog(); err != nil {
+		t.Fatalf("InitAppLog: %v", err)
+	}
+	CloseAppLog()
+
+	rotated := filepath.Join(logDir, AppCrashLogRotatedPrefix+yesterday.Format("2006-01-02")+AppLogFileSuffix)
+	body, err := os.ReadFile(rotated)
+	if err != nil {
+		t.Fatalf("expected rotated crash log %s: %v", rotated, err)
+	}
+	if !strings.Contains(string(body), "CRASH [window.error] stale") {
+		t.Fatalf("rotated log missing stale entry: %s", body)
+	}
+
+	cur, err := os.ReadFile(crashPath)
+	if err != nil {
+		t.Fatalf("read crash.log: %v", err)
+	}
+	if strings.Contains(string(cur), "CRASH [window.error] stale") {
+		t.Fatalf("stale crash entries not rotated out: %s", cur)
+	}
+	if !strings.Contains(string(cur), "crash log") {
+		t.Fatalf("missing crash.log session header: %s", cur)
+	}
+}
+
+func TestRotateCrashLogLocked(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, AppCrashLogFileName)
+	if err := os.WriteFile(path, []byte("entry\n"), 0644); err != nil {
+		t.Fatalf("write crash.log: %v", err)
+	}
+	// 同一天不归档
+	rotateCrashLogLocked(dir, "2026-12-09", "2026-12-09")
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("same-day rotate should keep crash.log: %v", err)
+	}
+	// 跨天归档
+	rotateCrashLogLocked(dir, "2026-12-08", "2026-12-09")
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("expected crash.log rotated away, err=%v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, AppCrashLogRotatedPrefix+"2026-12-08"+AppLogFileSuffix))
+	if err != nil {
+		t.Fatalf("read rotated log: %v", err)
+	}
+	if !strings.Contains(string(data), "entry") {
+		t.Fatalf("rotated content lost: %s", data)
+	}
+}
+
+func TestPruneOldCrashLogs(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 12, 9, 12, 0, 0, 0, time.Local)
+	write := func(name string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte("x\n"), 0644); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+		return p
+	}
+	oldPath := write(AppCrashLogRotatedPrefix + now.AddDate(0, 0, -AppCrashLogRetentionDays-1).Format("2006-01-02") + AppLogFileSuffix)
+	keepPath := write(AppCrashLogRotatedPrefix + now.AddDate(0, 0, -1).Format("2006-01-02") + AppLogFileSuffix)
+	currentPath := write(AppCrashLogFileName)
+
+	if err := pruneOldCrashLogs(dir, now, AppCrashLogRetentionDays); err != nil {
+		t.Fatalf("pruneOldCrashLogs: %v", err)
+	}
+	if _, err := os.Stat(oldPath); !os.IsNotExist(err) {
+		t.Fatalf("expected old crash log pruned, err=%v", err)
+	}
+	if _, err := os.Stat(keepPath); err != nil {
+		t.Fatalf("expected recent crash log kept: %v", err)
+	}
+	if _, err := os.Stat(currentPath); err != nil {
+		t.Fatalf("current crash.log must never be pruned: %v", err)
+	}
+}
+
 func resetAppLogStateForTest() {
 	appLogMu.Lock()
 	defer appLogMu.Unlock()
 	appLogFile = nil
+	appLogDir = ""
 	appLogPath = ""
 	appLogWriter = nil
 	appCrashLogFile = nil
 	appCrashLogPath = ""
+	appCrashLogDay = ""
 	appCrashLogWriter = nil
 	origStdout = nil
 	origStderr = nil
