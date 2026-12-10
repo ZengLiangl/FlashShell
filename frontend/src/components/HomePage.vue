@@ -129,6 +129,7 @@
         layout="grid"
         variant="cards"
         show-context-menu
+        show-edit
         empty-text="无匹配机器"
         @connect="onConnectMachine"
         @focus-session="(id) => $emit('focus-session', id)"
@@ -157,6 +158,7 @@
         variant="cards"
         flat
         show-context-menu
+        show-edit
         empty-text="无匹配机器"
         @connect="onConnectMachine"
         @focus-session="(id) => $emit('focus-session', id)"
@@ -192,6 +194,7 @@
         layout="grid"
         variant="cards"
         show-context-menu
+        show-edit
         empty-text="无匹配机器"
         @connect="onConnectMachine"
         @focus-session="(id) => $emit('focus-session', id)"

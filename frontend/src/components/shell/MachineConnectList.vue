@@ -50,8 +50,8 @@
             }"
             role="option"
             tabindex="0"
-            @click="onConnect(machine)"
-            @keydown.enter.prevent="onConnect(machine)"
+            @click="onConnectDefault(machine)"
+            @keydown.enter.prevent="onConnectDefault(machine)"
             @contextmenu.prevent="onItemContextMenu($event, machine)"
           >
             <div class="ml-machine-icon" aria-hidden="true">
@@ -73,6 +73,9 @@
               </div>
             </div>
             <div class="ml-side" :class="{ 'ml-side--meta': variant === 'cards' }" @click.stop>
+              <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
+                <el-icon :size="14"><Setting /></el-icon>
+              </button>
               <template v-if="variant === 'cards'">
                 <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge is-live">
                   <span class="ml-card-badge-dot" aria-hidden="true" />{{ sessionCount(machine.name) }} 会话
@@ -84,9 +87,6 @@
                   <el-icon :size="13"><Right /></el-icon>
                 </span>
               </template>
-              <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
-                <el-icon :size="14"><Setting /></el-icon>
-              </button>
             </div>
           </li>
         </ul>
@@ -94,7 +94,7 @@
       <div
         v-else
         class="fd-collapse-grid"
-        :class="{ 'is-open': isGroupExpanded(group.name) }"
+        :class="{ 'is-open': isGroupExpanded(group.name), 'is-instant': instantToggle(group.machines) }"
         :inert="!isGroupExpanded(group.name) || undefined"
       >
         <div class="fd-collapse-inner">
@@ -104,7 +104,7 @@
             role="listbox"
           >
             <li
-              v-for="machine in group.machines"
+              v-for="machine in visibleGroupMachines(group.name, group.machines)"
               :key="machine.id || machine.name"
               class="ml-item"
               :class="{
@@ -114,8 +114,8 @@
               }"
               role="option"
               :tabindex="isGroupExpanded(group.name) ? 0 : -1"
-              @click="onConnect(machine)"
-              @keydown.enter.prevent="onConnect(machine)"
+              @click="onConnectDefault(machine)"
+              @keydown.enter.prevent="onConnectDefault(machine)"
               @contextmenu.prevent="onItemContextMenu($event, machine)"
             >
               <div class="ml-machine-icon" aria-hidden="true">
@@ -137,6 +137,9 @@
                 </div>
               </div>
               <div class="ml-side" :class="{ 'ml-side--meta': variant === 'cards' }" @click.stop>
+                <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
+                  <el-icon :size="14"><Setting /></el-icon>
+                </button>
                 <template v-if="variant === 'cards'">
                   <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge is-live">
                     <span class="ml-card-badge-dot" aria-hidden="true" />{{ sessionCount(machine.name) }} 会话
@@ -148,9 +151,6 @@
                     <el-icon :size="13"><Right /></el-icon>
                   </span>
                 </template>
-                <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
-                  <el-icon :size="14"><Setting /></el-icon>
-                </button>
               </div>
             </li>
           </ul>
@@ -181,8 +181,8 @@
           }"
           role="option"
           tabindex="0"
-          @click="onConnect(machine)"
-          @keydown.enter.prevent="onConnect(machine)"
+          @click="onConnectDefault(machine)"
+          @keydown.enter.prevent="onConnectDefault(machine)"
           @contextmenu.prevent="onItemContextMenu($event, machine)"
         >
           <div class="ml-machine-icon" aria-hidden="true">
@@ -204,6 +204,9 @@
             </div>
           </div>
           <div class="ml-side" :class="{ 'ml-side--meta': variant === 'cards' }" @click.stop>
+            <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
+              <el-icon :size="14"><Setting /></el-icon>
+            </button>
             <template v-if="variant === 'cards'">
               <span v-if="sessionCount(machine.name) > 0" class="ml-card-badge is-live">
                 <span class="ml-card-badge-dot" aria-hidden="true" />{{ sessionCount(machine.name) }} 会话
@@ -215,9 +218,6 @@
                 <el-icon :size="13"><Right /></el-icon>
               </span>
             </template>
-            <button v-if="showEdit" type="button" class="ml-icon-btn" title="编辑配置" @click="$emit('edit-machine', machine)">
-              <el-icon :size="14"><Setting /></el-icon>
-            </button>
           </div>
         </li>
       </ul>
@@ -309,9 +309,14 @@ export default {
 
     const toggleGroup = (name) => {
       if (isGroupExpanded(name)) {
+        reveal.pending[name] = false
         expandedGroups.value = expandedGroups.value.filter((g) => g !== name)
-      } else {
-        expandedGroups.value = [...expandedGroups.value, name]
+        return
+      }
+      expandedGroups.value = [...expandedGroups.value, name]
+      const group = customGroups.value.find((g) => g.name === name)
+      if (instantToggle(group?.machines)) {
+        startReveal(name, (group?.machines || []).length)
       }
     }
 
@@ -321,7 +326,14 @@ export default {
         if (!props.autoExpandOnFilter) return
         if (String(kw || '').trim()) {
           expandedGroups.value = customGroups.value.map((g) => g.name)
+          // 搜索自动展开的分组同样分批渲染，避免一输入关键词就整屏挂载
+          customGroups.value.forEach((g) => {
+            if (instantToggle(g.machines)) startReveal(g.name, g.machines.length)
+          })
         } else {
+          customGroups.value.forEach((g) => {
+            reveal.pending[g.name] = false
+          })
           expandedGroups.value = []
         }
       },
@@ -359,6 +371,49 @@ export default {
       isMachineConnecting(name, sessionPool.value)
     const machineTags = (machine) => normalizeMachineTags(machine?.tags)
     const hostIconText = (machine) => resolveHostIcon(machine).text
+
+    /** 机器数达到该阈值时分组用直接显隐代替高度动画（展开 30+ 张卡片逐帧重排会掉帧） */
+    const MACHINE_GROUP_INSTANT_AT = 16
+    const instantToggle = (list) => (list || []).length >= MACHINE_GROUP_INSTANT_AT
+
+    /** 大分组展开时逐帧分批渲染：每帧只挂载 REVEAL_STEP 台，避免一次挂 30+ 张卡片卡住主线程 */
+    const REVEAL_STEP = 12
+    const reveal = reactive({ counts: {}, pending: {} })
+
+    const visibleGroupMachines = (name, list) => {
+      const all = list || []
+      if (!reveal.pending[name]) return all
+      return all.slice(0, Math.min(reveal.counts[name] || 0, all.length))
+    }
+
+    const startReveal = (name, total) => {
+      reveal.counts[name] = Math.min(total, REVEAL_STEP)
+      reveal.pending[name] = true
+      const tick = () => {
+        if (!reveal.pending[name]) return
+        const next = (reveal.counts[name] || 0) + REVEAL_STEP
+        if (next >= total) {
+          reveal.counts[name] = total
+          // 一次性补齐后回归「直接渲染完整列表」，后续列表增长也不再被截断
+          reveal.pending[name] = false
+          return
+        }
+        reveal.counts[name] = next
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    }
+
+    /** 默认点击：该机器已有会话时聚焦已有会话，没有才新建连接；显式“新连接”走右键菜单 */
+    const onConnectDefault = (machine) => {
+      if (!machine || machineConnecting(machine.name)) return
+      const session = findFirstConnectedSession(machine.name, sessionPool.value)
+      if (session?.machineName) {
+        emit('focus-session', session.machineName)
+        return
+      }
+      emit('connect', machine.name)
+    }
 
     const onConnect = (machine) => {
       if (machineConnecting(machine.name)) return
@@ -425,6 +480,9 @@ export default {
       listPadStyle,
       onListScroll,
       onConnect,
+      onConnectDefault,
+      instantToggle,
+      visibleGroupMachines,
       onOpenWindow,
       onFocus,
       onItemContextMenu,

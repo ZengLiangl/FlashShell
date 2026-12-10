@@ -302,9 +302,12 @@
 }
 
 .ml-side-meta {
+  position: relative;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  min-width: 50px;
   flex-shrink: 0;
 }
 
@@ -313,12 +316,33 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
+  transition: opacity var(--motion-fast, 140ms) var(--ease-out, ease);
 }
 
+/* 操作按钮与时间共用同一块区域：默认显示时间占满右侧，不再为按钮预留空白列；
+   悬浮 / 聚焦时按钮覆盖出现，时间淡出 */
 .ml-side-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast, 140ms) var(--ease-out, ease);
+}
+
+.ml-item:hover .ml-side-actions,
+.ml-item:focus-within .ml-side-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ml-item:hover .ml-meta-text,
+.ml-item:focus-within .ml-meta-text {
+  opacity: 0;
 }
 
 .ml-meta-time {
@@ -346,12 +370,27 @@
   cursor: pointer;
   padding: 0;
   opacity: 0;
+  /* 未悬浮时不可点，避免点到看不见的按钮直接打开编辑面板 */
+  pointer-events: none;
+  transition:
+    opacity var(--motion-fast, 150ms) var(--ease-out, ease),
+    color var(--motion-fast, 150ms) var(--ease-out, ease),
+    background-color var(--motion-fast, 150ms) var(--ease-out, ease);
 }
 
 .ml-item:hover .ml-icon-btn,
 .ml-item:focus-within .ml-icon-btn,
 .ml-icon-btn:focus-visible {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* 触控设备没有 hover：常显、可点 */
+@media (hover: none) {
+  .ml-item .ml-icon-btn {
+    opacity: 0.75;
+    pointer-events: auto;
+  }
 }
 
 .ml-icon-btn:hover {
@@ -375,6 +414,19 @@
   flex-direction: column;
   gap: 0;
 }
+
+/* 分组内机器较多时跳过 grid-template-rows 高度动画：收起直接不布局，展开一次性显示，
+   避免几十张卡片在 ~200ms 里逐帧重排造成卡顿 */
+.ml-stack .fd-collapse-grid.is-instant {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: none;
+}
+
+.ml-stack .fd-collapse-grid.is-instant:not(.is-open) {
+  display: none;
+}
+
 
 .ml-group > .ml-list-scroll,
 .ml-group > .fd-collapse-grid > .fd-collapse-inner > .ml-list {
