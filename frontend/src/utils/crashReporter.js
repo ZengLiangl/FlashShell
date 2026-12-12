@@ -1,5 +1,15 @@
 const DEDUP_WINDOW_MS = 5000
 const MAX_REPORTS_PER_SESSION = 30
+const MAX_STACK_FRAMES = 24
+const OMITTED_STACK_MARKER = '[framework stack omitted]'
+
+// 只去掉明确的框架内部帧，保留 src / assets / wails 入口等业务定位信息。
+// 不用“包含 node_modules 就删”的粗粒度规则，避免误删打进依赖里的应用帧。
+const FRAMEWORK_STACK_PATTERNS = [
+  /node_modules\/\.vite\/deps\//i,
+  /\/@vite\/client(?::\d|\/|$)/i,
+  /\/wails\/runtime\.js(?::\d|$)/i,
+]
 
 const IGNORED_PATTERNS = [
   /ResizeObserver loop completed with undelivered notifications/i,
@@ -39,43 +49,70 @@ function safeStringify(value) {
   }
 }
 
+/** 保留 Error 首行、来源位置和应用栈；框架依赖帧只记一次省略标记，不丢弃完整错误。 */
+export function filterErrorStack(stack, maxFrames = MAX_STACK_FRAMES) {
+  const lines = String(stack || '').split(/\r?\n/)
+  const kept = []
+  let omitted = 0
+  for (const line of lines) {
+    const text = line.trim()
+    if (!text) continue
+    if (FRAMEWORK_STACK_PATTERNS.some((re) => re.test(text))) {
+      omitted += 1
+      continue
+    }
+    kept.push(line.trimEnd())
+  }
+  if (omitted > 0) kept.push(`${OMITTED_STACK_MARKER} (${omitted} frames)`)
+  if (kept.length > maxFrames) {
+    kept.splice(maxFrames, kept.length - maxFrames, '[additional stack omitted]')
+  }
+  return kept.join('\n')
+}
+
 export function createCrashReporter({ send, now = () => Date.now() } = {}) {
   const recent = new Map()
   let sentCount = 0
 
   return function report(source, err, extra = '') {
     if (sentCount >= MAX_REPORTS_PER_SESSION) return false
-    const { message, stack } = normalizeErrorPayload(err)
+    const { message, stack: rawStack } = normalizeErrorPayload(err)
     if (shouldIgnoreErrorMessage(message)) return false
 
     const src = String(source || 'frontend')
     const key = `${src}|${message}`
     const ts = now()
     const lastTs = recent.get(key)
-    if (lastTs !== undefined && ts - lastTs < DEDUP_WINDOW_MS) {
+    if (lastTs !== undefined && ts - lastTs >= 0 && ts - lastTs < DEDUP_WINDOW_MS) {
       return false
     }
-    recent.set(key, ts)
-    if (recent.size > 100) {
-      const oldestKey = recent.keys().next().value
-      recent.delete(oldestKey)
-    }
-    sentCount += 1
 
-    const fullStack = extra ? (stack ? `${extra}\n${stack}` : extra) : stack
+    const appStack = filterErrorStack(rawStack)
+    const context = String(extra || '').trim()
+    const fullStack = [context, appStack].filter(Boolean).join('\n')
     try {
       const fn =
         send ||
         (typeof window !== 'undefined' &&
           window?.go?.app?.App?.ReportFrontendError)
-      if (typeof fn === 'function') {
-        const res = fn(src, message, fullStack)
-        if (res && typeof res.catch === 'function') {
-          res.catch(() => {})
-        }
+      if (typeof fn !== 'function') return false
+      // 只有进入发送路径才占用限额并刷新去重窗口；失败不吞掉后续重试。
+      sentCount += 1
+      recent.set(key, ts)
+      if (recent.size > 100) {
+        const oldestKey = recent.keys().next().value
+        recent.delete(oldestKey)
+      }
+      const res = fn(src, message, fullStack)
+      if (res && typeof res.catch === 'function') {
+        res.catch(() => {})
       }
       return true
     } catch (_) {
+      // 同步失败时回滚本次状态，让下一个窗口仍可尝试上报。
+      sentCount = Math.max(0, sentCount - 1)
+      if (lastTs === undefined) recent.delete(key)
+      else recent.set(key, lastTs)
       return false
     }
   }
