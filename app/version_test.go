@@ -1,6 +1,36 @@
 package app
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"FlashDock/data"
+)
+
+// 日志分隔头依赖 data.AppVersion；两者不同步会让崩溃日志标错版本，必须一起改。
+func TestDataAppVersionMatchesAppVersion(t *testing.T) {
+	if data.AppVersion != Version {
+		t.Fatalf("data.AppVersion=%q 与 app.Version=%q 不一致", data.AppVersion, Version)
+	}
+}
+
+// wails.json 的 productVersion 决定安装包版本，必须与 app.Version 保持一致。
+func TestWailsProductVersionMatchesAppVersion(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "wails.json"))
+	if err != nil {
+		t.Fatalf("read wails.json: %v", err)
+	}
+	m := regexp.MustCompile(`"productVersion"\s*:\s*"([^"]+)"`).FindStringSubmatch(string(b))
+	if len(m) < 2 {
+		t.Fatalf("wails.json 缺少 productVersion: %s", string(b))
+	}
+	if got := strings.TrimSpace(m[1]); got != Version {
+		t.Fatalf("wails.json productVersion=%q 与 app.Version=%q 不一致", got, Version)
+	}
+}
 
 func TestCompareSemver(t *testing.T) {
 	cases := []struct {

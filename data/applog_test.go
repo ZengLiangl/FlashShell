@@ -70,6 +70,43 @@ func TestInitAppLogWritesAndPrunes(t *testing.T) {
 	}
 }
 
+func TestAppLogSessionHeadersIncludeVersionAndMode(t *testing.T) {
+	_ = IsolateConfigHome(t)
+	oldVersion, oldMode := AppVersion, AppRunMode
+	AppVersion, AppRunMode = "1.1.61", "dev"
+	t.Cleanup(func() {
+		AppVersion, AppRunMode = oldVersion, oldMode
+		CloseAppLog()
+		resetAppLogStateForTest()
+	})
+
+	path, err := InitAppLog()
+	if err != nil {
+		t.Fatalf("InitAppLog: %v", err)
+	}
+	crashPath := CurrentCrashLogPath()
+	CloseAppLog()
+
+	for _, p := range []string{path, crashPath} {
+		body, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatalf("read %s: %v", p, err)
+		}
+		if !strings.Contains(string(body), "version=1.1.61 mode=dev") {
+			t.Fatalf("missing version/mode in %s: %s", p, body)
+		}
+	}
+}
+
+func TestAppBuildDescriptionUsesSafeDefaults(t *testing.T) {
+	oldVersion, oldMode := AppVersion, AppRunMode
+	t.Cleanup(func() { AppVersion, AppRunMode = oldVersion, oldMode })
+	AppVersion, AppRunMode = " ", ""
+	if got := AppBuildDescription(); got != "version=unknown mode=production" {
+		t.Fatalf("unexpected build description: %q", got)
+	}
+}
+
 func TestParseAppLogFileDay(t *testing.T) {
 	day, ok := parseAppLogFileDay("flashshell-2026-08-19.log")
 	if !ok {

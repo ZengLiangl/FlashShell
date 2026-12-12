@@ -25,7 +25,7 @@ const (
 	// AppCrashLogRetentionDays 轮转后的崩溃日志保留天数（比心跳日志长，便于回溯闪退）
 	AppCrashLogRetentionDays = 30
 	// AppLogRetentionDays 自动清理保留天数
-	AppLogRetentionDays = 5
+	AppLogRetentionDays  = 5
 	appLogHeartbeatEvery = 30 * time.Second
 	maxCrashMessageBytes = 2048
 	maxCrashStackBytes   = 8192
@@ -135,8 +135,8 @@ func openCrashLogLocked(dir string, now time.Time) (*os.File, error) {
 	appCrashLogPath = path
 	appCrashLogWriter = &lockedWriter{w: f}
 	appCrashLogDay = today
-	// 每次打开都留一条分隔行，便于区分同一天内的多次启动
-	_, _ = fmt.Fprintf(f, "======== crash log %s pid=%d ========\n", now.Format("2006-01-02 15:04:05"), os.Getpid())
+	// 每次打开都留一条分隔行；版本和运行模式帮助区分生产错误与 wails dev 热更新中间态
+	_, _ = fmt.Fprintf(f, "======== crash log %s pid=%d %s ========\n", now.Format("2006-01-02 15:04:05"), os.Getpid(), AppBuildDescription())
 	_ = f.Sync()
 	// 运行时 fatal / 未捕获 goroutine panic 写入独立 crash.log（不混入 heartbeat）
 	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
@@ -239,7 +239,7 @@ func InitAppLog() (string, error) {
 	}
 
 	stamp := now.Format("2006-01-02 15:04:05")
-	_, _ = fmt.Fprintf(appLogWriter, "\n======== FlashShell 启动 %s pid=%d log=%s ========\n", stamp, os.Getpid(), path)
+	_, _ = fmt.Fprintf(appLogWriter, "\n======== FlashShell 启动 %s pid=%d %s log=%s ========\n", stamp, os.Getpid(), AppBuildDescription(), path)
 	_ = f.Sync()
 
 	heartbeatStop = make(chan struct{})

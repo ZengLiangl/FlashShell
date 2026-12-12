@@ -83,6 +83,11 @@ func main() {
 	}
 
 	// 运行日志固定在全局配置目录 logs/，按天滚动并清理过期文件
+	// wails dev 会设置 devserver；用该变量标记开发实例，生产包不受影响。
+	if strings.TrimSpace(os.Getenv("devserver")) != "" {
+		data.AppRunMode = "dev"
+	}
+	data.AppVersion = app.Version
 	if _, err := data.InitAppLog(); err != nil {
 		println("初始化运行日志失败:", err.Error())
 	}
