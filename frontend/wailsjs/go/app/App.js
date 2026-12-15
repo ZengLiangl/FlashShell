@@ -354,6 +354,18 @@ export function GetShellDiskList(arg1) {
   return window['go']['app']['App']['GetShellDiskList'](arg1);
 }
 
+export function GetShellDockerContainers(arg1) {
+  return window['go']['app']['App']['GetShellDockerContainers'](arg1);
+}
+
+export function GetShellDockerDiskUsage(arg1) {
+  return window['go']['app']['App']['GetShellDockerDiskUsage'](arg1);
+}
+
+export function GetShellDockerImages(arg1) {
+  return window['go']['app']['App']['GetShellDockerImages'](arg1);
+}
+
 export function GetShellDownloadDir() {
   return window['go']['app']['App']['GetShellDownloadDir']();
 }
@@ -620,6 +632,10 @@ export function OpenConfigEditor() {
 
 export function OpenConnectionManager() {
   return window['go']['app']['App']['OpenConnectionManager']();
+}
+
+export function OpenContainerTerminal(arg1, arg2) {
+  return window['go']['app']['App']['OpenContainerTerminal'](arg1, arg2);
 }
 
 export function OpenCurrentConfigWithEvent() {
@@ -958,6 +974,10 @@ export function ShellDirExists(arg1, arg2) {
   return window['go']['app']['App']['ShellDirExists'](arg1, arg2);
 }
 
+export function ShellDockerAction(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ShellDockerAction'](arg1, arg2, arg3);
+}
+
 export function ShowMainWindow() {
   return window['go']['app']['App']['ShowMainWindow']();
 }
@@ -968,6 +988,10 @@ export function SkipUpdateVersion(arg1) {
 
 export function StartAutoPortForwards() {
   return window['go']['app']['App']['StartAutoPortForwards']();
+}
+
+export function StartContainerLogs(arg1, arg2, arg3) {
+  return window['go']['app']['App']['StartContainerLogs'](arg1, arg2, arg3);
 }
 
 export function StartPortForward(arg1) {
@@ -1000,6 +1024,10 @@ export function StopAllSubProjects() {
 
 export function StopCommand(arg1, arg2, arg3) {
   return window['go']['app']['App']['StopCommand'](arg1, arg2, arg3);
+}
+
+export function StopContainerLogs(arg1) {
+  return window['go']['app']['App']['StopContainerLogs'](arg1);
 }
 
 export function StopPortForward(arg1) {

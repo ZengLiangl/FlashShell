@@ -62,8 +62,18 @@
             <el-icon><DArrowRight /></el-icon>
           </button>
         </div>
+        <ShellDockerPanel
+          v-show="dockerVisible"
+          class="shell-docker-area"
+          :machine-name="activeConfigName"
+          :connected="activeConnected"
+          :view-visible="dockerVisible"
+          @back="closeDockerView"
+          @terminal-opened="onDockerTerminal"
+        />
         <ShellTerminalTabs
           ref="tabsRef"
+          v-show="!dockerVisible"
           class="shell-tabs-area"
           :hide-app-chrome="hideAppChrome"
           :show-left-panel="showLeftPanel"
@@ -108,6 +118,7 @@
           @toggle-left-panel="toggleLeftPanel"
           @toggle-files="toggleFilePanel"
           @toggle-search="toggleSearch"
+          @toggle-docker="dockerVisible = !dockerVisible"
           @open-tunnels="tunnelDialogVisible = true"
           @change-view="(v) => $emit('change-view', v)"
           @select-project="(p) => $emit('select-project', p)"
@@ -306,6 +317,7 @@ import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { DArrowLeft, DArrowRight } from '@element-plus/icons-vue'
 import ShellMonitorPanel from '../components/shell/ShellMonitorPanel.vue'
+import ShellDockerPanel from '../components/shell/ShellDockerPanel.vue'
 import ShellTerminalTabs from '../components/shell/ShellTerminalTabs.vue'
 import ShellStatusBar from '../components/shell/ShellStatusBar.vue'
 import ShellConnectionHistory from '../components/shell/ShellConnectionHistory.vue'
@@ -335,6 +347,7 @@ export default {
     DArrowLeft,
     DArrowRight,
     ShellMonitorPanel,
+    ShellDockerPanel,
     ShellTerminalTabs,
     ShellStatusBar,
     ShellConnectionHistory,
@@ -387,6 +400,7 @@ export default {
     const filePanelExpanded = ref(false)
     const filePanelLayoutDragging = ref(false)
     const leftCollapsed = ref(false)
+    const dockerVisible = ref(false)
     /** 手动收起侧栏时，等内容裁完再卸载 */
     const TAB_SWITCH_MS = 230
     const LEFT_PANEL_WIDTH_TRANSITION_MS = 260
@@ -860,6 +874,19 @@ export default {
       await fitPromise
     }
 
+    const closeDockerView = () => {
+      dockerVisible.value = false
+      nextTick(() => {
+        tabsRef.value?.fitActive?.()
+      })
+    }
+
+    const onDockerTerminal = (sessionId) => {
+      // 切到新开的容器终端页签并退出 Docker 视图
+      dockerVisible.value = false
+      if (sessionId) emit('update:activeMachine', sessionId)
+    }
+
     const onHistoryConnect = async (name) => {
       emit('connect', name)
       await nextTick()
@@ -1229,6 +1256,9 @@ export default {
       activeConnected,
       showMonitorPanel,
       showLeftPanel,
+      dockerVisible,
+      closeDockerView,
+      onDockerTerminal,
       localFileSession,
       monitorSession,
       monitorMachineName,
@@ -1597,6 +1627,11 @@ export default {
 }
 
 .shell-tabs-area {
+  flex: 1;
+  min-height: 0;
+}
+
+.shell-docker-area {
   flex: 1;
   min-height: 0;
 }

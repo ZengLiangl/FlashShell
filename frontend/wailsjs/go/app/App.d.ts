@@ -184,6 +184,12 @@ export function GetSessionInfo():Promise<data.SessionState>;
 
 export function GetShellDiskList(arg1:string):Promise<define.ShellDiskList>;
 
+export function GetShellDockerContainers(arg1:string):Promise<define.ShellDockerContainers>;
+
+export function GetShellDockerDiskUsage(arg1:string):Promise<define.ShellDockerDiskUsage>;
+
+export function GetShellDockerImages(arg1:string):Promise<define.ShellDockerImages>;
+
 export function GetShellDownloadDir():Promise<string>;
 
 export function GetShellHistory():Promise<Array<define.ShellHistoryRecord>>;
@@ -317,6 +323,8 @@ export function OpenAbout():Promise<void>;
 export function OpenConfigEditor():Promise<void>;
 
 export function OpenConnectionManager():Promise<void>;
+
+export function OpenContainerTerminal(arg1:string,arg2:string):Promise<string>;
 
 export function OpenCurrentConfigWithEvent():Promise<void>;
 
@@ -486,11 +494,15 @@ export function ShellAsciiInputLeave():Promise<void>;
 
 export function ShellDirExists(arg1:string,arg2:string):Promise<boolean>;
 
+export function ShellDockerAction(arg1:string,arg2:string,arg3:string):Promise<void>;
+
 export function ShowMainWindow():Promise<void>;
 
 export function SkipUpdateVersion(arg1:string):Promise<void>;
 
 export function StartAutoPortForwards():Promise<void>;
+
+export function StartContainerLogs(arg1:string,arg2:string,arg3:define.ShellDockerLogOptions):Promise<string>;
 
 export function StartPortForward(arg1:string):Promise<void>;
 
@@ -507,6 +519,8 @@ export function StopAllCommands():Promise<void>;
 export function StopAllSubProjects():Promise<void>;
 
 export function StopCommand(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function StopContainerLogs(arg1:string):Promise<void>;
 
 export function StopPortForward(arg1:string):Promise<void>;
 

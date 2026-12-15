@@ -68,6 +68,20 @@
         <span v-if="draggingSplitPane" class="unsplit-hint">拖到此处移出分屏</span>
       </div>
       <div v-if="!hideAppChrome" class="tabs-bar-right">
+        <button
+          type="button"
+          class="docker-entry-btn"
+          title="Docker 管理"
+          aria-label="Docker 管理"
+          @click="$emit('toggle-docker')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.3 7 12 12l8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+          <span class="docker-entry-label">Docker</span>
+        </button>
         <ModeSwitcher
           v-if="hasProjects || hasTask"
           compact
@@ -90,6 +104,13 @@
       </div>
 
       <div v-if="hideAppChrome" class="tabs-bar-right shell-top-chrome-actions">
+        <AppIconBtn title="Docker 管理" aria-label="Docker 管理" @click="$emit('toggle-docker')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.3 7 12 12l8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </AppIconBtn>
         <AppIconBtn title="系统设置" aria-label="系统设置" @click="openSettings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
@@ -360,7 +381,7 @@ export default {
     'update:broadcast-enabled', 'update:broadcast-targets', 'update:split-session-ids', 'update:compose-enabled',
     'reorder-tabs',
     'change-view', 'select-project', 'focus-session',
-    'toggle-left-panel', 'toggle-files', 'toggle-search', 'open-tunnels',
+    'toggle-left-panel', 'toggle-files', 'toggle-search', 'open-tunnels', 'toggle-docker',
   ],
   setup(props, { emit, expose }) {
     const isWindows = isWindowsPlatform()
@@ -1241,6 +1262,30 @@ export default {
   align-items: center;
   flex-shrink: 0;
   gap: 2px;
+}
+
+.docker-entry-btn {
+  box-sizing: border-box;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  color: var(--app-text-muted, #909399);
+  cursor: pointer;
+  font-size: 12px;
+}
+.docker-entry-btn:hover {
+  background: color-mix(in srgb, var(--app-text-muted, #909399) 14%, transparent);
+  color: var(--app-text, #e5e7eb);
+}
+.docker-entry-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
 
 .tabs-chrome-sep {

@@ -62,6 +62,8 @@ type App struct {
 	winRestoreSaved        bool
 	chromeMaximised        bool
 	lastWinToggleAt        time.Time
+	dockerLogMu            sync.Mutex
+	dockerLogs             map[string]*dockerLogStream
 }
 
 // NewApp creates a new App application struct
@@ -87,6 +89,7 @@ func NewApp(sessionID string) *App {
 		tunnelMgr:       machine.NewTunnelManager(),
 		externalEdits:   newExternalEditStore(),
 		shellCwds:       make(map[string]string),
+		dockerLogs:      make(map[string]*dockerLogStream),
 	}
 	app.applyProxyFromConfig()
 	app.applySSHHandshakeFromConfig()
@@ -189,6 +192,7 @@ func (a *App) remoteConfigName(sessionID string) string {
 func (a *App) cleanupBeforeQuit() {
 	inputmethod.Leave()
 	a.StopAllSubProjects()
+	a.stopAllDockerLogs()
 	for _, session := range a.shellPool.ListSessions() {
 		_ = a.shellPool.Disconnect(session.MachineName, a.shellHandlerFor(session.MachineName))
 	}
