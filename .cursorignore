@@ -1,0 +1,113 @@
+# 多根工作区共用忽略：依赖、构建产物、缓存、大体积本地状态
+# Cursor 索引 / AI 上下文不需要这些路径
+
+# --- dependencies ---
+node_modules/
+**/node_modules/
+.pnpm-store/
+**/.pnpm-store/
+.yarn/
+.npm/
+bower_components/
+
+# --- VCS ---
+.git/
+**/.git/
+.svn/
+.hg/
+
+# --- build / generated ---
+dist/
+**/dist/
+**/dist-exe/
+build/bin/
+**/build/bin/
+out/
+.next/
+.nuxt/
+.turbo/
+.vite/
+**/.vite/
+.vitepress/dist/
+.vitepress/cache/
+*.tsbuildinfo
+frontend/release/
+**/release/
+
+# --- caches / coverage / temp ---
+.cache/
+**/.cache/
+coverage/
+**/coverage/
+.pytest_cache/
+**/__pycache__/
+*.py[cod]
+tmp/
+**/tmp/
+.storages/
+.sessions/
+**/.sessions/
+
+# --- native / archives / binaries ---
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.a
+*.dat
+*.zip
+*.tar.gz
+*.tgz
+*.dmg
+*.app
+*.dSYM/
+DerivedData/
+
+# --- IDE / OS ---
+.DS_Store
+Thumbs.db
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+xcuserdata/
+.swiftpm/
+
+# --- secrets / local env ---
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+
+# --- logs ---
+*.log
+pnpm-debug.log*
+npm-debug.log*
+yarn-error.log*
+
+# --- Go / JVM / Rust extras ---
+vendor/
+**/vendor/
+target/
+**/target/
+*.test
+*.out
+.go-cache/
+.gocache/
+
+# --- deepseek-harness / desktop local ---
+apps/desktop/.desktop-build/
+apps/desktop/*.p12
+.doc-typecheck-*/
+.node-next-types-*/
+.oxlint-contract-*/
+.humanize/
+.ace-tool/
+.playwright-mcp/
+.playwright-cli/
+.worktrees/
+
