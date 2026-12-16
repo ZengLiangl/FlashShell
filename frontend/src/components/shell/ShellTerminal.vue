@@ -309,7 +309,9 @@ export default {
 
     const scheduleViewportHighlights = () => {
       if (!activeSearchQuery || !term.value) return
-      if (searchHighlightTimer != null) clearTimeout(searchHighlightTimer)
+      // 节流而不是防抖：流式输出时 onWriteParsed/onScroll 每帧都会触发，
+      // 若每次都重置定时器，refresh 会被无限推迟，新写入的匹配就一直没有高亮。
+      if (searchHighlightTimer != null) return
       searchHighlightTimer = setTimeout(() => {
         searchHighlightTimer = null
         refreshViewportHighlights()
