@@ -19,12 +19,21 @@
         <el-tab-pane label="概览" name="overview">
       <div class="machine-title">{{ activeMachine }}</div>
 
-      <div v-if="showOverviewSkeleton" class="mon-skeleton" aria-busy="true" aria-label="监控数据加载中">
-        <div class="field">
-          <div class="label">IP</div>
-          <div class="mon-skel-line" style="width: 58%" />
+      <div class="field">
+        <div class="label">IP</div>
+        <div class="value-row">
+          <span class="mono">{{ displayHost || '-' }}</span>
+          <el-tooltip content="复制" placement="top">
+            <el-button size="small" text type="primary" :disabled="!displayHost" @click="copyHost">
+              <el-icon>
+                <CopyDocument />
+              </el-icon>
+            </el-button>
+          </el-tooltip>
         </div>
+      </div>
 
+      <div v-if="showOverviewSkeleton" class="mon-skeleton" aria-busy="true" aria-label="监控数据加载中">
         <div class="field">
           <div class="label">运行时长</div>
           <div class="mon-skel-line" style="width: 44%" />
@@ -64,20 +73,6 @@
       </div>
 
       <template v-else>
-      <div class="field">
-        <div class="label">IP</div>
-        <div class="value-row">
-          <span class="mono">{{ snapshot?.host || '-' }}</span>
-          <el-tooltip content="复制" placement="top">
-            <el-button size="small" text type="primary" :disabled="!snapshot?.host" @click="copyHost">
-              <el-icon>
-                <CopyDocument />
-              </el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
       <div v-if="activeConnected" class="sysinfo-block">
         <button type="button" class="sysinfo-toggle" :aria-expanded="sysinfoOpen" @click="sysinfoOpen = !sysinfoOpen">
           <span>系统信息</span>
@@ -323,6 +318,7 @@ export default {
   components: { Connection, SwitchButton, ArrowDown },
   props: {
     activeMachine: { type: String, default: '' },
+    configuredHost: { type: String, default: '' },
     activeConnected: { type: Boolean, default: false },
     connecting: { type: Boolean, default: false },
   },
@@ -433,7 +429,18 @@ export default {
       return true
     }
 
-    const resetToZero = (host = '') => {
+    const configuredHostText = () => String(props.configuredHost || '').trim()
+
+    const displayHost = computed(() => {
+      const configured = configuredHostText()
+      if (configured) return configured
+      const snap = snapshot.value
+      if (!snap) return ''
+      if (String(snap.machineName || '') !== String(props.activeMachine || '')) return ''
+      return String(snap.host || '').trim()
+    })
+
+    const resetToZero = () => {
       stopTimer()
       netHistory.value = []
       selectedNetIface.value = ''
@@ -444,7 +451,9 @@ export default {
         snapshot.value = null
         return
       }
-      snapshot.value = zeroSnapshot(props.activeMachine, host || snapshot.value?.host || '')
+      const sameMachine = snapshot.value?.machineName === props.activeMachine
+      const carried = sameMachine ? String(snapshot.value?.host || '').trim() : ''
+      snapshot.value = zeroSnapshot(props.activeMachine, configuredHostText() || carried)
     }
 
     const displayError = computed(() => {
@@ -711,7 +720,7 @@ export default {
         return
       }
       if (isIdle()) {
-        resetToZero(snapshot.value?.host || '')
+        resetToZero()
         return
       }
       loading.value = true
@@ -792,7 +801,7 @@ export default {
     }
 
     const copyHost = async () => {
-      const host = snapshot.value?.host
+      const host = displayHost.value
       if (!host) return
       try {
         await navigator.clipboard.writeText(host)
@@ -889,6 +898,7 @@ export default {
       onChromeTitlePointerDown,
       loading,
       displayError,
+      displayHost,
       showOverviewSkeleton,
       hasSwap,
       netHistory,

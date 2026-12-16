@@ -53,7 +53,8 @@
               type="button"
               class="ml-icon-btn"
               title="编辑配置"
-              @click="$emit('edit-machine', findMachine(row))"
+              @mousedown.stop
+              @click.stop="onEditClick(row)"
             >
               <el-icon :size="14"><Setting /></el-icon>
             </button>
@@ -61,7 +62,8 @@
               type="button"
               class="ml-icon-btn is-danger"
               title="删除"
-              @click="$emit('remove', row)"
+              @mousedown.stop
+              @click.stop="$emit('remove', row)"
             >
               <el-icon :size="14"><Close /></el-icon>
             </button>
@@ -154,6 +156,12 @@ export default {
 
     const onRowClick = (row) => emit('connect', row.machineName)
 
+    const onEditClick = (row) => {
+      const machine = findMachine(row)
+      if (!machine) return
+      emit('edit-machine', machine)
+    }
+
     return {
       filtered,
       rowKey,
@@ -164,6 +172,7 @@ export default {
       formatRelative,
       formatAbsolute,
       onRowClick,
+      onEditClick,
     }
   },
 }

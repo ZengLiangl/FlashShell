@@ -131,6 +131,7 @@
                   type="button"
                   class="ml-icon-btn picker-nav-edit-btn"
                   title="编辑配置"
+                  @mousedown.stop
                   @click.stop="onEditMachine(item.machine)"
                 >
                   <el-icon :size="14"><Setting /></el-icon>
@@ -173,6 +174,7 @@
                 type="button"
                 class="ml-icon-btn picker-nav-edit-btn"
                 title="编辑配置"
+                @mousedown.stop
                 @click.stop="onEditMachine(item.machine)"
               >
                 <el-icon :size="14"><Setting /></el-icon>
@@ -956,6 +958,8 @@ export default {
 }
 
 .picker-nav-edit-btn {
+  position: relative;
+  z-index: 2;
   flex-shrink: 0;
   opacity: 0;
   transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
@@ -965,6 +969,9 @@ export default {
 .picker-nav-item:focus-within .picker-nav-edit-btn,
 .picker-nav-edit-btn:focus-visible {
   opacity: 1;
+  /* .ml-icon-btn 默认 pointer-events: none，且只在 .ml-item 悬停时放开。
+     已打开 / 搜索里的齿轮不在 .ml-item 里，悬停看得见但点击会穿透到整行。 */
+  pointer-events: auto;
 }
 
 .picker-nav-kind {

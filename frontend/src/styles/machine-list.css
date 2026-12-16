@@ -113,6 +113,12 @@
   contain-intrinsic-size: auto 72px;
 }
 
+/* 最近连接的编辑/删除是绝对定位盖在时间上的。content-visibility: auto
+   会让这些按钮点不中（点击穿透到整行，或直接没反应）。 */
+.history-scroll .ml-item {
+  content-visibility: visible;
+}
+
 .ml-item:hover,
 .ml-item:focus-visible {
   background: var(--app-accent-bg);
@@ -325,6 +331,7 @@
   position: absolute;
   right: 0;
   top: 50%;
+  z-index: 2;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -343,6 +350,7 @@
 .ml-item:hover .ml-meta-text,
 .ml-item:focus-within .ml-meta-text {
   opacity: 0;
+  pointer-events: none;
 }
 
 .ml-meta-time {
@@ -380,7 +388,9 @@
 
 .ml-item:hover .ml-icon-btn,
 .ml-item:focus-within .ml-icon-btn,
-.ml-icon-btn:focus-visible {
+.ml-icon-btn:focus-visible,
+.picker-nav-item:hover .picker-nav-edit-btn,
+.picker-nav-item:focus-within .picker-nav-edit-btn {
   opacity: 1;
   pointer-events: auto;
 }

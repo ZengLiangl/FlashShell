@@ -13,6 +13,7 @@
           <ShellMonitorPanel
             v-if="monitorSession && (!leftCollapsed || sideHold)"
             :active-machine="monitorMachineName"
+            :configured-host="monitorConfiguredHost"
             :active-connected="monitorConnected"
             :connecting="monitorConnecting"
             @toggle-connection="onToggleConnection"
@@ -606,6 +607,15 @@ export default {
       return !!(tab?.connected && !tab?.connecting)
     })
 
+    const monitorConfiguredHost = computed(() => {
+      const tab = monitorSession.value
+      if (!tab) return ''
+      const cfg = String(tab.configName || resolveRemoteConfigName(tab.machineName) || '').trim()
+      if (!cfg) return ''
+      const machine = (props.machines || []).find((m) => m?.name === cfg)
+      return String(machine?.host || machine?.list_host || '').trim()
+    })
+
     const monitorConnecting = computed(() => !!monitorSession.value?.connecting)
 
     const leftPanelExpandLabel = computed(() => {
@@ -923,8 +933,10 @@ export default {
       emit('add-machine')
     }
 
-    const onPickerEditMachine = (machine) => {
+    const onPickerEditMachine = async (machine) => {
+      if (!machine) return
       pickerVisible.value = false
+      await nextTick()
       emit('edit-machine', machine)
     }
 
@@ -1262,6 +1274,7 @@ export default {
       localFileSession,
       monitorSession,
       monitorMachineName,
+      monitorConfiguredHost,
       monitorConnected,
       monitorConnecting,
       leftPanelExpandLabel,
