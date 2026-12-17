@@ -1,6 +1,8 @@
 package app
 
 import (
+	"runtime/debug"
+
 	"FlashDock/data"
 
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
@@ -51,6 +53,8 @@ func (a *App) minimizeToTrayEnabled() bool {
 // HideMainWindow 隐藏主窗口（托盘 / 全局热键）。
 func (a *App) HideMainWindow() {
 	nativeHideMainWindow(a)
+	// 隐藏到托盘后主动归还空闲堆页给操作系统，降低后台常驻内存
+	go debug.FreeOSMemory()
 }
 
 // ShowMainWindow 显示并前置主窗口。

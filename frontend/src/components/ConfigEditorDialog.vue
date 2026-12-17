@@ -599,6 +599,7 @@ export default {
       (open) => {
         if (open) load()
       },
+      { immediate: true },
     )
 
     return {

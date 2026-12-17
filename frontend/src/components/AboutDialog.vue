@@ -454,7 +454,7 @@ export default {
             } else {
                 await checkUpdate(false)
             }
-        })
+        }, { immediate: true })
 
         const handleClose = () => {
             if (downloading.value) {

@@ -210,11 +210,12 @@
     <McpApprovalDialog />
     <VaultUnlockOverlay />
 
-    <SettingsHubDialog v-model="settingsHubVisible" :initial-section="settingsSection" :edit-machine-id="machineEditId"
+    <SettingsHubDialog v-if="settingsHubVisible" v-model="settingsHubVisible" :initial-section="settingsSection" :edit-machine-id="machineEditId"
       @machines-changed="onMachinesChanged" @machines-closed="machineEditId = ''"
       @connect-machine="onSettingsConnectMachine" />
 
     <MachineAsidePanel
+      v-if="machineAsideOpen"
       :open="machineAsideOpen"
       :machine="machineAsideMachine"
       :machines="shellMachines"
@@ -224,12 +225,12 @@
     />
 
     <!-- 关于弹框 -->
-    <AboutDialog v-model="aboutVisible" :intro-html="aboutIntroHtml" :prompt-mode="aboutPromptMode"
+    <AboutDialog v-if="aboutVisible" v-model="aboutVisible" :intro-html="aboutIntroHtml" :prompt-mode="aboutPromptMode"
       :initial-update-result="aboutInitialUpdate" @dismissed="onAboutPromptDismissed" @skipped="onAboutPromptSkipped" />
 
-    <ConfigEditorDialog v-model="configEditorVisible" @saved="refreshProjectConfig" />
+    <ConfigEditorDialog v-if="configEditorVisible" v-model="configEditorVisible" @saved="refreshProjectConfig" />
 
-    <HostKeyTrustDialog v-model="hostKeyDialogVisible" :host-key-info="pendingHostKey" @trusted="onHostKeyTrusted" />
+    <HostKeyTrustDialog v-if="hostKeyDialogVisible" v-model="hostKeyDialogVisible" :host-key-info="pendingHostKey" @trusted="onHostKeyTrusted" />
   </div>
 </template>
 
@@ -240,16 +241,10 @@ import { h } from "vue";
 import * as App from "../wailsjs/go/app/App";
 import { EventsOn, EventsOff } from "../wailsjs/runtime/runtime";
 import Convert from "ansi-to-html";
-import TerminalOutput from "./components/TerminalOutput.vue";
-import StatusBar from "./components/StatusBar.vue";
-import ProjectList from "./components/ProjectList.vue";
 import HomePage from "./components/HomePage.vue";
-import AuditLogView from "./components/AuditLogView.vue";
 import McpApprovalDialog from "./components/McpApprovalDialog.vue";
 import VaultUnlockOverlay from "./components/VaultUnlockOverlay.vue";
 import { useShell } from "./composables/useShell";
-import SubProjectList from "./components/SubProjectList.vue";
-import TerminalHeader from "./components/TerminalHeader.vue";
 import AppMenuBar from "./components/AppMenuBar.vue";
 import AppRail from "./components/layout/AppRail.vue";
 import { useTheme } from "./composables/useTheme";
@@ -282,6 +277,11 @@ function sendOsNotification(opts) {
 }
 
 const ShellWorkspace = defineAsyncComponent(() => import("./views/ShellWorkspace.vue"));
+const AuditLogView = defineAsyncComponent(() => import("./components/AuditLogView.vue"));
+const SubProjectList = defineAsyncComponent(() => import("./components/SubProjectList.vue"));
+const TerminalHeader = defineAsyncComponent(() => import("./components/TerminalHeader.vue"));
+const TerminalOutput = defineAsyncComponent(() => import("./components/TerminalOutput.vue"));
+const StatusBar = defineAsyncComponent(() => import("./components/StatusBar.vue"));
 const AboutDialog = defineAsyncComponent(() => import("./components/AboutDialog.vue"));
 const ConfigEditorDialog = defineAsyncComponent(() => import("./components/ConfigEditorDialog.vue"));
 const SettingsHubDialog = defineAsyncComponent(() => import("./components/SettingsHubDialog.vue"));
@@ -290,7 +290,7 @@ const MachineAsidePanel = defineAsyncComponent(() => import("./components/Machin
 
 export default {
   name: "App",
-  components: { AppMenuBar, AppRail, TerminalOutput, StatusBar, ProjectList, HomePage, AuditLogView, McpApprovalDialog, VaultUnlockOverlay, ShellWorkspace, SubProjectList, TerminalHeader, AboutDialog, ConfigEditorDialog, SettingsHubDialog, HostKeyTrustDialog, MachineAsidePanel },
+  components: { AppMenuBar, AppRail, TerminalOutput, StatusBar, HomePage, AuditLogView, McpApprovalDialog, VaultUnlockOverlay, ShellWorkspace, SubProjectList, TerminalHeader, AboutDialog, ConfigEditorDialog, SettingsHubDialog, HostKeyTrustDialog, MachineAsidePanel },
   setup() {
     const { isDark, themeMode, terminalPreset, shellFontSize, loadTheme, applyThemeSettings, saveTheme } = useTheme();
     const projects = ref([]);

@@ -918,7 +918,7 @@ export default {
       if (!open) return
       await loadMeta()
       await fillForm(props.machine)
-    })
+    }, { immediate: true })
 
     watch(() => props.machine, async (machine) => {
       if (!props.open) return

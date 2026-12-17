@@ -15,11 +15,16 @@ export default defineConfig({
             resolvers: [ElementPlusResolver({ importStyle: 'css' })],
             excludeNames: [
                 'AboutDialog',
+                'AuditLogView',
                 'ConfigEditorDialog',
                 'SettingsHubDialog',
                 'HostKeyTrustDialog',
                 'MachineAsidePanel',
                 'SftpMonacoEditor',
+                'StatusBar',
+                'SubProjectList',
+                'TerminalHeader',
+                'TerminalOutput',
             ],
             dts: 'src/components.d.ts',
         }),
@@ -29,13 +34,6 @@ export default defineConfig({
         assetsDir: 'assets',
         rollupOptions: {
             external: [],
-            output: {
-                manualChunks(id) {
-                    if (id.includes('node_modules/element-plus')) {
-                        return 'element-plus'
-                    }
-                },
-            },
         },
     },
     server: {

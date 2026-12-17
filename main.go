@@ -26,9 +26,12 @@ var assets embed.FS
 
 // main is the entry point for the application
 func main() {
-	// 桌面端温和收紧 GC 比例（默认 100 → 50），显著降低常驻 RSS；若用户显式配置了 GOGC 则尊重外部设置
+	// 桌面端温和收紧 GC 比例（默认 100 → 50）并设置软内存上限，显著降低常驻 RSS；若用户显式配置了环境变量则尊重外部设置
 	if os.Getenv("GOGC") == "" {
 		debug.SetGCPercent(50)
+	}
+	if os.Getenv("GOMEMLIMIT") == "" {
+		debug.SetMemoryLimit(96 << 20) // 96 MiB 软上限
 	}
 	if mcp.HasStdioFlag(os.Args[1:]) {
 		if err := mcp.RunStdio(); err != nil {
