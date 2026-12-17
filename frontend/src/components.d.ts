@@ -73,6 +73,7 @@ declare module 'vue' {
     McpAccessView: typeof import('./components/McpAccessView.vue')['default']
     McpApprovalDialog: typeof import('./components/McpApprovalDialog.vue')['default']
     ModeSwitcher: typeof import('./components/ModeSwitcher.vue')['default']
+    NginxCertSection: typeof import('./components/NginxCertSection.vue')['default']
     PortForwardPanel: typeof import('./components/PortForwardPanel.vue')['default']
     ProjectCard: typeof import('./components/ui/ProjectCard.vue')['default']
     ProjectList: typeof import('./components/ProjectList.vue')['default']

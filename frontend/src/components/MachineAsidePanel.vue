@@ -147,6 +147,15 @@
         </div>
       </section>
 
+      <NginxCertSection
+        v-if="open && editing && machine?.id && !nginxCertUnsupported"
+        ref="nginxCertSectionRef"
+        :machine-id="machine.id"
+        :connection-changed="connectionChanged"
+        :saved-connection-fingerprint="savedConnectionFingerprint"
+        @capability="onNginxCertCapability"
+      />
+
       <section class="machine-form-section">
         <header class="machine-form-section-head">
           <el-icon><Link /></el-icon>
@@ -260,6 +269,19 @@
           <span>高级选项</span>
         </header>
         <div class="machine-form-section-body">
+          <el-form-item v-if="editing && !nginxCertUnsupported && nginxCapabilityState === 'absent'" label="Nginx 证书" class="span-2">
+            <div class="nginx-cert-recheck-row">
+              <span class="field-hint">该机器未检测到 Nginx，功能区块已隐藏。安装后可在保存配置的前提下重新检测。</span>
+              <el-button
+                size="small"
+                :loading="nginxCertRechecking"
+                :disabled="connectionChanged"
+                @click="recheckNginxCerts"
+              >
+                重新检测 Nginx
+              </el-button>
+            </div>
+          </el-form-item>
           <el-form-item label="旧设备算法">
             <div class="machine-form-switch-row">
               <span class="machine-form-switch-label">启用兼容算法</span>
@@ -392,10 +414,11 @@ import {
 } from '../utils/machineGroups'
 import { HOST_ICON_PRESETS } from '../utils/hostIcons'
 import { TERMINAL_PRESETS } from '../utils/themePresets'
+import NginxCertSection from './NginxCertSection.vue'
 
 export default {
   name: 'MachineAsidePanel',
-  components: { Delete, Folder, FolderOpened, Link, Monitor, Plus, Setting, Share },
+  components: { Delete, Folder, FolderOpened, Link, Monitor, NginxCertSection, Plus, Setting, Share },
   props: {
     open: { type: Boolean, default: false },
     machine: { type: Object, default: null },
@@ -417,6 +440,13 @@ export default {
     const groupDefaults = ref([])
     const selectedAccountId = ref('')
     const editing = computed(() => !!props.machine?.id)
+    const nginxCertUnsupported = computed(() => /windows|win32/i.test(String(props.machine?.os || '')))
+    const nginxCertSectionRef = ref(null)
+    const nginxCapabilityState = ref('unknown')
+    const nginxCertRechecking = ref(false)
+    // 用于判断连接字段是否有未保存修改；包含密码/口令等表单输入，但不会传给后端或写入存储。
+    const savedConnectionSnapshot = ref('')
+    const savedConnectionFingerprintSource = ref('')
 
     const title = computed(() => (editing.value ? '编辑机器' : '添加机器'))
 
@@ -464,6 +494,65 @@ export default {
       port: [{ required: true, message: '请输入端口', trigger: 'blur' }],
       user: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
     }
+
+    const connectionSnapshotFields = () => {
+      const proxy = form.proxyOverride || {}
+      const proxyMode = proxy.mode || 'inherit'
+      return {
+        host: String(form.host || '').trim(),
+        port: Number(form.port) || 22,
+        user: String(form.user || '').trim(),
+        password: String(form.password || ''),
+        key_file: String(form.key_file || '').trim(),
+        keyPassphrase: String(form.keyPassphrase || ''),
+        identityId: String(form.identityId || '').trim(),
+        proxyJump: String(form.proxyJump || '').trim(),
+        jumpChain: Array.isArray(form.jumpChain)
+          ? form.jumpChain.map((hop) => String(hop).trim()).filter(Boolean)
+          : [],
+        proxyOverride: {
+          mode: proxyMode,
+          type: proxy.type || 'http',
+          host: proxyMode === 'manual' ? String(proxy.host || '').trim() : '',
+          port: proxyMode === 'manual' ? Number(proxy.port) || 0 : 0,
+          user: proxyMode === 'manual' ? String(proxy.user || '').trim() : '',
+          password: proxyMode === 'manual' ? String(proxy.password || '') : '',
+        },
+      }
+    }
+
+    // 与后端指纹字段一致（不含密码），但只是前端展示用的稳定签名，不用于后端比较。
+    const connectionFingerprintSource = () => {
+      const fields = connectionSnapshotFields()
+      return JSON.stringify({
+        host: fields.host.toLowerCase(),
+        port: fields.port,
+        user: fields.user,
+        key_file: fields.key_file,
+        identityId: fields.identityId,
+        proxyJump: fields.proxyJump,
+        jumpChain: fields.jumpChain,
+        proxyOverride: fields.proxyOverride,
+      })
+    }
+
+    const fnv1aFingerprint = (text) => {
+      let hash = 0x811c9dc5
+      for (let i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i)
+        hash = Math.imul(hash, 0x01000193) >>> 0
+      }
+      return `fnv1a:${hash.toString(16).padStart(8, '0')}`
+    }
+
+    const savedConnectionFingerprint = computed(() =>
+      savedConnectionFingerprintSource.value ? fnv1aFingerprint(savedConnectionFingerprintSource.value) : '',
+    )
+
+    const connectionChanged = computed(() => {
+      if (!editing.value || !savedConnectionSnapshot.value) return false
+      return JSON.stringify(connectionSnapshotFields()) !== savedConnectionSnapshot.value
+    })
 
     const groupOptions = computed(() => {
       const set = new Set([DEFAULT_MACHINE_GROUP])
@@ -521,6 +610,10 @@ export default {
       form.terminalPreset = ''
       form.tunnels = []
       selectedAccountId.value = ''
+      savedConnectionSnapshot.value = ''
+      savedConnectionFingerprintSource.value = ''
+      nginxCapabilityState.value = 'unknown'
+      nginxCertRechecking.value = false
     }
 
     const loadMeta = async () => {
@@ -597,6 +690,29 @@ export default {
         } catch {
           ElMessage.warning('获取敏感数据失败，请重新输入')
         }
+        savedConnectionSnapshot.value = JSON.stringify(connectionSnapshotFields())
+        savedConnectionFingerprintSource.value = connectionFingerprintSource()
+      }
+    }
+
+    const onNginxCertCapability = (state) => {
+      nginxCapabilityState.value = ['unknown', 'present', 'absent'].includes(state) ? state : 'unknown'
+    }
+
+    const recheckNginxCerts = async () => {
+      if (connectionChanged.value) {
+        ElMessage.warning('连接配置已修改，请先保存后再重新检测')
+        return
+      }
+      const section = nginxCertSectionRef.value
+      if (!section?.recheckNginxCert) return
+      nginxCertRechecking.value = true
+      try {
+        await section.recheckNginxCert()
+      } catch (error) {
+        ElMessage.error('重新检测失败: ' + (error?.message || error))
+      } finally {
+        nginxCertRechecking.value = false
       }
     }
 
@@ -835,6 +951,14 @@ export default {
       save,
       testDraft,
       saveAndConnect,
+      nginxCertSectionRef,
+      nginxCertUnsupported,
+      nginxCapabilityState,
+      nginxCertRechecking,
+      savedConnectionFingerprint,
+      connectionChanged,
+      onNginxCertCapability,
+      recheckNginxCerts,
     }
   },
 }
@@ -889,5 +1013,23 @@ export default {
 
 .machine-aside-footer :deep(.el-button + .el-button) {
   margin-left: 0;
+}
+
+.nginx-cert-recheck-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--app-inset-bg) 76%, transparent);
+}
+
+.nginx-cert-recheck-row .field-hint {
+  margin: 0;
+  flex: 1 1 260px;
 }
 </style>

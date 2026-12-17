@@ -64,6 +64,9 @@ type App struct {
 	lastWinToggleAt        time.Time
 	dockerLogMu            sync.Mutex
 	dockerLogs             map[string]*dockerLogStream
+
+	nginxCertOnce sync.Once
+	nginxCert     *nginxCertRuntime
 }
 
 // NewApp creates a new App application struct
@@ -745,7 +748,11 @@ func (a *App) UpdateMachine(machineID string, machine define.Machine) error {
 	if err := prepareMachineForSave(&machine, existing); err != nil {
 		return err
 	}
-	return a.configManager.AddMachineToGlobal(&machine)
+	if err := a.configManager.AddMachineToGlobal(&machine); err != nil {
+		return err
+	}
+	a.invalidateNginxCertStateIfChanged(machineID)
+	return nil
 }
 
 // UpdateMachineWithEvent 更新机器配置（带事件通知）
@@ -767,7 +774,11 @@ func (a *App) DeleteMachine(machineID string) error {
 	if err := a.requireUnlocked(); err != nil {
 		return err
 	}
-	return a.configManager.RemoveMachineFromGlobal(machineID)
+	if err := a.configManager.RemoveMachineFromGlobal(machineID); err != nil {
+		return err
+	}
+	_ = a.forgetNginxCertState(machineID)
+	return nil
 }
 
 // DeleteMachineWithEvent 删除机器配置（带事件通知）
@@ -781,6 +792,7 @@ func (a *App) DeleteMachineWithEvent(machineID string) error {
 		a.emitOperationEvent(define.OpTypeMachineConfig, fmt.Sprintf("添加机器配置失败: %s", err.Error()), define.MsgTypeError, false, nil)
 		return err
 	}
+	_ = a.forgetNginxCertState(machineID)
 
 	name := machineID
 	if machine != nil {
@@ -869,7 +881,11 @@ func (a *App) SetMachineSensitiveData(machineID string, sensitiveData define.Sen
 		return fmt.Errorf("准备连接信息失败: %w", err)
 	}
 	// 将更新后的机器配置重新保存到全局配置文件中
-	return a.configManager.AddMachineToGlobal(machine)
+	if err := a.configManager.AddMachineToGlobal(machine); err != nil {
+		return err
+	}
+	a.invalidateNginxCertStateIfChanged(machineID)
+	return nil
 }
 
 // GetMachineSensitiveData 获取机器敏感数据

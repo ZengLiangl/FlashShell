@@ -297,7 +297,10 @@ func (a *App) reencryptAllCredentials(oldDecrypt, newEncrypt func(string) (strin
 	if err := re(&gc.ProxySettings.EncryptedPassword); err != nil {
 		return err
 	}
-	return a.configManager.SaveGlobalConfig(gc)
+	if err := a.configManager.SaveGlobalConfig(gc); err != nil {
+		return err
+	}
+	return a.reencryptNginxCertACMESecrets(oldDecrypt, newEncrypt)
 }
 
 func (a *App) wipeAllCredentialSecrets() error {
@@ -316,5 +319,8 @@ func (a *App) wipeAllCredentialSecrets() error {
 		gc.GlobalAccounts[i].EncryptedKeyPassphrase = ""
 	}
 	gc.ProxySettings.EncryptedPassword = ""
-	return a.configManager.SaveGlobalConfig(gc)
+	if err := a.configManager.SaveGlobalConfig(gc); err != nil {
+		return err
+	}
+	return a.wipeNginxCertACMESecrets()
 }

@@ -18,6 +18,10 @@ export function AddMachineWithEvent(arg1) {
   return window['go']['app']['App']['AddMachineWithEvent'](arg1);
 }
 
+export function AddNginxCertACMEDNSProvider(arg1) {
+  return window['go']['app']['App']['AddNginxCertACMEDNSProvider'](arg1);
+}
+
 export function AddShellTemporaryTunnel(arg1, arg2) {
   return window['go']['app']['App']['AddShellTemporaryTunnel'](arg1, arg2);
 }
@@ -154,6 +158,10 @@ export function DeleteMachineWithEvent(arg1) {
   return window['go']['app']['App']['DeleteMachineWithEvent'](arg1);
 }
 
+export function DeleteNginxCertACMEDNSProvider(arg1) {
+  return window['go']['app']['App']['DeleteNginxCertACMEDNSProvider'](arg1);
+}
+
 export function DeleteSftpFileAssociation(arg1) {
   return window['go']['app']['App']['DeleteSftpFileAssociation'](arg1);
 }
@@ -168,6 +176,10 @@ export function DeleteWorkPath(arg1) {
 
 export function DeleteWorkPathWithEvent(arg1) {
   return window['go']['app']['App']['DeleteWorkPathWithEvent'](arg1);
+}
+
+export function DetectNginxCerts(arg1) {
+  return window['go']['app']['App']['DetectNginxCerts'](arg1);
 }
 
 export function DisableVaultMasterPassword(arg1) {
@@ -220,6 +232,10 @@ export function ExportMachineTemplateToFile() {
 
 export function ExportMachinesCSVPick() {
   return window['go']['app']['App']['ExportMachinesCSVPick']();
+}
+
+export function ForgetNginxCertState(arg1) {
+  return window['go']['app']['App']['ForgetNginxCertState'](arg1);
 }
 
 export function GenerateMCPToken(arg1, arg2) {
@@ -328,6 +344,14 @@ export function GetMachineSensitiveData(arg1) {
 
 export function GetMachines() {
   return window['go']['app']['App']['GetMachines']();
+}
+
+export function GetNginxCertACMESettings() {
+  return window['go']['app']['App']['GetNginxCertACMESettings']();
+}
+
+export function GetNginxCertView(arg1) {
+  return window['go']['app']['App']['GetNginxCertView'](arg1);
 }
 
 export function GetOutput() {
@@ -522,12 +546,24 @@ export function InstallMCPClientWith(arg1, arg2) {
   return window['go']['app']['App']['InstallMCPClientWith'](arg1, arg2);
 }
 
+export function InstallNginxCertbot(arg1) {
+  return window['go']['app']['App']['InstallNginxCertbot'](arg1);
+}
+
 export function InstallUpdateAndRestart() {
   return window['go']['app']['App']['InstallUpdateAndRestart']();
 }
 
 export function IssueMCPToken(arg1) {
   return window['go']['app']['App']['IssueMCPToken'](arg1);
+}
+
+export function IssueNginxCert(arg1, arg2) {
+  return window['go']['app']['App']['IssueNginxCert'](arg1, arg2);
+}
+
+export function IssueNginxCertACME(arg1, arg2) {
+  return window['go']['app']['App']['IssueNginxCertACME'](arg1, arg2);
 }
 
 export function ListAppIconPresets() {
@@ -742,6 +778,10 @@ export function ReadShellRemoteFile(arg1, arg2) {
   return window['go']['app']['App']['ReadShellRemoteFile'](arg1, arg2);
 }
 
+export function RecheckNginxCertCapability(arg1) {
+  return window['go']['app']['App']['RecheckNginxCertCapability'](arg1);
+}
+
 export function ReconnectShell(arg1) {
   return window['go']['app']['App']['ReconnectShell'](arg1);
 }
@@ -764,6 +804,10 @@ export function RefreshCursorMCP() {
 
 export function RefreshMCPClient(arg1) {
   return window['go']['app']['App']['RefreshMCPClient'](arg1);
+}
+
+export function RefreshNginxCerts(arg1) {
+  return window['go']['app']['App']['RefreshNginxCerts'](arg1);
 }
 
 export function ReloadMCPRedactRules() {
@@ -792,6 +836,10 @@ export function RenameMachineGroup(arg1, arg2) {
 
 export function RenameShellRemotePath(arg1, arg2, arg3) {
   return window['go']['app']['App']['RenameShellRemotePath'](arg1, arg2, arg3);
+}
+
+export function RenewNginxCerts(arg1, arg2) {
+  return window['go']['app']['App']['RenewNginxCerts'](arg1, arg2);
 }
 
 export function ReportFrontendError(arg1, arg2, arg3) {
@@ -876,6 +924,10 @@ export function SaveMCPSettings(arg1) {
 
 export function SaveMachineGroupDefaults(arg1) {
   return window['go']['app']['App']['SaveMachineGroupDefaults'](arg1);
+}
+
+export function SaveNginxCertACMESettings(arg1) {
+  return window['go']['app']['App']['SaveNginxCertACMESettings'](arg1);
 }
 
 export function SavePortForwards(arg1) {

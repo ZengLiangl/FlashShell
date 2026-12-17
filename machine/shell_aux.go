@@ -144,6 +144,13 @@ func (a *ShellAuxManager) IsConnected() bool {
 	return a.client != nil && a.client.IsConnected()
 }
 
+// SSHClientRef 返回辅助通道复用的 SSH 客户端引用（不转移所有权，仅用于临时会话）。
+func (a *ShellAuxManager) SSHClientRef() *SSHClient {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.client
+}
+
 // Exec 在辅助连接上执行命令并返回 stdout+stderr 文本
 func (a *ShellAuxManager) Exec(command string) (string, error) {
 	a.mu.Lock()

@@ -16,6 +16,8 @@ export function AddMachineGroup(arg1:string):Promise<void>;
 
 export function AddMachineWithEvent(arg1:define.Machine):Promise<void>;
 
+export function AddNginxCertACMEDNSProvider(arg1:define.NginxCertACMEDNSProviderInput):Promise<define.NginxCertACMEDNSProvider>;
+
 export function AddShellTemporaryTunnel(arg1:string,arg2:define.SSHTunnel):Promise<void>;
 
 export function AddWorkPath(arg1:string,arg2:string):Promise<void>;
@@ -84,6 +86,8 @@ export function DeleteMachineGroup(arg1:string):Promise<void>;
 
 export function DeleteMachineWithEvent(arg1:string):Promise<void>;
 
+export function DeleteNginxCertACMEDNSProvider(arg1:string):Promise<void>;
+
 export function DeleteSftpFileAssociation(arg1:string):Promise<void>;
 
 export function DeleteShellFile(arg1:string,arg2:string):Promise<void>;
@@ -91,6 +95,8 @@ export function DeleteShellFile(arg1:string,arg2:string):Promise<void>;
 export function DeleteWorkPath(arg1:string):Promise<void>;
 
 export function DeleteWorkPathWithEvent(arg1:string):Promise<void>;
+
+export function DetectNginxCerts(arg1:string):Promise<define.NginxCertView>;
 
 export function DisableVaultMasterPassword(arg1:string):Promise<void>;
 
@@ -117,6 +123,8 @@ export function ExportMachineTemplate():Promise<string>;
 export function ExportMachineTemplateToFile():Promise<string>;
 
 export function ExportMachinesCSVPick():Promise<string>;
+
+export function ForgetNginxCertState(arg1:string):Promise<void>;
 
 export function GenerateMCPToken(arg1:string,arg2:string):Promise<mcp.IssuedToken>;
 
@@ -171,6 +179,10 @@ export function GetMachineGroups():Promise<Array<string>>;
 export function GetMachineSensitiveData(arg1:string):Promise<define.SensitiveData>;
 
 export function GetMachines():Promise<Array<define.Machine>>;
+
+export function GetNginxCertACMESettings():Promise<define.NginxCertACMEAccountSettings>;
+
+export function GetNginxCertView(arg1:string):Promise<define.NginxCertView>;
 
 export function GetOutput():Promise<Array<string>>;
 
@@ -268,9 +280,15 @@ export function InstallMCPClient(arg1:string):Promise<mcp.IssuedToken>;
 
 export function InstallMCPClientWith(arg1:string,arg2:mcp.InstallOpts):Promise<mcp.IssuedToken>;
 
+export function InstallNginxCertbot(arg1:string):Promise<define.NginxCertInstallResult>;
+
 export function InstallUpdateAndRestart():Promise<app.UpdateInstallResult>;
 
 export function IssueMCPToken(arg1:mcp.IssueOpts):Promise<mcp.IssuedToken>;
+
+export function IssueNginxCert(arg1:string,arg2:define.NginxCertIssueRequest):Promise<define.NginxCertIssueResult>;
+
+export function IssueNginxCertACME(arg1:string,arg2:define.NginxCertACMEIssueRequest):Promise<define.NginxCertIssueResult>;
 
 export function ListAppIconPresets():Promise<Array<app.AppIconPresetInfo>>;
 
@@ -378,6 +396,8 @@ export function QueryMCPAudit(arg1:mcp.AuditFilter):Promise<Array<mcp.AuditEntry
 
 export function ReadShellRemoteFile(arg1:string,arg2:string):Promise<string>;
 
+export function RecheckNginxCertCapability(arg1:string):Promise<define.NginxCertCapability>;
+
 export function ReconnectShell(arg1:string):Promise<string>;
 
 export function RecordShellCommandHistory(arg1:string,arg2:string):Promise<void>;
@@ -389,6 +409,8 @@ export function RefreshConfigMenuWithEvent():Promise<void>;
 export function RefreshCursorMCP():Promise<void>;
 
 export function RefreshMCPClient(arg1:string):Promise<mcp.IssuedToken>;
+
+export function RefreshNginxCerts(arg1:string):Promise<define.NginxCertView>;
 
 export function ReloadMCPRedactRules():Promise<void>;
 
@@ -403,6 +425,8 @@ export function RemoveShellTunnel(arg1:string,arg2:string):Promise<void>;
 export function RenameMachineGroup(arg1:string,arg2:string):Promise<void>;
 
 export function RenameShellRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function RenewNginxCerts(arg1:string,arg2:define.NginxCertRenewRequest):Promise<define.NginxCertRenewResult>;
 
 export function ReportFrontendError(arg1:string,arg2:string,arg3:string):Promise<void>;
 
@@ -445,6 +469,8 @@ export function SaveMCPRedactRules(arg1:Array<mcp.UserRedactRule>):Promise<void>
 export function SaveMCPSettings(arg1:mcp.Settings):Promise<void>;
 
 export function SaveMachineGroupDefaults(arg1:data.MachineGroupDefaults):Promise<void>;
+
+export function SaveNginxCertACMESettings(arg1:define.NginxCertACMEAccountSettingsInput):Promise<define.NginxCertACMEAccountSettings>;
 
 export function SavePortForwards(arg1:Array<data.PortForwardRule>):Promise<void>;
 

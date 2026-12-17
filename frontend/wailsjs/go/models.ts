@@ -1137,6 +1137,433 @@ export namespace define {
 		}
 	}
 	
+	export class NginxCertACMEDNSProvider {
+	    id: string;
+	    name: string;
+	    type: string;
+	    createdAt?: number;
+	    updatedAt?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertACMEDNSProvider(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.type = source["type"];
+	        this.createdAt = source["createdAt"];
+	        this.updatedAt = source["updatedAt"];
+	    }
+	}
+	export class NginxCertACMEAccountSettings {
+	    email: string;
+	    caDir: string;
+	    accountRegistered: boolean;
+	    providers: NginxCertACMEDNSProvider[];
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertACMEAccountSettings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.email = source["email"];
+	        this.caDir = source["caDir"];
+	        this.accountRegistered = source["accountRegistered"];
+	        this.providers = this.convertValues(source["providers"], NginxCertACMEDNSProvider);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class NginxCertACMEAccountSettingsInput {
+	    email: string;
+	    caDir: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertACMEAccountSettingsInput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.email = source["email"];
+	        this.caDir = source["caDir"];
+	    }
+	}
+	
+	export class NginxCertACMEDNSProviderInput {
+	    name: string;
+	    type: string;
+	    config: Record<string, string>;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertACMEDNSProviderInput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.type = source["type"];
+	        this.config = source["config"];
+	    }
+	}
+	export class NginxCertACMEIssueRequest {
+	    machineId: string;
+	    certId: string;
+	    challenge?: string;
+	    providerId?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertACMEIssueRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.certId = source["certId"];
+	        this.challenge = source["challenge"];
+	        this.providerId = source["providerId"];
+	    }
+	}
+	export class NginxCertCapability {
+	    state: string;
+	    machineId: string;
+	    version?: string;
+	    binary?: string;
+	    running: boolean;
+	    serverTime?: number;
+	    checkedAt?: number;
+	    privilege?: string;
+	    hasCertbot: boolean;
+	    certbotVersion?: string;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertCapability(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.machineId = source["machineId"];
+	        this.version = source["version"];
+	        this.binary = source["binary"];
+	        this.running = source["running"];
+	        this.serverTime = source["serverTime"];
+	        this.checkedAt = source["checkedAt"];
+	        this.privilege = source["privilege"];
+	        this.hasCertbot = source["hasCertbot"];
+	        this.certbotVersion = source["certbotVersion"];
+	        this.error = source["error"];
+	    }
+	}
+	export class NginxCertInstallResult {
+	    machineId: string;
+	    installed: boolean;
+	    alreadyInstalled: boolean;
+	    method?: string;
+	    certbotVersion?: string;
+	    nginxPluginMissing?: boolean;
+	    refreshed: boolean;
+	    refreshError?: string;
+	    message?: string;
+	    output?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertInstallResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.installed = source["installed"];
+	        this.alreadyInstalled = source["alreadyInstalled"];
+	        this.method = source["method"];
+	        this.certbotVersion = source["certbotVersion"];
+	        this.nginxPluginMissing = source["nginxPluginMissing"];
+	        this.refreshed = source["refreshed"];
+	        this.refreshError = source["refreshError"];
+	        this.message = source["message"];
+	        this.output = source["output"];
+	    }
+	}
+	export class NginxCertIssueRequest {
+	    machineId: string;
+	    certId: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertIssueRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.certId = source["certId"];
+	    }
+	}
+	export class NginxCertIssueResult {
+	    machineId: string;
+	    certificateId: string;
+	    lineage?: string;
+	    certPath?: string;
+	    keyPath?: string;
+	    issued: boolean;
+	    reloaded: boolean;
+	    reloadError?: string;
+	    refreshed: boolean;
+	    refreshError?: string;
+	    message?: string;
+	    output?: string;
+	    backupCertPath?: string;
+	    backupKeyPath?: string;
+	    backend?: string;
+	    provider?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertIssueResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.certificateId = source["certificateId"];
+	        this.lineage = source["lineage"];
+	        this.certPath = source["certPath"];
+	        this.keyPath = source["keyPath"];
+	        this.issued = source["issued"];
+	        this.reloaded = source["reloaded"];
+	        this.reloadError = source["reloadError"];
+	        this.refreshed = source["refreshed"];
+	        this.refreshError = source["refreshError"];
+	        this.message = source["message"];
+	        this.output = source["output"];
+	        this.backupCertPath = source["backupCertPath"];
+	        this.backupKeyPath = source["backupKeyPath"];
+	        this.backend = source["backend"];
+	        this.provider = source["provider"];
+	    }
+	}
+	export class NginxCertItem {
+	    id: string;
+	    certPath: string;
+	    keyPath?: string;
+	    domains: string[];
+	    serverNames: string[];
+	    configFiles: string[];
+	    issuer?: string;
+	    serial?: string;
+	    fingerprint?: string;
+	    notBefore?: number;
+	    notAfter?: number;
+	    daysLeft: number;
+	    state: string;
+	    renewAt?: number;
+	    backend?: string;
+	    lineage?: string;
+	    renewable: boolean;
+	    reason?: string;
+	    canIssue?: boolean;
+	    issueReason?: string;
+	    canIssueAcme?: boolean;
+	    issueAcmeReason?: string;
+	    canIssueAcmeHttp?: boolean;
+	    issueAcmeHttpReason?: string;
+	    acmeProviderName?: string;
+	    acmeChallenge?: string;
+	    lastAttemptAt?: number;
+	    lastAttemptError?: string;
+	    coolingDown?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.certPath = source["certPath"];
+	        this.keyPath = source["keyPath"];
+	        this.domains = source["domains"];
+	        this.serverNames = source["serverNames"];
+	        this.configFiles = source["configFiles"];
+	        this.issuer = source["issuer"];
+	        this.serial = source["serial"];
+	        this.fingerprint = source["fingerprint"];
+	        this.notBefore = source["notBefore"];
+	        this.notAfter = source["notAfter"];
+	        this.daysLeft = source["daysLeft"];
+	        this.state = source["state"];
+	        this.renewAt = source["renewAt"];
+	        this.backend = source["backend"];
+	        this.lineage = source["lineage"];
+	        this.renewable = source["renewable"];
+	        this.reason = source["reason"];
+	        this.canIssue = source["canIssue"];
+	        this.issueReason = source["issueReason"];
+	        this.canIssueAcme = source["canIssueAcme"];
+	        this.issueAcmeReason = source["issueAcmeReason"];
+	        this.canIssueAcmeHttp = source["canIssueAcmeHttp"];
+	        this.issueAcmeHttpReason = source["issueAcmeHttpReason"];
+	        this.acmeProviderName = source["acmeProviderName"];
+	        this.acmeChallenge = source["acmeChallenge"];
+	        this.lastAttemptAt = source["lastAttemptAt"];
+	        this.lastAttemptError = source["lastAttemptError"];
+	        this.coolingDown = source["coolingDown"];
+	    }
+	}
+	export class NginxCertRenewOutcome {
+	    certificateId: string;
+	    certPath?: string;
+	    domains?: string[];
+	    lineage?: string;
+	    result: string;
+	    code?: string;
+	    message?: string;
+	    output?: string;
+	    exitCode?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertRenewOutcome(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.certificateId = source["certificateId"];
+	        this.certPath = source["certPath"];
+	        this.domains = source["domains"];
+	        this.lineage = source["lineage"];
+	        this.result = source["result"];
+	        this.code = source["code"];
+	        this.message = source["message"];
+	        this.output = source["output"];
+	        this.exitCode = source["exitCode"];
+	    }
+	}
+	export class NginxCertRenewRequest {
+	    machineId: string;
+	    certIds?: string[];
+	    force?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertRenewRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.certIds = source["certIds"];
+	        this.force = source["force"];
+	    }
+	}
+	export class NginxCertRenewResult {
+	    machineId: string;
+	    succeeded: NginxCertRenewOutcome[];
+	    skipped: NginxCertRenewOutcome[];
+	    failed: NginxCertRenewOutcome[];
+	    reloaded: boolean;
+	    reloadError?: string;
+	    refreshed: boolean;
+	    refreshError?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertRenewResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.succeeded = this.convertValues(source["succeeded"], NginxCertRenewOutcome);
+	        this.skipped = this.convertValues(source["skipped"], NginxCertRenewOutcome);
+	        this.failed = this.convertValues(source["failed"], NginxCertRenewOutcome);
+	        this.reloaded = source["reloaded"];
+	        this.reloadError = source["reloadError"];
+	        this.refreshed = source["refreshed"];
+	        this.refreshError = source["refreshError"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class NginxCertView {
+	    machineId: string;
+	    capability: NginxCertCapability;
+	    serverTime?: number;
+	    scannedAt?: number;
+	    snapshotTime?: number;
+	    renewBeforeDays: number;
+	    certificates: NginxCertItem[];
+	    truncated?: boolean;
+	    operation?: string;
+	    maxRenewTargets: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new NginxCertView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.machineId = source["machineId"];
+	        this.capability = this.convertValues(source["capability"], NginxCertCapability);
+	        this.serverTime = source["serverTime"];
+	        this.scannedAt = source["scannedAt"];
+	        this.snapshotTime = source["snapshotTime"];
+	        this.renewBeforeDays = source["renewBeforeDays"];
+	        this.certificates = this.convertValues(source["certificates"], NginxCertItem);
+	        this.truncated = source["truncated"];
+	        this.operation = source["operation"];
+	        this.maxRenewTargets = source["maxRenewTargets"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class SubProject {
 	    name: string;
 	    description: string;
