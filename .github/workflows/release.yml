@@ -47,7 +47,7 @@ jobs:
         run: tar -cf frontend-dist.tar -C frontend/dist .
 
       - name: Upload frontend dist
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend-dist.tar
@@ -120,7 +120,7 @@ jobs:
           cache-dependency-path: go.sum
 
       - name: Download frontend dist
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: frontend-dist
           path: frontend-artifact
@@ -174,7 +174,7 @@ jobs:
       # 固定目录缓存 Wails CLI；tag 工作流可从默认分支（master）预热缓存恢复
       - name: Cache Wails CLI
         id: cache-wails
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .wails-bin
           key: wails-${{ runner.os }}-${{ runner.arch }}-${{ env.WAILS_VERSION }}
@@ -218,7 +218,7 @@ jobs:
       - name: Cache create-dmg
         if: matrix.kind == 'macos'
         id: cache-create-dmg
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.brew.outputs.prefix }}/Cellar/create-dmg
@@ -368,7 +368,7 @@ jobs:
           echo "RELEASE_ASSET=${OUT_NAME}" >> "$GITHUB_ENV"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.RELEASE_ASSET }}
           path: dist/${{ env.RELEASE_ASSET }}
@@ -388,7 +388,7 @@ jobs:
           fetch-tags: true
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
 

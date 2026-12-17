@@ -43,7 +43,7 @@ jobs:
 
       - name: Cache Wails CLI
         id: cache-wails
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .wails-bin
           key: wails-${{ runner.os }}-${{ runner.arch }}-${{ env.WAILS_VERSION }}

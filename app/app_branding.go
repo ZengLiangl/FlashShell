@@ -218,6 +218,12 @@ func (a *App) rememberNormalWindowBoundsLocked() {
 	if a.windowIsEffectivelyMaximised() {
 		return
 	}
+	if x, y, w, h, ok := nativeGetWindowBounds(); ok {
+		a.winRestoreX, a.winRestoreY = x, y
+		a.winRestoreW, a.winRestoreH = w, h
+		a.winRestoreSaved = true
+		return
+	}
 	w, h := wailsRuntime.WindowGetSize(a.ctx)
 	x, y := wailsRuntime.WindowGetPosition(a.ctx)
 	if w < 200 || h < 200 {
@@ -236,8 +242,11 @@ func (a *App) restoreNormalWindow() {
 
 func (a *App) restoreNormalWindowLocked() {
 	a.chromeMaximised = false
-	// Wails 无边框 Windows 的 WindowUnmaximise 走 SW_SHOW，经常无法真正还原。
-	_ = nativeRestoreMaximisedWindow()
+	// Windows 下直接走 Win32 SW_RESTORE + SetWindowPos（绝对虚拟屏坐标），
+	// 绕过 Wails WindowUnmaximise 无效以及 WindowSetPosition 叠加 workRect.Left/Top 导致扩展屏移出屏幕的问题。
+	if nativeRestoreNormalWindow(a.winRestoreSaved, a.winRestoreX, a.winRestoreY, a.winRestoreW, a.winRestoreH) {
+		return
+	}
 	wailsRuntime.WindowUnmaximise(a.ctx)
 	screenW, screenH := 0, 0
 	if screens, err := wailsRuntime.ScreenGetAll(a.ctx); err == nil {
@@ -304,6 +313,70 @@ func chooseRestoreBounds(saved bool, x, y, w, h, screenW, screenH int) (int, int
 		ry = (screenH - rh) / 2
 	}
 	return rx, ry, rw, rh
+}
+
+type windowRect struct {
+	Left   int
+	Top    int
+	Right  int
+	Bottom int
+}
+
+func scaleLogicalByDPI(logical, dpi int) int {
+	if dpi <= 0 {
+		dpi = 96
+	}
+	return (logical*dpi + 48) / 96
+}
+
+// resolveNativeRestoreBounds 计算 Windows 还原窗口时的绝对虚拟屏坐标与尺寸：
+//   - 若有有效保存值且与当前显示器工作区相交，优先还原到原位置并钳制在工作区内；
+//   - 若无保存值或原位置已不在当前显示器（如拔掉扩展屏、或在最大化时跨屏移动），
+//     在当前显示器工作区内居中展示，避免窗口移出可见区域。
+func resolveNativeRestoreBounds(saved bool, savedX, savedY, savedW, savedH int, work windowRect, hasWork bool, dpi int) (x, y, w, h int) {
+	if saved && savedW >= 200 && savedH >= 200 {
+		x, y, w, h = savedX, savedY, savedW, savedH
+	} else {
+		w = scaleLogicalByDPI(defaultWindowWidth, dpi)
+		h = scaleLogicalByDPI(defaultWindowHeight, dpi)
+	}
+
+	if !hasWork {
+		return x, y, w, h
+	}
+	workW := work.Right - work.Left
+	workH := work.Bottom - work.Top
+	if workW <= 0 || workH <= 0 {
+		return x, y, w, h
+	}
+
+	if w > workW {
+		w = workW
+	}
+	if h > workH {
+		h = workH
+	}
+
+	intersects := saved && savedW >= 200 && savedH >= 200 &&
+		x < work.Right && x+w > work.Left &&
+		y < work.Bottom && y+h > work.Top
+	if !intersects {
+		x = work.Left + (workW-w)/2
+		y = work.Top + (workH-h)/2
+		return x, y, w, h
+	}
+
+	if x < work.Left {
+		x = work.Left
+	} else if x+w > work.Right {
+		x = work.Right - w
+	}
+	if y < work.Top {
+		y = work.Top
+	} else if y+h > work.Bottom {
+		y = work.Bottom - h
+	}
+	return x, y, w, h
 }
 
 func screenLogicalSize(screen wailsRuntime.Screen) (int, int) {
