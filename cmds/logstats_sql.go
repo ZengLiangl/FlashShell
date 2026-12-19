@@ -154,6 +154,23 @@ func buildSQLBatches(hits []logStatsHit, table string) ([]logStatsSQLBatch, bool
 		used  bool
 	}
 
+	// 同一条日志可能被普通索引与 sls 副本索引重复采集，先按正文去重，
+	// 否则同一批 INSERT 会被配成两次，SQL 汇总金额翻倍。
+	uniq := make([]logStatsHit, 0, len(hits))
+	seenRaw := make(map[string]struct{}, len(hits))
+	for _, h := range hits {
+		key := h.Raw
+		if key == "" {
+			key = h.Index + "\x00" + h.ID
+		}
+		if _, ok := seenRaw[key]; ok {
+			continue
+		}
+		seenRaw[key] = struct{}{}
+		uniq = append(uniq, h)
+	}
+	hits = uniq
+
 	// 按日志正文自带的时间戳（毫秒精度）排序。
 	// 不能用 @timestamp：它只精确到秒，同一秒内的多条 Preparing/Parameters 会乱序。
 	sorted := make([]logStatsHit, len(hits))
@@ -181,6 +198,23 @@ func buildSQLBatches(hits []logStatsHit, table string) ([]logStatsSQLBatch, bool
 	var pendings []*pending
 	var batches []logStatsSQLBatch
 	anyTruncated := false
+	takePending := func(trace, thread string) *pending {
+		// 找同 trace（或同线程）且尚未使用的最近一条 Preparing
+		for i := len(pendings) - 1; i >= 0; i-- {
+			cand := pendings[i]
+			if cand.used {
+				continue
+			}
+			if trace != "" && cand.trace != "" && cand.trace != trace {
+				continue
+			}
+			if thread != "" && cand.thead != "" && cand.thead != thread {
+				continue
+			}
+			return cand
+		}
+		return nil
+	}
 
 	for _, h := range sorted {
 		line := h.Raw
@@ -210,26 +244,31 @@ func buildSQLBatches(hits []logStatsHit, table string) ([]logStatsSQLBatch, bool
 		if !strings.Contains(line, "Parameters:") {
 			continue
 		}
+		// 采集侧 512KB 截断的 Parameters 行只保留了日志头，不再解析明细，
+		// 但仍要把批次记下来并标记 Truncated，汇总时默认跳过并提示覆盖率。
+		if h.Truncated {
+			p := takePending(trace, thread)
+			if p == nil {
+				continue
+			}
+			p.used = true
+			anyTruncated = true
+			batches = append(batches, logStatsSQLBatch{
+				Table:     p.table,
+				Columns:   p.cols,
+				RowCount:  p.rows,
+				Truncated: true,
+				TraceID:   p.trace,
+				Thread:    p.thead,
+				Timestamp: p.ts,
+			})
+			continue
+		}
 		m := reSQLParameters.FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}
-		// 找同 trace（或同线程）且尚未使用的最近一条 Preparing
-		var p *pending
-		for i := len(pendings) - 1; i >= 0; i-- {
-			cand := pendings[i]
-			if cand.used {
-				continue
-			}
-			if trace != "" && cand.trace != "" && cand.trace != trace {
-				continue
-			}
-			if trace == "" && thread != "" && cand.thead != "" && cand.thead != thread {
-				continue
-			}
-			p = cand
-			break
-		}
+		p := takePending(trace, thread)
 		if p == nil {
 			continue
 		}

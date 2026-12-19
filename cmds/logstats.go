@@ -128,6 +128,9 @@ type logStatsHit struct {
 	TS    string // 时间字段（@timestamp）原值
 	Raw   string // 正文字段（message）内容
 	Trace string // 从正文里解析出的 traceId（MyBatis 日志配对用）
+	// Truncated Parameters 行被日志采集的 512KB 单行上限截断，Raw 只保留日志头，
+	// 不再下载完整的 512KB 正文；仍计入截断批次，默认跳过明细汇总。
+	Truncated bool
 }
 
 type logStatsGroup struct {
@@ -237,41 +240,22 @@ func runLogStats(ctx context.Context, spec logStatsSpec) (*logStatsReport, error
 	if spec.SQLTable != "" {
 		// Preparing 与 Parameters 是两条独立日志（Parameters 可能长达 512KB 被单独落库），
 		// 所以分两次查询：先拿 Preparing 行得到列名与 traceId，再按 traceId 取 Parameters。
-		var sqlHits []logStatsHit
-		seen := map[string]bool{}
-		addHit := func(hit logStatsHit) {
-			key := hit.Index + "\x00" + hit.ID
-			if hit.ID == "" {
-				key = hit.Trace + "\x00" + hit.TS + "\x00" + hit.Raw[:min(64, len(hit.Raw))]
-			}
-			if seen[key] {
-				return
-			}
-			seen[key] = true
-			sqlHits = append(sqlHits, hit)
-		}
-
 		prepQuery := "Preparing: INSERT INTO " + spec.SQLTable
-		if serr := client.scanAllFor(ctx, resolved, prepQuery, func(hit logStatsHit) bool {
-			addHit(hit)
-			return true
-		}); serr != nil {
+		prepHits, serr := client.scanSQLPreparing(ctx, resolved, prepQuery)
+		if serr != nil {
 			return nil, fmt.Errorf("解析 %s 的 Preparing 日志失败: %w", spec.SQLTable, serr)
 		}
 
-		// 按 traceId 补取 Parameters 行
-		traceIDs := collectSQLTraceIDs(sqlHits)
-		for _, tid := range traceIDs {
-			if serr := client.scanAllFor(ctx, resolved, tid, func(hit logStatsHit) bool {
-				if strings.Contains(hit.Raw, "Parameters:") {
-					addHit(hit)
-				}
-				return true
-			}); serr != nil {
-				// 单个 traceId 失败不整体失败，继续下一个
-				continue
-			}
+		// 按「批次所在的短时间窗 + traceId + Parameters」补取 Parameters 行。
+		// 不能按 traceId 扫整周：traceId 会被同一线程的大量语句复用，单条 traceId
+		// 一周可命中上万条日志，其中还夹杂 SELECT 的 Parameters，既超时又会串批次。
+		paramHits, serr := client.scanSQLParameters(ctx, resolved, prepHits, !spec.SQLIncludeTruncated)
+		if serr != nil {
+			return nil, fmt.Errorf("解析 %s 的 Parameters 日志失败: %w", spec.SQLTable, serr)
 		}
+
+		// 同一条日志会同时进入普通索引与 sls 副本索引，按正文内容去重，避免批次翻倍。
+		sqlHits := dedupSQLHits(prepHits, paramHits)
 		if batches, _ := buildSQLBatches(sqlHits, spec.SQLTable); len(batches) > 0 {
 			cols := batches[0].Columns
 			amountCol := spec.SQLAmountCol
