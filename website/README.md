@@ -1,12 +1,12 @@
 # FlashShell 官网（VitePress）
 
-产品文档站与落地页，基于 [VitePress](https://vitepress.dev/) 1.6。
+产品文档站与落地页，基于 [VitePress](https://vitepress.dev/) 1.6。落地页（`index.md`，`layout: landing`）由自定义主题 `.vitepress/theme/LandingPage.vue` 渲染；文档页沿用默认主题并叠加品牌样式 `.vitepress/theme/custom.css`。
 
 ## 本地开发
 
 ```bash
 cd website
-npm install
+npm ci
 npm run dev
 ```
 
@@ -26,8 +26,8 @@ npm run preview    # 预览构建结果
 | 路径 | 说明 |
 | --- | --- |
 | `.vitepress/config.mts` | 站点配置、导航、侧栏、本地搜索 |
-| `.vitepress/theme/` | 默认主题 + 品牌色自定义 |
-| `index.md` | 首页 |
+| `.vitepress/theme/` | `Layout.vue` 分流落地页与文档页；`LandingPage.vue` + `landing.css` 为落地页 |
+| `index.md` | 首页（自定义落地页） |
 | `guide/` | 入门文档 |
 | `features/` | 功能页 |
-| `public/` | 静态资源（logo / favicon） |
+| `public/` | 静态资源（logo / favicon / 界面截图） |

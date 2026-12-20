@@ -4,7 +4,7 @@ export default defineConfig({
   lang: 'zh-CN',
   title: 'FlashShell',
   description:
-    'FlashShell — 多会话 SSH / SFTP 桌面终端。YAML 任务流水线 × 多会话 Shell × 本地 PTY，把构建、发布、联调、登舰运维收进同一个桌面港。',
+    'FlashShell — 本地优先的桌面运维工作台。多会话 SSH / SFTP 终端、YAML 任务流水线、Docker、Nginx 证书与 MCP 受控访问，收进同一个窗口。',
   cleanUrls: true,
   lastUpdated: true,
   ignoreDeadLinks: true,
@@ -24,19 +24,20 @@ export default defineConfig({
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
     ['link', { rel: 'apple-touch-icon', href: '/logo.png' }],
-    ['meta', { name: 'theme-color', content: '#409eff' }],
-    ['meta', { name: 'keywords', content: 'FlashShell,SSH,SFTP,终端,桌面,Wails,Vue,运维,任务流水线,YAML' }],
+    ['meta', { name: 'theme-color', content: '#0b1424' }],
+    ['meta', { name: 'keywords', content: 'FlashShell,SSH,SFTP,终端,桌面,Wails,Vue,运维,任务流水线,YAML,Docker,Nginx,ACME,MCP,凭据保险库' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:locale', content: 'zh-CN' }],
-    ['meta', { property: 'og:title', content: 'FlashShell — 多会话 SSH / SFTP 桌面终端' }],
+    ['meta', { property: 'og:title', content: 'FlashShell — 本地优先的桌面运维工作台' }],
     ['meta', { property: 'og:site_name', content: 'FlashShell' }],
     [
       'meta',
       {
         property: 'og:description',
-        content: 'YAML 任务流水线 × 多会话 SSH / SFTP × 本地 Shell，任务与终端并行，互不抢舵。',
+        content: '终端是起点，不是全部。多会话 SSH / SFTP、YAML 流水线、Docker、Nginx 证书与 MCP 审批，在同一个本地桌面工作台完成。',
       },
     ],
+    ['meta', { property: 'og:image', content: '/app-home.png' }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
   ],
 
@@ -74,7 +75,6 @@ export default defineConfig({
 
     nav: [
       { text: '首页', link: '/' },
-      { text: '为什么用', link: '/why' },
       { text: '快速开始', link: '/guide/quick-start' },
       {
         text: '功能',
@@ -82,8 +82,10 @@ export default defineConfig({
           { text: 'Shell 工作台', link: '/features/shell' },
           { text: '任务流水线', link: '/features/tasks' },
           { text: 'SFTP 文件管理', link: '/features/sftp' },
-          { text: 'SSH 隧道', link: '/features/tunnel' },
+          { text: 'Docker / 监控 / 证书', link: '/features/operations' },
+          { text: 'MCP 与审计', link: '/features/mcp' },
           { text: '安全与配置', link: '/features/security' },
+          { text: 'SSH 隧道与网络', link: '/features/tunnel' },
         ],
       },
       { text: '下载', link: '/download' },
@@ -107,14 +109,16 @@ export default defineConfig({
       '/features/': [
         {
           text: '功能',
-          items: [
-            { text: 'Shell 工作台', link: '/features/shell' },
-            { text: '任务流水线', link: '/features/tasks' },
-            { text: 'SFTP 文件管理', link: '/features/sftp' },
-            { text: 'SSH 隧道', link: '/features/tunnel' },
-            { text: '安全与配置', link: '/features/security' },
-          ],
-        },
+        items: [
+          { text: 'Shell 工作台', link: '/features/shell' },
+          { text: '任务流水线', link: '/features/tasks' },
+          { text: 'SFTP 文件管理', link: '/features/sftp' },
+          { text: 'Docker / 监控 / 证书', link: '/features/operations' },
+          { text: 'MCP 与审计', link: '/features/mcp' },
+          { text: '安全与配置', link: '/features/security' },
+          { text: 'SSH 隧道与网络', link: '/features/tunnel' },
+        ],
+      },
       ],
     },
 
@@ -123,7 +127,7 @@ export default defineConfig({
     ],
 
     footer: {
-      message: 'MIT License · Go + Wails v2 · Vue 3 + xterm.js',
+      message: 'MIT License · 本地优先 · Go + Wails v2 · Vue 3 + xterm.js',
       copyright: 'Copyright © 2026 FlashShell',
     },
   },

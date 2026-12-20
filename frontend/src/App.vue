@@ -41,7 +41,7 @@
       />
 
       <!-- 首页：任务项目 + 主机单页 -->
-      <main v-show="activeView === 'home'" class="view home active">
+      <main v-show="activeView === 'home'" class="view home active command-home-view">
         <HomePage
           ref="homePageRef"
           :projects="projects"

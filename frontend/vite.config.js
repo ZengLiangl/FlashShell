@@ -4,8 +4,23 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
+const wailsMock = () => ({
+    name: 'flashshell-wails-mock',
+    transformIndexHtml(html) {
+        return {
+            html,
+            tags: [{
+                tag: 'script',
+                attrs: { src: '/dev/mock-wails.js' },
+                injectTo: 'head-prepend',
+            }],
+        }
+    },
+})
+
 export default defineConfig({
     plugins: [
+        ...(process.env.VITE_WAILS_MOCK === '1' ? [wailsMock()] : []),
         vue(),
         AutoImport({
             resolvers: [ElementPlusResolver({ importStyle: 'css' })],
