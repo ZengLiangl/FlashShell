@@ -58,6 +58,41 @@ func TestBuildSQLParamsMetaQueryMultipleWindows(t *testing.T) {
 	if len(b["should"].([]any)) != 2 {
 		t.Fatalf("两个时间窗应生成两个 should 子句")
 	}
+	must := b["must"].([]any)
+	if len(must) != 1 {
+		t.Fatalf("未指定类名时 must 应只有 Parameters 一个条件，实际 %d", len(must))
+	}
+}
+
+func TestBuildSQLParamsMetaQueryAddsClassFilter(t *testing.T) {
+	from := time.Date(2026, 12, 14, 1, 59, 53, 0, time.UTC)
+	to := time.Date(2026, 12, 14, 2, 0, 23, 0, time.UTC)
+	q := buildSQLParamsMetaQuery("message", "@timestamp", []sqlTraceWindow{
+		{TraceID: "443472967917", From: from, To: to},
+	}, "c.g.s.m.S.insertBatchSomeColumn")
+	b := q["bool"].(map[string]any)
+	must := b["must"].([]any)
+	if len(must) != 2 {
+		t.Fatalf("指定单个类名时 must 应有两个条件，实际 %d", len(must))
+	}
+	cls := must[1].(map[string]any)["match_phrase"].(map[string]any)["message"]
+	if cls != "c.g.s.m.S.insertBatchSomeColumn" {
+		t.Fatalf("类名过滤条件不对: %v", cls)
+	}
+}
+
+func TestSQLLogLineClass(t *testing.T) {
+	line := "2026-12-14 02:00:03.866 443472967917 [acquiring-thread-7] DEBUG c.g.s.m.S.insertBatchSomeColumn - [debug,135] - ==> Parameters: 1(Long)"
+	if got := sqlLogLineClass(line); got != "c.g.s.m.S.insertBatchSomeColumn" {
+		t.Fatalf("类名提取错误: %q", got)
+	}
+	selectLine := "2026-12-14 02:00:00.138 760102799429 [acquiring-thread-6] DEBUG c.g.s.m.S.selectCount - [debug,135] - ==> Parameters: 20261213(String)"
+	if got := sqlLogLineClass(selectLine); got != "c.g.s.m.S.selectCount" {
+		t.Fatalf("SELECT 类名提取错误: %q", got)
+	}
+	if got := sqlLogLineClass("plain message"); got != "" {
+		t.Fatalf("非标准日志应返回空类名，实际 %q", got)
+	}
 }
 
 func TestBuildSQLBatchesTruncatedAndDedup(t *testing.T) {

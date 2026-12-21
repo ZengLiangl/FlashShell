@@ -45,7 +45,7 @@ const (
 	logStatsDefaultCompareLabel = `统计数量2`
 	logStatsDefaultPageSize     = 1000
 	logStatsDefaultMaxDocs      = 200000
-	logStatsDefaultTimeout      = 120 * time.Second
+	logStatsDefaultTimeout      = 240 * time.Second
 
 	logStatsDedupDefault   = "message"
 	logStatsDupSampleLimit = 20
@@ -236,6 +236,25 @@ func runLogStats(ctx context.Context, spec logStatsSpec) (*logStatsReport, error
 	// 扫描过程中可能因 Kibana 代理超时切到 ES 直连，端点描述要在这之后再取
 	report.Endpoint = client.describeEndpoint()
 
+	// 对比项（如另一类计数日志）：复用同一个客户端与时间窗，紧跟主查询再扫一遍。
+	// 放在 SQL 大批量取数之前，避免前面的重查询导致 ES 缓存/内存压力把这一步拖慢。
+	if strings.TrimSpace(spec.CompareQuery) != "" && spec.ComparePattern != nil {
+		compareSpec := spec
+		compareSpec.Query = spec.CompareQuery
+		compareSpec.Pattern = spec.ComparePattern
+		compareSpec.PatternText = spec.ComparePatternText
+		compareSpec.ShowDup = false // 对比项不重复列样本
+
+		cmp, cerr := collectLogStats(ctx, client, resolved, spec.CompareQuery, spec.ComparePattern)
+		if cerr != nil {
+			return nil, fmt.Errorf("统计对比项 %q 失败: %w", spec.CompareQuery, cerr)
+		}
+		cmp.Spec = compareSpec
+		cmp.ResolvedIdx = resolved
+		cmp.Endpoint = client.describeEndpoint()
+		report.Compare = cmp
+	}
+
 	// --sql-table：单独扫一次该表的 INSERT/Parameters 日志（主查询关键词里通常不含 SQL）
 	if spec.SQLTable != "" {
 		// Preparing 与 Parameters 是两条独立日志（Parameters 可能长达 512KB 被单独落库），
@@ -276,24 +295,6 @@ func runLogStats(ctx context.Context, spec logStatsSpec) (*logStatsReport, error
 			report.SQL.TradeCol = tradeCol
 		}
 		report.Endpoint = client.describeEndpoint()
-	}
-
-	// 对比项（如另一类计数日志）：复用同一个客户端与时间窗，再扫一遍
-	if strings.TrimSpace(spec.CompareQuery) != "" && spec.ComparePattern != nil {
-		compareSpec := spec
-		compareSpec.Query = spec.CompareQuery
-		compareSpec.Pattern = spec.ComparePattern
-		compareSpec.PatternText = spec.ComparePatternText
-		compareSpec.ShowDup = false // 对比项不重复列样本
-
-		cmp, cerr := collectLogStats(ctx, client, resolved, spec.CompareQuery, spec.ComparePattern)
-		if cerr != nil {
-			return nil, fmt.Errorf("统计对比项 %q 失败: %w", spec.CompareQuery, cerr)
-		}
-		cmp.Spec = compareSpec
-		cmp.ResolvedIdx = resolved
-		cmp.Endpoint = client.describeEndpoint()
-		report.Compare = cmp
 	}
 
 	report.Truncated = client.truncated
@@ -869,7 +870,7 @@ func logStatsUsage() string {
 		"  [--compare 对比搜索内容] [--compare-pattern 对比正则]（对比项同样支持查询词标签）\n" +
 		"  [--query-mode phrase|match|term|query_string] [--user 用户:密码] [--api-key KEY]\n" +
 		"  [--es-url http://host:9200] [--insecure] [--page-size 1000] [--max-docs 200000]\n" +
-		"  [--timeout 120s] [--group hour|day] [--desc] [--show-raw] [--summary-only]\n" +
+		"  [--timeout 240s] [--group hour|day] [--desc] [--show-raw] [--summary-only]\n" +
 		"  [--week-start sunday|monday]（默认 sunday，与 Kibana 日历一致）\n" +
 		"  [--dedup message|timestamp|id|none]（默认 message：重复采集的同一条日志只算一次）\n" +
 		"  [--show-dup] 列出被跳过的重复样本\n" +
@@ -1349,6 +1350,10 @@ type logStatsClient struct {
 	endpointNote  string
 	truncated     bool
 	partialReason string
+	// 具体索引清单（按日期裁剪查询范围用，懒加载一次）
+	indexCatalogTried bool
+	indexCatalogOK    bool
+	indexCatalog      []logStatsIndexEntry
 }
 
 // logStatsHTTPError 带上状态码与响应体，便于判断是否 Kibana 代理超时
@@ -1666,8 +1671,9 @@ func (c *logStatsClient) scanAllFor(ctx context.Context, index, query string, on
 // scanChunks 把 [From, To] 切成若干窗口逐段扫描
 func (c *logStatsClient) scanChunks(ctx context.Context, index, query string, onDoc func(hit logStatsHit) bool) (int, error) {
 	delivered := 0
-	for _, win := range logStatsWindows(c.spec.From, c.spec.To, c.spec.Chunk) {
-		n, err := c.scanOnce(ctx, index, query, win[0], win[1], onDoc)
+	ranges := c.scanRanges(ctx, index, logStatsWindows(c.spec.From, c.spec.To, c.spec.Chunk))
+	for _, rg := range ranges {
+		n, err := c.scanOnce(ctx, rg.Index, query, rg.From, rg.To, onDoc)
 		delivered += n
 		if err != nil {
 			return delivered, err

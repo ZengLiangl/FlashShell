@@ -28,6 +28,7 @@ const (
 	sqlTraceWindowGap  = 2 * time.Minute
 	sqlTraceWindowPad  = 10 * time.Second
 	sqlTraceWindowSize = 16
+	sqlMetaGroupSpan   = 72 * time.Hour
 	sqlMGetChunk       = 200
 	// 日志采集单行上限 512KB；观测到落盘长度为 524287/524288。
 	sqlParamsTruncatedLen = 512*1024 - 64
@@ -133,7 +134,8 @@ func buildSQLTraceWindows(hits []logStatsHit) []sqlTraceWindow {
 }
 
 // buildSQLParamsMetaQuery 一次查询多个批次时间窗里的 Parameters 元数据。
-func buildSQLParamsMetaQuery(field, timeField string, windows []sqlTraceWindow) map[string]any {
+// classes 非空时限定 logger 类名，把同一 traceId/线程窗口里 SELECT 等语句的 Parameters 排除掉。
+func buildSQLParamsMetaQuery(field, timeField string, windows []sqlTraceWindow, classes ...string) map[string]any {
 	should := make([]any, 0, len(windows))
 	globalFrom, globalTo := windows[0].From, windows[0].To
 	for _, w := range windows {
@@ -161,6 +163,26 @@ func buildSQLParamsMetaQuery(field, timeField string, windows []sqlTraceWindow) 
 			},
 		})
 	}
+	must := []any{
+		map[string]any{"match_phrase": map[string]any{field: "Parameters"}},
+	}
+	if len(classes) > 0 {
+		classShould := make([]any, 0, len(classes))
+		for _, cls := range classes {
+			cls = strings.TrimSpace(cls)
+			if cls == "" {
+				continue
+			}
+			classShould = append(classShould, map[string]any{"match_phrase": map[string]any{field: cls}})
+		}
+		if len(classShould) == 1 {
+			must = append(must, classShould[0])
+		} else if len(classShould) > 1 {
+			must = append(must, map[string]any{
+				"bool": map[string]any{"should": classShould, "minimum_should_match": 1},
+			})
+		}
+	}
 	return map[string]any{
 		"bool": map[string]any{
 			"filter": []any{
@@ -173,9 +195,7 @@ func buildSQLParamsMetaQuery(field, timeField string, windows []sqlTraceWindow) 
 					},
 				},
 			},
-			"must": []any{
-				map[string]any{"match_phrase": map[string]any{field: "Parameters"}},
-			},
+			"must":                 must,
 			"should":               should,
 			"minimum_should_match": 1,
 		},
@@ -258,8 +278,10 @@ func (c *logStatsClient) scanCompactOnce(ctx context.Context, index string, quer
 		if err := json.Unmarshal(data, &out); err != nil {
 			return seen, fmt.Errorf("解析紧凑查询结果失败: %v（%s）", err, snippet(data))
 		}
-		if reason := (logStatsPage{Shards: out.Shards}).PartialFailure(); reason != "" && c.partialReason == "" {
-			c.partialReason = reason
+		if reason := (logStatsPage{Shards: out.Shards}).PartialFailure(); reason != "" {
+			if c.partialReason == "" {
+				c.partialReason = reason
+			}
 		}
 		if out.TimedOut {
 			c.partialReason = "ES 查询超时（timed_out）"
@@ -341,10 +363,10 @@ func parseSQLParamsInfo(info string) (msgLen int, prefix string, ok bool) {
 // scanSQLPreparing 只下载 Preparing 的日志头与行数，不再拉取完整的占位符长正文。
 func (c *logStatsClient) scanSQLPreparing(ctx context.Context, index, prepQuery string) ([]logStatsHit, error) {
 	var out []logStatsHit
-	windows := logStatsWindows(c.spec.From, c.spec.To, c.spec.Chunk)
-	for _, win := range windows {
-		query := c.buildQueryForQuery(win[0], win[1], prepQuery)
-		_, err := c.scanCompactFor(ctx, index, query, sqlPreparingMetaScript, func(ch logStatsCompactHit) bool {
+	ranges := c.scanRanges(ctx, index, logStatsWindows(c.spec.From, c.spec.To, c.spec.Chunk))
+	for _, rg := range ranges {
+		query := c.buildQueryForQuery(rg.From, rg.To, prepQuery)
+		_, err := c.scanCompactFor(ctx, rg.Index, query, sqlPreparingMetaScript, func(ch logStatsCompactHit) bool {
 			prefix, rows, ok := parseSQLPreparingInfo(ch.Info)
 			if !ok || !strings.Contains(prefix, "Preparing:") {
 				return true
@@ -366,6 +388,36 @@ func (c *logStatsClient) scanSQLPreparing(ctx context.Context, index, prepQuery 
 		}
 	}
 	return out, nil
+}
+
+type sqlTraceWindowGroup struct {
+	Day     string
+	From    time.Time
+	To      time.Time
+	Windows []sqlTraceWindow
+}
+
+// groupSQLTraceWindows 把批次时间窗按最近 72 小时分组，每组最多 sqlTraceWindowSize 个。
+// 这样本月跨度下不会每条任务都发一次 ES 请求，同时每组也只落到相邻几天的少量索引。
+func groupSQLTraceWindows(windows []sqlTraceWindow) []sqlTraceWindowGroup {
+	groups := make([]sqlTraceWindowGroup, 0, len(windows))
+	for _, w := range windows {
+		day := w.From.Add(sqlTraceWindowPad).UTC().Format("2006-01-02")
+		if len(groups) == 0 ||
+			len(groups[len(groups)-1].Windows) >= sqlTraceWindowSize ||
+			w.To.Sub(groups[len(groups)-1].From) > sqlMetaGroupSpan {
+			groups = append(groups, sqlTraceWindowGroup{Day: day, From: w.From, To: w.To})
+		}
+		g := &groups[len(groups)-1]
+		if w.From.Before(g.From) {
+			g.From = w.From
+		}
+		if w.To.After(g.To) {
+			g.To = w.To
+		}
+		g.Windows = append(g.Windows, w)
+	}
+	return groups
 }
 
 type logStatsMGetDoc struct {
@@ -413,11 +465,26 @@ func (c *logStatsClient) scanSQLParameters(ctx context.Context, index string, pr
 		return nil, nil
 	}
 
+	classSet := make(map[string]struct{})
+	for _, h := range prepHits {
+		if cls := sqlLogLineClass(h.Raw); cls != "" {
+			classSet[cls] = struct{}{}
+		}
+	}
+	classes := make([]string, 0, len(classSet))
+	for cls := range classSet {
+		classes = append(classes, cls)
+	}
+	sort.Strings(classes)
+
 	var compactHits []logStatsCompactHit
-	for start := 0; start < len(windows); start += sqlTraceWindowSize {
-		end := min(start+sqlTraceWindowSize, len(windows))
-		query := buildSQLParamsMetaQuery(c.logField(), c.timeField(), windows[start:end])
-		_, err := c.scanCompactFor(ctx, index, query, sqlParamsMetaScript, func(ch logStatsCompactHit) bool {
+	for _, g := range groupSQLTraceWindows(windows) {
+		groupIndex, ok := c.indexForWindow(ctx, index, g.From, g.To)
+		if !ok {
+			continue
+		}
+		query := buildSQLParamsMetaQuery(c.logField(), c.timeField(), g.Windows, classes...)
+		_, err := c.scanCompactFor(ctx, groupIndex, query, sqlParamsMetaScript, func(ch logStatsCompactHit) bool {
 			compactHits = append(compactHits, ch)
 			return true
 		})
@@ -431,12 +498,25 @@ func (c *logStatsClient) scanSQLParameters(ctx context.Context, index string, pr
 
 	var out []logStatsHit
 	var fetchDocs []map[string]string
-	seenFetch := make(map[string]struct{})
+	seenPayload := make(map[string]struct{})
 	for _, ch := range compactHits {
 		msgLen, prefix, ok := parseSQLParamsInfo(ch.Info)
 		if !ok || !strings.Contains(prefix, "Parameters:") {
 			continue
 		}
+		if len(classes) > 0 {
+			if cls := sqlLogLineClass(prefix); cls != "" {
+				if _, allowed := classSet[cls]; !allowed {
+					continue
+				}
+			}
+		}
+		// prefix 由正文日志时间/线程/类名 + Parameters 开头组成；同一条日志的普通索引与
+		// sls 副本 prefix 完全相同，按 prefix 去重可让每个批次只取一份完整正文。
+		if _, dup := seenPayload[prefix]; dup {
+			continue
+		}
+		seenPayload[prefix] = struct{}{}
 		if skipTruncated && msgLen >= sqlParamsTruncatedLen {
 			out = append(out, logStatsHit{
 				ID:        ch.ID,
@@ -447,11 +527,6 @@ func (c *logStatsClient) scanSQLParameters(ctx context.Context, index string, pr
 			})
 			continue
 		}
-		key := ch.Index + "\x00" + ch.ID
-		if _, ok := seenFetch[key]; ok {
-			continue
-		}
-		seenFetch[key] = struct{}{}
 		fetchDocs = append(fetchDocs, map[string]string{"_index": ch.Index, "_id": ch.ID})
 	}
 

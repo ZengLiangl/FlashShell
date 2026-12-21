@@ -69,7 +69,19 @@ var (
 	reSQLValueType = regexp.MustCompile(`\((String|Long|Integer|Short|Byte|Double|Float|BigDecimal|BigInteger|Boolean|Timestamp|Date|Time|LocalDateTime|LocalDate|LocalTime|byte\[\])\)`)
 	// 日志行前缀：时间 traceId [thread]
 	reLogLinePrefix = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?)\s+(\d+)?\s*\[([^\]]*)\]`)
+	// 日志行前缀里的 logger/Mapper 类名：时间 [traceId] [thread] LEVEL class -
+	reLogLineClass = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?\s+\d*\s*\[[^\]]*\]\s+\S+\s+(\S+)\s+-`)
 )
+
+// sqlLogLineClass 取 MyBatis 日志的 logger/Mapper 类名。
+// 同一条语句的 Preparing 与 Parameters 是同一个 logger 打出来的，类名相同；
+// 用它可以把同一 traceId+线程时间窗内 SELECT 语句的 Parameters 排除掉。
+func sqlLogLineClass(raw string) string {
+	if m := reLogLineClass.FindStringSubmatch(raw); m != nil {
+		return m[1]
+	}
+	return ""
+}
 
 // parseSQLParameters 把 "1(Long), 2(String), null, 3.50(BigDecimal)" 拆成值列表。
 // null 没有类型后缀，需要单独识别；值里可能含逗号和括号（如带格式的金额），
