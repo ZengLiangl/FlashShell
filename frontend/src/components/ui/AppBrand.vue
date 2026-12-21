@@ -2,12 +2,11 @@
   <div class="brand app-brand">
     <span class="brand-mark" :class="{ 'has-img': !!appIconPreview }" aria-hidden="true">
       <img v-if="appIconPreview" :src="appIconPreview" class="brand-mark-img" alt="" />
-      <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6.5 8.5 11.5 12l-5 3.5" />
-        <path d="M13.5 16h4.5" />
+      <svg v-else viewBox="0 0 24 24" fill="currentColor">
+        <path d="M13.2 2 3 14h6.5l-1 8L20 10h-6.5l-.3-8z" />
       </svg>
     </span>
-    <span class="brand-wordmark">FlashShell</span>
+    FlashShell
   </div>
 </template>
 
@@ -37,9 +36,9 @@ export default {
 }
 
 .brand-mark-img {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
   object-fit: contain;
   display: block;
 }

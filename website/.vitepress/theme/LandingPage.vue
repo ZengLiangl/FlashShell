@@ -145,12 +145,12 @@ onBeforeUnmount(() => {
             <div class="fs-app-frame">
               <div class="fs-frame-bar" aria-hidden="true">
                 <span class="fs-frame-dots"><i /><i /><i /></span>
-                <span class="fs-frame-title">FlashShell — 运维指挥台</span>
+                <span class="fs-frame-title">FlashShell — 运维工作台</span>
                 <span class="fs-frame-tag">WORKSPACE</span>
               </div>
               <img
                 src="/app-home.png"
-                alt="FlashShell 桌面端运维指挥台首页"
+                alt="FlashShell 桌面端运维工作台首页"
                 width="1440"
                 height="1000"
                 loading="eager"

@@ -42,16 +42,6 @@ Linux 构建还需 GTK 3 与 WebKitGTK 开发包，详见 Wails 平台依赖说�
 
 后台日志路径（类 Unix）：`/tmp/FlashShell.out`、`/tmp/FlashShell.err`。
 
-## 独立浏览器预览
-
-无需启动 Go 后端即可在浏览器中查看界面（使用内置 mock 数据）：
-
-```bash
-cd frontend
-VITE_WAILS_MOCK=1 npm run dev
-# 打开 http://127.0.0.1:3000
-```
-
 ## 全局数据目录
 
 ```text

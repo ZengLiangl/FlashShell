@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-light.png" alt="FlashShell 运维指挥台首页" width="100%" />
+  <img src="docs/screenshots/app-home-legacy.png" alt="FlashShell 首页" width="100%" />
 </p>
 
 ---
@@ -107,15 +107,11 @@
 
 ## 界面
 
-首页是「运维指挥台」：顶部搜索同时支持主机名、IP、标签、项目名以及 `user@host:port` 快速连接；主区显示实时工作台概况、自动化流水线与常用主机；全部主机按分组折叠，标签可筛选。
+首页双区展示「任务项目 + 主机」：顶部搜索支持主机名、IP、标签、项目名以及 `user@host:port` 快速连接；任务与终端视图并行保活，切换不丢会话。
 
 <p align="center">
-  <img src="docs/screenshots/desktop-dark.png" alt="FlashShell 深色主题" width="100%" />
-</p>
-
-- 浅色与深色两套界面共用语义令牌；终端配色独立可选。
+- 浅色 / 暗色 / 跟随系统主题；终端配色预设独立可选。
 - 左侧导航在首页、任务、终端与「审计 / 凭据」之间切换，任务与终端状态不会因切换而丢失。
-- 动效只用于状态反馈和空间连续性，并遵循 `prefers-reduced-motion` 与 `prefers-reduced-transparency`。
 
 ---
 
@@ -176,18 +172,6 @@ cd frontend
 node --test src/utils/*.test.js  # 前端工具函数测试
 npm run build                    # Vite 生产构建
 ```
-
-### 独立浏览器预览（无需启动 Go 后端）
-
-重构界面或在没有 Wails 环境时查看首页，可以使用内置的浏览器 mock：
-
-```bash
-cd frontend
-VITE_WAILS_MOCK=1 npm run dev
-# 打开 http://127.0.0.1:3000
-```
-
-预览脚本位于 [frontend/dev/mock-wails.js](frontend/dev/mock-wails.js)，只在设置 `VITE_WAILS_MOCK=1` 时注入，不会进入生产构建；它提供示例项目、主机、会话和只读状态，不执行真实 SSH 操作。
 
 ### 运行参数
 
@@ -298,7 +282,7 @@ FlashDock/
 ├── cmds/                 # 远程特殊命令：upload、tar、backup、purge、logstats 等
 ├── mcp/                  # MCP 协议服务、工具、策略、审批队列、审计与脱敏
 ├── netproxy/             # HTTP / SOCKS 代理拨号
-├── frontend/             # Vue 3 桌面界面；dev/mock-wails.js 为可选浏览器预览
+├── frontend/             # Vue 3 桌面界面（wailsjs/ 为生成绑定）
 ├── website/              # VitePress 官网与文档站
 ├── docs/                 # 设计记录、截图与内部报告
 ├── build/                # 图标与平台打包资源

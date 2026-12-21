@@ -1,57 +1,39 @@
 <template>
   <header
-    class="home-header cc-topbar"
+    class="home-header"
     @dblclick="onChromeTitleDblActivate"
     @mousedown="onChromeTitlePointerDown"
   >
-    <div class="home-header-inner cc-topbar-inner">
-      <div class="cc-topbar-title" aria-hidden="true">
-        <span class="cc-topbar-kicker">OPERATIONS</span>
-        <span class="cc-topbar-name">运维指挥台</span>
-      </div>
-
+    <div class="home-header-inner">
       <AppSearch
         ref="searchInputRef"
         v-model="machineKeyword"
         class="home-search-wrap"
-        placeholder="搜索主机、项目，或输入 SSH 地址…"
+        placeholder="查找主机或输入 SSH 地址快速连接…"
         @enter="onSearchEnter"
       />
-
-      <div class="home-header-actions cc-topbar-actions">
-        <button
-          type="button"
-          class="cc-top-action cc-top-action--primary"
+      <div class="home-header-spacer" />
+      <div class="home-header-actions">
+        <AppButton class="home-toolbar-btn home-toolbar-btn--icon" title="新建主机" aria-label="新建主机" @click="$emit('add-machine')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </AppButton>
+        <AppButton
+          class="home-toolbar-btn home-toolbar-btn--icon"
           :title="liveSessionCount > 0 ? '返回终端' : '打开终端'"
+          :aria-label="liveSessionCount > 0 ? '返回终端' : '打开终端'"
           @click="$emit('open-shell')"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 17l6-6-6-6M12 19h8" />
           </svg>
-          <span>{{ liveSessionCount > 0 ? '返回终端' : '打开终端' }}</span>
-        </button>
-        <button
-          type="button"
-          class="cc-top-action cc-top-action--square"
-          title="新建主机"
-          aria-label="新建主机"
-          @click="$emit('add-machine')"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="cc-top-action cc-top-action--square"
-          title="配置文件"
-          aria-label="配置文件"
-          @click.stop="toggleConfigMenu"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        </AppButton>
+        <AppButton class="home-toolbar-btn home-toolbar-btn--icon" title="配置文件" aria-label="配置文件" @click.stop="toggleConfigMenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
             <path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" />
           </svg>
-        </button>
+        </AppButton>
       </div>
 
       <Transition name="fd-menu">
@@ -92,293 +74,150 @@
     </div>
   </header>
 
-  <div class="home-scroll cc-scroll">
-    <div class="home-scroll-inner command-home">
-      <section v-show="!hasSearch" class="cc-hero" aria-labelledby="cc-hero-title">
-        <span class="cc-hero-orbit cc-hero-orbit--one" aria-hidden="true" />
-        <span class="cc-hero-orbit cc-hero-orbit--two" aria-hidden="true" />
+  <div class="home-scroll">
+    <div class="home-scroll-inner">
+    <template v-if="hasProjects">
+      <SectionTitle title="任务项目" :count="projects.length">
+        <template #icon>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+        </template>
+      </SectionTitle>
 
-        <div class="cc-hero-copy">
-          <div class="cc-eyebrow">
-            <span class="cc-live-dot" aria-hidden="true" />
-            <span>OPERATIONS WORKSPACE</span>
-            <span class="cc-eyebrow-sep" aria-hidden="true" />
-            <span>{{ currentDate }}</span>
-          </div>
-          <h1 id="cc-hero-title">
-            把复杂运维，<br />
-            <span class="cc-hero-gradient">收进一个窗口。</span>
-          </h1>
-          <p class="cc-hero-lead">
-            连接主机、编排流水线、排查故障。SSH / SFTP、Docker、Nginx 证书与 MCP 审批在同一条工作流里完成。
-          </p>
-          <div class="cc-hero-cta">
-            <button type="button" class="cc-btn cc-btn--primary" @click="$emit('open-shell')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 17l6-6-6-6M12 19h8" />
-              </svg>
-              打开终端
-              <svg class="cc-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-            <button type="button" class="cc-btn cc-btn--ghost" @click="$emit('add-machine')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              接入新主机
-            </button>
-          </div>
-          <ul class="cc-hero-capabilities" aria-label="核心能力">
-            <li>SSH / SFTP / PTY</li>
-            <li>YAML PIPELINES</li>
-            <li>DOCKER</li>
-            <li>MCP ACCESS</li>
-          </ul>
-        </div>
+      <div v-if="filteredProjects.length" class="proj-grid">
+        <ProjectCard
+          v-for="project in filteredProjects"
+          :key="project.name"
+          :name="project.name"
+          :description="project.description || '暂无描述'"
+          :meta="`${(project.subprojects || []).length} 子项目`"
+          @click="$emit('select-project', project)"
+        >
+          <template #icon>
+            <el-icon :size="16"><Folder /></el-icon>
+          </template>
+        </ProjectCard>
+      </div>
+    </template>
 
-        <aside class="cc-hero-board" aria-label="工作台实时概况">
-          <div class="cc-board-top">
-            <div class="cc-board-dots" aria-hidden="true"><i /><i /><i /></div>
-            <span class="cc-board-label">WORKSPACE / LIVE</span>
-            <span class="cc-board-state" :class="{ 'is-idle': !liveHostCount }">
-              <span class="cc-board-state-dot" aria-hidden="true" />
-              {{ liveHostCount ? '运行中' : '待命' }}
-            </span>
-          </div>
-
-          <div class="cc-board-metric">
-            <strong>{{ liveHostCount }}</strong>
-            <span>/ {{ (machines || []).length }} 台主机在线</span>
-          </div>
-          <div class="cc-board-progress" role="presentation">
-            <span :style="{ width: `${onlinePercent}%` }" />
-          </div>
-
-          <div class="cc-board-list">
-            <template v-if="liveSessionRows.length">
-              <div v-for="row in liveSessionRows" :key="row.key" class="cc-board-row">
-                <span class="cc-board-session-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 8l4 4-4 4M12 16h7" />
-                  </svg>
-                </span>
-                <span class="cc-board-row-copy">
-                  <strong>{{ row.name }}</strong>
-                  <span>{{ row.addr }}</span>
-                </span>
-                <span class="cc-board-live"><i aria-hidden="true" />LIVE</span>
-              </div>
-            </template>
-            <div v-else class="cc-board-idle">
-              <span class="cc-board-idle-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 8l4 4-4 4M12 16h7" />
-                </svg>
-              </span>
-              <span class="cc-board-row-copy">
-                <strong>终端待命中</strong>
-                <span>连接后的会话会实时出现在这里。</span>
-              </span>
-              <button type="button" class="cc-board-idle-action" @click="$emit('open-shell')">打开终端</button>
-            </div>
-          </div>
-
-          <div class="cc-board-stats">
-            <div>
-              <span>自动化项目</span>
-              <strong>{{ projects.length }}</strong>
-            </div>
-            <div>
-              <span>子项目</span>
-              <strong>{{ totalSubprojects }}</strong>
-            </div>
-            <div>
-              <span>已存主机</span>
-              <strong>{{ (machines || []).length }}</strong>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      <div v-if="quickConnectHint" class="quick-connect-bar cc-quick-bar">
+    <template v-if="(machines || []).length">
+      <div v-if="quickConnectHint" class="quick-connect-bar">
         <span class="quick-connect-text">{{ quickConnectHint.text }}</span>
-        <button type="button" class="cc-inline-action" @click="onQuickConnect">
-          {{ quickConnectHint.action }}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
+        <el-tooltip :content="quickConnectHint.action" placement="top">
+          <el-button size="small" type="primary" class="quick-connect-btn" @click="onQuickConnect">
+            <el-icon><Connection /></el-icon>
+          </el-button>
+        </el-tooltip>
+      </div>
+
+      <SectionTitle v-if="pinnedMachines.length" title="置顶主机" :count="pinnedMachines.length">
+        <template #icon>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
           </svg>
-        </button>
-      </div>
-
-      <section
-        v-if="hasProjects && filteredProjects.length"
-        class="cc-section cc-projects-section"
-        aria-labelledby="cc-projects-title"
-      >
-        <div class="cc-section-head">
-          <div class="cc-section-heading">
-            <span class="cc-section-index">01</span>
-            <div>
-              <span class="cc-section-kicker">AUTOMATION</span>
-              <h2 id="cc-projects-title">自动化流水线</h2>
-            </div>
-            <span class="cc-count">{{ filteredProjects.length }}</span>
-          </div>
-          <button v-if="!hasSearch" type="button" class="cc-text-btn" @click="$emit('open-config-editor')">
-            编辑流水线
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="proj-grid cc-projects">
-          <ProjectCard
-            v-for="(project, index) in filteredProjects"
-            :key="project.name"
-            :name="project.name"
-            :description="project.description || '暂无描述'"
-            :meta="`${(project.subprojects || []).length} 个子项目`"
-            :index="index"
-            @click="$emit('select-project', project)"
-          >
-            <template #icon>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" />
-              </svg>
-            </template>
-          </ProjectCard>
-        </div>
-      </section>
-
-      <section
-        v-if="(machines || []).length"
-        class="cc-section cc-hosts-section"
-        aria-label="主机与连接"
-      >
-        <template v-if="!hasSearch && quickMachines.length">
-          <div class="cc-section-head">
-            <div class="cc-section-heading">
-              <span class="cc-section-index">02</span>
-              <div>
-                <span class="cc-section-kicker">HOST ACCESS</span>
-                <h2>常用主机</h2>
-              </div>
-              <span class="cc-count">{{ quickMachines.length }}</span>
-            </div>
-            <span class="cc-section-note">点击卡片直接连接</span>
-          </div>
-
-          <div class="cc-quick-hosts">
-            <MachineConnectList
-              :machines="quickMachines"
-              :sessions="sessions"
-              :workspace-sessions="workspaceSessions"
-              :connecting-name="connectingName"
-              :filter-keyword="machineKeyword"
-              layout="grid"
-              variant="cards"
-              flat
-              show-context-menu
-              show-edit
-              empty-text="无匹配主机"
-              @connect="onConnectMachine"
-              @focus-session="(id) => $emit('focus-session', id)"
-              @edit-machine="(m) => $emit('edit-machine', m)"
-              @copy-machine="(m) => $emit('copy-machine', m)"
-              @delete-machine="(m) => $emit('delete-machine', m)"
-              @toggle-pin="onTogglePin"
-            />
-          </div>
         </template>
+      </SectionTitle>
+      <MachineConnectList
+        v-if="pinnedMachines.length"
+        class="machine-grid"
+        :machines="pinnedMachines"
+        :sessions="sessions"
+        :workspace-sessions="workspaceSessions"
+        :connecting-name="connectingName"
+        :filter-keyword="machineKeyword"
+        layout="grid"
+        variant="cards"
+        show-context-menu
+        show-edit
+        empty-text="无匹配机器"
+        @connect="onConnectMachine"
+        @focus-session="(id) => $emit('focus-session', id)"
+        @edit-machine="(m) => $emit('edit-machine', m)"
+        @copy-machine="(m) => $emit('copy-machine', m)"
+        @delete-machine="(m) => $emit('delete-machine', m)"
+        @toggle-pin="onTogglePin"
+      />
 
-        <template v-if="!hasSearch || filteredMachines.length">
-          <div class="cc-section-head" :class="{ 'cc-section-head--spaced': !hasSearch && quickMachines.length }">
-            <div class="cc-section-heading">
-              <span class="cc-section-index">{{ !hasSearch && quickMachines.length ? '03' : '02' }}</span>
-              <div>
-                <span class="cc-section-kicker">{{ hasSearch ? 'SEARCH' : 'CONNECTIONS' }}</span>
-                <h2>{{ hasSearch ? '主机搜索结果' : '全部主机' }}</h2>
-              </div>
-              <span class="cc-count">{{ filteredMachines.length }}</span>
-            </div>
-            <button v-if="!hasSearch" type="button" class="cc-text-btn" @click="$emit('add-machine')">
-              新建主机
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </button>
-          </div>
-
-          <div v-if="availableTags.length" class="cc-filter-row" role="group" aria-label="按标签筛选主机">
-            <button
-              type="button"
-              class="cc-filter-chip"
-              :class="{ active: !selectedTags.length }"
-              :aria-pressed="!selectedTags.length"
-              @click="selectedTags = []"
-            >
-              全部
-            </button>
-            <button
-              v-for="tag in availableTags"
-              :key="tag"
-              type="button"
-              class="cc-filter-chip"
-              :class="{ active: selectedTags.includes(tag) }"
-              :aria-pressed="selectedTags.includes(tag)"
-              @click="toggleTagFilter(tag)"
-            >
-              {{ tag }}
-            </button>
-          </div>
-
-          <div class="cc-all-hosts">
-            <MachineConnectList
-              :machines="filteredMachines"
-              :sessions="sessions"
-              :workspace-sessions="workspaceSessions"
-              :connecting-name="connectingName"
-              :filter-keyword="machineKeyword"
-              layout="grid"
-              variant="default"
-              show-context-menu
-              show-edit
-              empty-text="无匹配主机"
-              @connect="onConnectMachine"
-              @focus-session="(id) => $emit('focus-session', id)"
-              @edit-machine="(m) => $emit('edit-machine', m)"
-              @copy-machine="(m) => $emit('copy-machine', m)"
-              @delete-machine="(m) => $emit('delete-machine', m)"
-              @toggle-pin="onTogglePin"
-            />
-          </div>
-        </template>
-      </section>
-
-      <div v-if="showHomeEmpty && !quickConnectHint" class="cc-empty cc-search-empty">
-        <span class="cc-empty-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+      <SectionTitle v-if="recentMachines.length" title="最近连接" :count="recentMachines.length">
+        <template #icon>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
           </svg>
-        </span>
-        <h3>没有找到“{{ machineKeyword.trim() }}”</h3>
-        <p>试试主机名、IP、标签或项目名，也可以直接输入 SSH 地址快速连接。</p>
-        <button type="button" class="cc-btn cc-btn--light" @click="machineKeyword = ''">清空搜索</button>
-      </div>
+        </template>
+      </SectionTitle>
+      <MachineConnectList
+        v-if="recentMachines.length"
+        class="machine-grid"
+        :machines="recentMachines"
+        :sessions="sessions"
+        :workspace-sessions="workspaceSessions"
+        :connecting-name="connectingName"
+        :filter-keyword="machineKeyword"
+        layout="grid"
+        variant="cards"
+        flat
+        show-context-menu
+        show-edit
+        empty-text="无匹配机器"
+        @connect="onConnectMachine"
+        @focus-session="(id) => $emit('focus-session', id)"
+        @edit-machine="(m) => $emit('edit-machine', m)"
+        @copy-machine="(m) => $emit('copy-machine', m)"
+        @delete-machine="(m) => $emit('delete-machine', m)"
+        @toggle-pin="onTogglePin"
+      />
 
-      <div
-        v-else-if="!hasSearch && !hasProjects && !(machines || []).length"
-        class="cc-onboarding"
-      >
-        <div>
-          <span class="cc-section-kicker">QUICK START</span>
-          <h3>从第一台主机开始</h3>
-          <p>保存主机后即可打开 SSH / SFTP 终端。业务流水线可以稍后在可视化编辑器里编排。</p>
-        </div>
-        <button type="button" class="cc-btn cc-btn--light" @click="$emit('add-machine')">新建主机</button>
-      </div>
+      <SectionTitle title="全部主机" :count="(machines || []).length">
+        <template #icon>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="7" rx="2" /><rect x="2" y="13" width="20" height="7" rx="2" /><path d="M6 7.5h.01M6 16.5h.01" />
+          </svg>
+        </template>
+        <template v-if="availableTags.length" #actions>
+          <AppChip :active="!selectedTags.length" @click="selectedTags = []">全部</AppChip>
+          <AppChip
+            v-for="t in availableTags"
+            :key="t"
+            :active="selectedTags.includes(t)"
+            @click="toggleTagFilter(t)"
+          >{{ t }}</AppChip>
+        </template>
+      </SectionTitle>
+      <MachineConnectList
+        class="machine-grid"
+        :machines="filteredMachines"
+        :sessions="sessions"
+        :workspace-sessions="workspaceSessions"
+        :connecting-name="connectingName"
+        :filter-keyword="machineKeyword"
+        layout="grid"
+        variant="cards"
+        show-context-menu
+        show-edit
+        empty-text="无匹配机器"
+        @connect="onConnectMachine"
+        @focus-session="(id) => $emit('focus-session', id)"
+        @edit-machine="(m) => $emit('edit-machine', m)"
+        @copy-machine="(m) => $emit('copy-machine', m)"
+        @delete-machine="(m) => $emit('delete-machine', m)"
+        @toggle-pin="onTogglePin"
+      />
+    </template>
+
+    <div v-else-if="!hasProjects" class="home-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="7" rx="2" /><rect x="2" y="13" width="20" height="7" rx="2" /><path d="M6 7.5h.01M6 16.5h.01" />
+      </svg>
+      <p class="home-empty-title">配置你的主机</p>
+      <p class="home-empty-desc">保存主机后可快速连接到服务器、虚拟机与容器</p>
+      <AppButton variant="primary" @click="$emit('add-machine')">新建主机</AppButton>
+    </div>
+
+    <div v-if="showHomeEmpty" class="home-empty show">
+      <p class="home-empty-title">无匹配结果</p>
+      <p class="home-empty-desc">试试其他关键词或标签</p>
+    </div>
     </div>
   </div>
 </template>
@@ -386,22 +225,16 @@
 <script>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import * as App from '../../wailsjs/go/app/App'
-import {
-  machineMatchesKeyword,
-  isMachineConnecting,
-  collectMachineTags,
-  machineMatchesTags,
-  formatMachineAddr,
-} from '../utils/machineGroups'
+import { machineMatchesKeyword, isMachineConnecting, collectMachineTags, machineMatchesTags } from '../utils/machineGroups'
 import { parseQuickConnectTarget, findMachineForQuickConnect } from '../utils/quickConnect'
 import { onChromeTitleDblActivate, onChromeTitlePointerDown } from '../utils/windowChrome'
 import { useConfigFileMenu } from '../composables/useConfigFileMenu'
 import MachineConnectList from './shell/MachineConnectList.vue'
-import { AppSearch, ProjectCard } from './ui'
+import { AppSearch, AppChip, AppButton, ProjectCard, SectionTitle } from './ui'
 
 export default {
   name: 'HomePage',
-  components: { MachineConnectList, AppSearch, ProjectCard },
+  components: { MachineConnectList, AppSearch, AppChip, AppButton, ProjectCard, SectionTitle },
   props: {
     projects: { type: Array, required: true },
     machines: { type: Array, default: () => [] },
@@ -446,23 +279,14 @@ export default {
 
     const onConfigCommand = (cmd) => runConfigCommand(cmd)
 
-    const currentDate = new Intl.DateTimeFormat('zh-CN', {
-      month: 'long',
-      day: 'numeric',
-      weekday: 'short',
-    }).format(new Date())
-
     const focusSearchInput = async () => {
       await nextTick()
       searchInputRef.value?.focus?.()
     }
 
-    const hasSearch = computed(() => machineKeyword.value.trim().length > 0)
     const hasProjects = computed(() => (props.projects || []).length > 0)
+
     const availableTags = computed(() => collectMachineTags(props.machines || []))
-    const totalSubprojects = computed(() =>
-      (props.projects || []).reduce((total, project) => total + (project.subprojects?.length || 0), 0),
-    )
 
     const filteredProjects = computed(() => {
       const kw = machineKeyword.value.trim().toLowerCase()
@@ -506,71 +330,8 @@ export default {
       return out
     })
 
-    /** 常用主机：置顶优先，其次最近连接，去重后最多展示六张卡片。 */
-    const quickMachines = computed(() => {
-      const seen = new Set()
-      const out = []
-      for (const machine of [...pinnedMachines.value, ...recentMachines.value]) {
-        const key = machine?.name
-        if (!key || seen.has(key)) continue
-        seen.add(key)
-        out.push(machine)
-        if (out.length >= 6) break
-      }
-      return out
-    })
-
-    const liveSessionPool = computed(() =>
-      (props.workspaceSessions || []).length ? props.workspaceSessions : (props.sessions || []),
-    )
-
-    const connectedSessionList = computed(() =>
-      liveSessionPool.value.filter((s) => s?.connected && s?.machineName && !String(s.machineName).startsWith('__pending__')),
-    )
-
-    const liveHostCount = computed(() => {
-      const names = new Set(
-        connectedSessionList.value
-          .map((s) => s.configName || s.machineName || s.tabLabel)
-          .filter(Boolean),
-      )
-      return names.size
-    })
-
-    const onlinePercent = computed(() => {
-      const total = (props.machines || []).length
-      if (!total || !liveHostCount.value) return 0
-      return Math.max(8, Math.min(100, Math.round((liveHostCount.value / total) * 100)))
-    })
-
-    const machineByName = computed(
-      () => new Map((props.machines || []).map((machine) => [machine.name, machine])),
-    )
-
-    const liveSessionRows = computed(() =>
-      connectedSessionList.value.slice(0, 2).map((session, index) => {
-        const configName = session.configName || session.machineName
-        const machine = machineByName.value.get(configName) || machineByName.value.get(session.machineName)
-        let addr = ''
-        if (machine) {
-          addr = formatMachineAddr(machine)
-        } else if (session.host) {
-          addr = `${session.user ? `${session.user}@` : ''}${session.host}`
-        } else {
-          addr = session.kind === 'local' ? '本机会话' : '远程会话'
-        }
-        return {
-          key: session.machineName || configName || String(index),
-          name: session.tabLabel || configName || '未命名会话',
-          addr,
-        }
-      }),
-    )
-
     const liveSessions = computed(() =>
-      (props.workspaceSessions || []).filter(
-        (s) => s?.machineName && !String(s.machineName).startsWith('__pending__'),
-      ),
+      (props.workspaceSessions || []).filter((s) => s?.machineName && !String(s.machineName).startsWith('__pending__')),
     )
 
     const liveSessionCount = computed(() => {
@@ -596,16 +357,13 @@ export default {
       if (quickMatched.value) {
         return {
           text: `快速连接 ${quickMatched.value.name}（${t.user ? `${t.user}@` : ''}${t.host}${t.port ? `:${t.port}` : ''}）`,
-          action: '立即连接',
+          action: '连接',
           mode: 'connect',
         }
       }
-      // 输入的是某个 IP / 域名片段且下方已有匹配主机时，优先展示搜索结果，
-      // 不把片段误报成“未找到主机，去添加”。
-      if (filteredMachines.value.length > 0) return null
       return {
-        text: `未找到匹配主机：${t.user ? `${t.user}@` : ''}${t.host}${t.port ? `:${t.port}` : ''}`,
-        action: '添加这台主机',
+        text: `未找到匹配机器：${t.user ? `${t.user}@` : ''}${t.host}${t.port ? `:${t.port}` : ''}，可先添加`,
+        action: '添加机器',
         mode: 'add',
       }
     })
@@ -629,7 +387,9 @@ export default {
     }
 
     const onConnectMachine = (name) => {
-      if (isMachineConnecting(name, liveSessionPool.value)) return
+      if (isMachineConnecting(name, props.workspaceSessions.length ? props.workspaceSessions : props.sessions)) {
+        return
+      }
       emit('connect-machine', name)
     }
 
@@ -642,7 +402,9 @@ export default {
     }
 
     const onSearchEnter = () => {
-      if (quickConnectHint.value) onQuickConnect()
+      if (quickConnectHint.value) {
+        onQuickConnect()
+      }
     }
 
     const onTogglePin = async (machine) => {
@@ -651,9 +413,14 @@ export default {
       try {
         await App.SetMachinePinned(key, !machine.pinned)
         emit('refresh')
-      } catch (error) {
-        console.error('置顶失败:', error)
+      } catch (e) {
+        console.error('置顶失败:', e)
       }
+    }
+
+    const handleRefresh = () => {
+      loadHistory()
+      emit('refresh')
     }
 
     onMounted(() => {
@@ -666,21 +433,14 @@ export default {
     })
 
     return {
-      currentDate,
       machineKeyword,
       selectedTags,
-      hasSearch,
       hasProjects,
       availableTags,
       filteredProjects,
       filteredMachines,
       pinnedMachines,
       recentMachines,
-      quickMachines,
-      liveHostCount,
-      onlinePercent,
-      liveSessionRows,
-      totalSubprojects,
       liveSessionCount,
       quickConnectHint,
       showHomeEmpty,
@@ -692,6 +452,7 @@ export default {
       onQuickConnect,
       onSearchEnter,
       onTogglePin,
+      handleRefresh,
       focusSearchInput,
       configFiles,
       currentConfig,
@@ -703,3 +464,152 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.home-header-spacer {
+  flex: 1;
+}
+
+.home-header {
+  position: relative;
+}
+
+.home-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.home-header-actions :deep(.home-toolbar-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: var(--search-height, 30px);
+  min-height: var(--search-height, 30px);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-2);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
+  font-weight: 500;
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-sm);
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-instant) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+
+.home-header-actions :deep(.home-toolbar-btn:hover) {
+  border-color: color-mix(in oklch, var(--accent) 36%, var(--border-strong));
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow:
+    0 1px 0 var(--material-sheen, transparent) inset,
+    var(--shadow-md);
+}
+
+.home-header-actions :deep(.home-toolbar-btn:active) {
+  transform: scale(0.95);
+}
+
+.home-header-actions :deep(.home-toolbar-btn--icon) {
+  width: var(--search-height, 30px);
+  min-width: var(--search-height, 30px);
+  padding: 0;
+}
+
+.home-header-actions :deep(.home-toolbar-btn svg) {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.home-config-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 204px;
+  z-index: 200;
+  transform-origin: top right;
+}
+
+.home-config-dropdown .dd-item svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.home-config-dropdown .dd-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.home-search-wrap {
+  flex: 1;
+  max-width: 560px;
+}
+
+.home-empty-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-track);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.home-empty-desc {
+  margin: 0 0 var(--space-5);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
+  color: var(--muted);
+}
+
+.quick-connect-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-4) var(--space-1) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklch, var(--accent) 28%, var(--border));
+  background: var(--accent-soft);
+}
+
+.quick-connect-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-track);
+  color: var(--fg-2);
+}
+
+.quick-connect-btn {
+  flex-shrink: 0;
+}
+
+.home-empty.show {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .home-header {
+    flex-wrap: wrap;
+  }
+
+  .home-search-wrap {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
+</style>
