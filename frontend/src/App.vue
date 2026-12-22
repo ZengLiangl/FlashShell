@@ -149,6 +149,16 @@
         <AuditLogView />
       </main>
 
+      <!-- 独立文件管理（SFTP / FTP），首次进入后 v-show 保活 -->
+      <main v-if="filesMounted" v-show="activeView === 'files'" class="view files active">
+        <FileManagerWorkspace
+          ref="fileManagerRef"
+          :active="activeView === 'files'"
+          :machines="shellMachines"
+          @open-settings="(section) => openSettingsHub(section || 'sftp')"
+        />
+      </main>
+
       <!-- Shell 视图 -->
       <main v-show="activeView === 'shell'" class="view shell active">
         <ShellWorkspace
@@ -240,6 +250,7 @@ import { ElMessage, ElMessageBox, ElNotification } from "element-plus";
 import { h } from "vue";
 import * as App from "../wailsjs/go/app/App";
 import { EventsOn, EventsOff } from "../wailsjs/runtime/runtime";
+import { onOpenFileManagerRequest } from "./utils/fileManagerBus";
 import Convert from "ansi-to-html";
 import HomePage from "./components/HomePage.vue";
 import McpApprovalDialog from "./components/McpApprovalDialog.vue";
@@ -278,6 +289,7 @@ function sendOsNotification(opts) {
 
 const ShellWorkspace = defineAsyncComponent(() => import("./views/ShellWorkspace.vue"));
 const AuditLogView = defineAsyncComponent(() => import("./components/AuditLogView.vue"));
+const FileManagerWorkspace = defineAsyncComponent(() => import("./views/FileManagerWorkspace.vue"));
 const SubProjectList = defineAsyncComponent(() => import("./components/SubProjectList.vue"));
 const TerminalHeader = defineAsyncComponent(() => import("./components/TerminalHeader.vue"));
 const TerminalOutput = defineAsyncComponent(() => import("./components/TerminalOutput.vue"));
@@ -290,7 +302,7 @@ const MachineAsidePanel = defineAsyncComponent(() => import("./components/Machin
 
 export default {
   name: "App",
-  components: { AppMenuBar, AppRail, TerminalOutput, StatusBar, HomePage, AuditLogView, McpApprovalDialog, VaultUnlockOverlay, ShellWorkspace, SubProjectList, TerminalHeader, AboutDialog, ConfigEditorDialog, SettingsHubDialog, HostKeyTrustDialog, MachineAsidePanel },
+  components: { AppMenuBar, AppRail, TerminalOutput, StatusBar, HomePage, AuditLogView, McpApprovalDialog, VaultUnlockOverlay, ShellWorkspace, FileManagerWorkspace, SubProjectList, TerminalHeader, AboutDialog, ConfigEditorDialog, SettingsHubDialog, HostKeyTrustDialog, MachineAsidePanel },
   setup() {
     const { isDark, themeMode, terminalPreset, shellFontSize, loadTheme, applyThemeSettings, saveTheme } = useTheme();
     const projects = ref([]);
@@ -363,9 +375,12 @@ export default {
     let approvalPendingCount = 0;
     let offApprovalQueued = null;
     let offApprovalResolved = null;
-    // home | task | shell —— 任务与 Shell 互不打断，仅切换当前视图
+    // home | task | shell | files | audit —— 任务与 Shell 互不打断，仅切换当前视图
     const activeView = ref('home');
     const shellMounted = ref(false);
+    const filesMounted = ref(false);
+    const fileManagerRef = ref(null);
+    let offOpenFileManager = null;
     const shellMode = computed(() => activeView.value === 'shell');
     const shellWorkspaceRef = ref(null);
     const homePageRef = ref(null);
@@ -780,6 +795,27 @@ export default {
       }
     };
 
+    const enterFilesMode = async () => {
+      if (activeView.value === 'shell') {
+        await leaveShellMode();
+      }
+      filesMounted.value = true;
+      activeView.value = 'files';
+    };
+
+    /** 主机右键「仅用 SFTP 文件管理打开」等：切到文件视图并在标签中连接 */
+    const onOpenFileManager = async (detail) => {
+      await enterFilesMode();
+      for (let i = 0; i < 10; i++) {
+        await nextTick();
+        if (fileManagerRef.value?.openRequest) {
+          await fileManagerRef.value.openRequest(detail);
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    };
+
     /** 顶栏模式切换：任务 ↔ Shell 直达，不强制经首页 */
     const switchActiveView = async (view) => {
       if (view === activeView.value) return;
@@ -814,6 +850,10 @@ export default {
           await leaveShellMode();
         }
         activeView.value = view;
+        return;
+      }
+      if (view === 'files') {
+        await enterFilesMode();
         return;
       }
       if (view === 'shell') {
@@ -1731,6 +1771,7 @@ export default {
       // 保存 disposer，卸载时只解绑自己，勿用 EventsOff(事件名)
       offApprovalQueued = EventsOn("approval:queued", onApprovalQueued);
       offApprovalResolved = EventsOn("approval:resolved", onApprovalResolved);
+      offOpenFileManager = onOpenFileManagerRequest((detail) => { void onOpenFileManager(detail); });
 
       // 启动进入首页时检查新版本并弹窗
       if (activeView.value === 'home') {
@@ -2007,6 +2048,7 @@ export default {
 
     onUnmounted(() => {
       document.removeEventListener('keydown', handleKeyDown, true);
+      offOpenFileManager?.();
       try {
         offApprovalQueued?.();
         offApprovalResolved?.();
@@ -2120,6 +2162,8 @@ export default {
       // Shell / 视图切换
       activeView,
       shellMounted,
+      filesMounted,
+      fileManagerRef,
       shellMode,
       resumeTaskView,
       shellSessions,
@@ -2234,6 +2278,15 @@ export default {
   min-width: 0;
   width: 100%;
   flex-direction: column;
+}
+
+.view.files {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  background: var(--app-bg);
 }
 
 .task-left.left-panel {

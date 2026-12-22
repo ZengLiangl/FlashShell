@@ -37,6 +37,7 @@ type App struct {
 	shellPool              *machine.ShellSessionPool
 	localShellPool         *machine.LocalShellPool
 	shellAuxPool           *machine.ShellAuxPool
+	fileSessions           *machine.FileSessionPool
 	tunnelMgr              *machine.TunnelManager
 	portForwardSSH         *portForwardRuntimeStore
 	transfers              *shellTransferStore
@@ -89,6 +90,7 @@ func NewApp(sessionID string) *App {
 		shellPool:       machine.NewShellSessionPool(),
 		localShellPool:  machine.NewLocalShellPool(),
 		shellAuxPool:    machine.NewShellAuxPool(),
+		fileSessions:    machine.NewFileSessionPool(),
 		tunnelMgr:       machine.NewTunnelManager(),
 		externalEdits:   newExternalEditStore(),
 		shellCwds:       make(map[string]string),
@@ -203,6 +205,7 @@ func (a *App) cleanupBeforeQuit() {
 		a.localShellPool.DisconnectAll(a.shellHandlerFor)
 	}
 	a.shellAuxPool.DisconnectAll()
+	a.ensureFileSessions().DisconnectAll()
 	if a.tunnelMgr != nil {
 		a.tunnelMgr.StopAll()
 	}

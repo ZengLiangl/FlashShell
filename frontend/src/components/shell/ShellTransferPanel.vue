@@ -113,6 +113,8 @@ export default {
   components: { FolderOpened, Delete, VideoPause, VideoPlay },
   props: {
     modelValue: { type: Boolean, default: false },
+    /** 新任务时自动弹出；多处挂载时仅当前可见视图开启 */
+    autoOpen: { type: Boolean, default: true },
   },
   emits: ['update:modelValue', 'active-change', 'summary-change'],
   setup(props, { emit, expose }) {
@@ -369,6 +371,7 @@ export default {
       if (direction === 'download') return '下载'
       if (direction === 'upload') return '上传'
       if (direction === 'copy') return '复制'
+      if (String(direction || '').startsWith('sync-')) return '同步'
       return direction || ''
     }
 
@@ -379,7 +382,7 @@ export default {
         const dst = item.machineName || '?'
         return `${src} → ${dst} · ${kind}`
       }
-      return `${item?.machineName || ''} · ${kind}`
+      return `${item?.sessionLabel || item?.machineName || ''} · ${kind}`
     }
 
     const itemMetaTitle = (item) => {
@@ -465,7 +468,7 @@ export default {
         const isNewTask = (payload.status === 'pending' || payload.status === 'queued' || payload.status === 'running')
           && !records.value.some((r) => r.id === payload.id)
         upsert(payload)
-        if (isNewTask) {
+        if (isNewTask && props.autoOpen) {
           visibleProxy.value = true
         }
       })

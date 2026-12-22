@@ -231,8 +231,10 @@ type GlobalConfig struct {
 	MachineGroups            []string               `yaml:"machineGroups,omitempty" json:"machineGroups,omitempty"`
 	MachineGroupDefaultsList []MachineGroupDefaults `yaml:"machineGroupDefaults,omitempty" json:"machineGroupDefaults,omitempty"`
 	GlobalAccounts           []GlobalAccount        `yaml:"globalAccounts,omitempty" json:"globalAccounts,omitempty"`
-	ThemeSettings            ThemeSettings          `yaml:"themeSettings" json:"themeSettings"`
-	ProxySettings            ProxySettings          `yaml:"proxySettings" json:"proxySettings"`
+	// FileServers 独立文件服务器（SFTP / FTP），与终端主机列表隔离
+	FileServers   []define.FileServer `yaml:"fileServers,omitempty" json:"fileServers,omitempty"`
+	ThemeSettings ThemeSettings       `yaml:"themeSettings" json:"themeSettings"`
+	ProxySettings ProxySettings       `yaml:"proxySettings" json:"proxySettings"`
 	// ShellMonitorIntervalMs Shell 监控面板刷新间隔（毫秒），默认 1000
 	ShellMonitorIntervalMs int `yaml:"shellMonitorIntervalMs" json:"shellMonitorIntervalMs"`
 	// SSHHandshakeTimeoutSec SSH 握手超时（秒）：TCP 连接 + SSH 协商，Shell 与任务远程执行共用，默认 30
@@ -418,6 +420,9 @@ func (gcm *GlobalConfigManager) LoadGlobalConfig() (*GlobalConfig, error) {
 
 	gcm.config = &config
 	dirty := gcm.ensureMachineIDs() || gcm.ensureGlobalAccountIDs()
+	if gcm.ensureFileServerIDs() {
+		dirty = true
+	}
 	if gcm.migrateShellMonitorInterval() {
 		dirty = true
 	}

@@ -284,6 +284,7 @@
 
     <ShellTransferPanel
       v-model="transferVisible"
+      :auto-open="active"
       @active-change="(n) => { transferActiveCount = n }"
       @summary-change="(s) => { transferSummary = s }"
     />

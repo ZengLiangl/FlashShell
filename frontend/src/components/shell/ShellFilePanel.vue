@@ -477,7 +477,7 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, react
 import { ElMessage, ElMessageBox } from 'element-plus'
 import * as App from '../../../wailsjs/go/app/App'
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
-import { OnFileDrop, OnFileDropOff } from '../../../wailsjs/runtime/runtime'
+import { subscribeFileDrop } from '../../utils/fileDropBus'
 import SftpConflictDialog from './SftpConflictDialog.vue'
 import SftpFileOpenerDialog from './SftpFileOpenerDialog.vue'
 const SftpMonacoEditor = defineAsyncComponent(() => import('./SftpMonacoEditor.vue'))
@@ -693,7 +693,7 @@ export default {
     let pwdTimer = null
     let resizing = false
     let navSeq = 0
-    let dropBound = false
+    let dropBound = null
 
     watch(() => props.searchQuery, (v) => { localSearchQuery.value = v })
     watch(localSearchQuery, (v) => emit('update:searchQuery', v))
@@ -2174,26 +2174,18 @@ export default {
 
     const bindFileDrop = () => {
       if (dropBound) return
-      try {
-        // useDropTarget=false：Windows 上仅依赖 CSS 目标时常收不到回调；改为坐标判断落点
-        OnFileDrop((x, y, paths) => {
-          dragOver.value = false
-          if (!expanded.value || !props.machineName) return
-          if (!isOverDropZone(x, y)) return
-          startUploads(paths)
-        }, false)
-        dropBound = true
-      } catch (e) {
-        console.warn('OnFileDrop 绑定失败:', e)
-      }
+      dropBound = subscribeFileDrop((x, y, paths) => {
+        dragOver.value = false
+        if (!expanded.value || !props.machineName) return
+        if (!isOverDropZone(x, y)) return
+        startUploads(paths)
+      })
     }
 
     const unbindFileDrop = () => {
       if (!dropBound) return
-      try {
-        OnFileDropOff()
-      } catch { /* ignore */ }
-      dropBound = false
+      dropBound()
+      dropBound = null
     }
 
     const onUploadCommand = async (command) => {

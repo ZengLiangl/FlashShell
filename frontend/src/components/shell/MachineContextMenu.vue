@@ -12,6 +12,7 @@
       <li v-if="showFocus" @click="onFocus">点击聚焦</li>
       <li v-if="showConnect" @click="onConnect">连接</li>
       <li v-if="showConnect" @click="onOpenWindow">在新窗口打开</li>
+      <li v-if="showConnect" @click="onOpenFiles">仅用 SFTP 文件管理打开</li>
       <li @click="onTogglePin">{{ isPinned ? '取消置顶' : '置顶' }}</li>
       <li @click="onCopy">复制</li>
       <li @click="onEdit">编辑</li>
@@ -22,6 +23,7 @@
 
 <script>
 import { ref, watch, nextTick, computed } from 'vue'
+import { requestOpenFileManager } from '../../utils/fileManagerBus'
 
 export default {
   name: 'MachineContextMenu',
@@ -74,8 +76,13 @@ export default {
     const onDelete = () => emit('delete', machine())
     const onTogglePin = () => emit('toggle-pin', machine())
     const onFocus = () => emit('focus', machine())
+    const onOpenFiles = () => {
+      const name = machine()?.name
+      emit('hide')
+      if (name) requestOpenFileManager({ machineName: name })
+    }
 
-    return { menuRef, isPinned, onConnect, onOpenWindow, onCopy, onEdit, onDelete, onTogglePin, onFocus }
+    return { menuRef, isPinned, onConnect, onOpenWindow, onOpenFiles, onCopy, onEdit, onDelete, onTogglePin, onFocus }
   },
 }
 </script>

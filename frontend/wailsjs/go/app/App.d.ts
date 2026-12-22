@@ -34,9 +34,15 @@ export function BroadcastShellInput(arg1:Array<string>,arg2:string):Promise<void
 
 export function ChangeVaultMasterPassword(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function CheckFileDownloadConflict(arg1:string,arg2:string,arg3:string):Promise<define.FileTransferConflict>;
+
+export function CheckFileUploadConflict(arg1:string,arg2:string,arg3:string):Promise<define.FileTransferConflict>;
+
 export function CheckForUpdates():Promise<app.UpdateCheckResult>;
 
 export function CheckShellUploadConflict(arg1:string,arg2:string,arg3:string):Promise<machine.SftpUploadConflict>;
+
+export function ChmodFileRemotePath(arg1:string,arg2:string,arg3:number):Promise<void>;
 
 export function ChmodShellRemotePath(arg1:string,arg2:string,arg3:number):Promise<void>;
 
@@ -58,6 +64,8 @@ export function ClearShellOutput(arg1:string):Promise<void>;
 
 export function ConfirmQuit():Promise<void>;
 
+export function ConnectFileSession(arg1:define.FileConnectSpec):Promise<define.FileSessionStatus>;
+
 export function ConnectLocalShell(arg1:string):Promise<string>;
 
 export function ConnectLocalShellCommand(arg1:string,arg2:string):Promise<string>;
@@ -65,6 +73,10 @@ export function ConnectLocalShellCommand(arg1:string,arg2:string):Promise<string
 export function ConnectShell(arg1:string):Promise<string>;
 
 export function ConsumePendingConnectMachine():Promise<string>;
+
+export function CopyFileRemotePath(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function CopyLocalPath(arg1:string,arg2:string):Promise<string>;
 
 export function CopyShellRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
 
@@ -75,6 +87,12 @@ export function CreateMachine(arg1:define.Machine,arg2:define.SensitiveData):Pro
 export function DecideMCPApproval(arg1:string,arg2:boolean,arg3:boolean,arg4:string):Promise<void>;
 
 export function DecideMCPApprovalBatch(arg1:Array<string>,arg2:boolean,arg3:string):Promise<void>;
+
+export function DeleteFileRemotePath(arg1:string,arg2:string):Promise<void>;
+
+export function DeleteFileServer(arg1:string):Promise<void>;
+
+export function DeleteLocalPath(arg1:string):Promise<void>;
 
 export function DeleteMCPAudit(arg1:Array<string>):Promise<void>;
 
@@ -102,6 +120,8 @@ export function DisableVaultMasterPassword(arg1:string):Promise<void>;
 
 export function DiscardMCPSensitive(arg1:string):Promise<void>;
 
+export function DisconnectFileSession(arg1:string):Promise<void>;
+
 export function DisconnectShell(arg1:string):Promise<void>;
 
 export function DownloadUpdate(arg1:string):Promise<app.UpdateDownloadResult>;
@@ -124,6 +144,8 @@ export function ExportMachineTemplateToFile():Promise<string>;
 
 export function ExportMachinesCSVPick():Promise<string>;
 
+export function FileRemoteDirExists(arg1:string,arg2:string):Promise<boolean>;
+
 export function ForgetNginxCertState(arg1:string):Promise<void>;
 
 export function GenerateMCPToken(arg1:string,arg2:string):Promise<mcp.IssuedToken>;
@@ -140,6 +162,10 @@ export function GetCurrentAppIconPreview():Promise<string>;
 
 export function GetCurrentConfigPath():Promise<string>;
 
+export function GetFileServerDetail(arg1:string):Promise<define.FileServer>;
+
+export function GetFileServers():Promise<Array<define.FileServer>>;
+
 export function GetGlobalAccounts():Promise<Array<data.GlobalAccountDTO>>;
 
 export function GetGlobalConfig():Promise<data.GlobalConfig>;
@@ -155,6 +181,8 @@ export function GetKnownHosts():Promise<Array<data.KnownHostRecord>>;
 export function GetLastTaskProject():Promise<string>;
 
 export function GetLocalHomeDir():Promise<string>;
+
+export function GetLocalQuickPaths():Promise<Array<define.LocalQuickPath>>;
 
 export function GetMCPApprovalContext(arg1:string):Promise<Array<mcp.AuditEntry>>;
 
@@ -292,6 +320,10 @@ export function IssueNginxCertACME(arg1:string,arg2:define.NginxCertACMEIssueReq
 
 export function ListAppIconPresets():Promise<Array<app.AppIconPresetInfo>>;
 
+export function ListFileRemoteDir(arg1:string,arg2:string,arg3:boolean):Promise<Array<define.SftpEntry>>;
+
+export function ListFileSessions():Promise<Array<define.FileSessionStatus>>;
+
 export function ListLocalFiles(arg1:string,arg2:boolean):Promise<Array<define.SftpEntry>>;
 
 export function ListLocalShells():Promise<Array<machine.LocalShellOption>>;
@@ -330,7 +362,15 @@ export function LockVault():Promise<void>;
 
 export function MinimizeMainWindow():Promise<void>;
 
+export function MkdirFileRemotePath(arg1:string,arg2:string):Promise<void>;
+
+export function MkdirLocalPath(arg1:string):Promise<void>;
+
 export function MkdirShellRemotePath(arg1:string,arg2:string):Promise<void>;
+
+export function MoveFileRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function MoveLocalPath(arg1:string,arg2:string):Promise<string>;
 
 export function MoveShellRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
 
@@ -350,7 +390,17 @@ export function OpenDownloadedUpdatePackage():Promise<void>;
 
 export function OpenDownloadsDirectory():Promise<void>;
 
+export function OpenFileRemoteExternal(arg1:string,arg2:string):Promise<void>;
+
+export function OpenFileRemoteSystemDefault(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function OpenFileRemoteWithApp(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<void>;
+
 export function OpenGlobalConfigWithEvent():Promise<void>;
+
+export function OpenLocalPath(arg1:string):Promise<void>;
+
+export function OpenLocalPathWithApp(arg1:string,arg2:string):Promise<void>;
 
 export function OpenMCPPath(arg1:string):Promise<void>;
 
@@ -394,6 +444,10 @@ export function PurgeMCPSensitive():Promise<number>;
 
 export function QueryMCPAudit(arg1:mcp.AuditFilter):Promise<Array<mcp.AuditEntry>>;
 
+export function ReadFileRemoteText(arg1:string,arg2:string):Promise<string>;
+
+export function ReadLocalTextFile(arg1:string):Promise<string>;
+
 export function ReadShellRemoteFile(arg1:string,arg2:string):Promise<string>;
 
 export function RecheckNginxCertCapability(arg1:string):Promise<define.NginxCertCapability>;
@@ -422,6 +476,10 @@ export function RemoveShellTransfer(arg1:string):Promise<void>;
 
 export function RemoveShellTunnel(arg1:string,arg2:string):Promise<void>;
 
+export function RenameFileRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function RenameLocalPath(arg1:string,arg2:string):Promise<void>;
+
 export function RenameMachineGroup(arg1:string,arg2:string):Promise<void>;
 
 export function RenameShellRemotePath(arg1:string,arg2:string,arg3:string):Promise<void>;
@@ -444,6 +502,8 @@ export function ResumeAllShellTransfers():Promise<number>;
 
 export function ResumeShellTransfer(arg1:string):Promise<void>;
 
+export function RevealLocalPath(arg1:string):Promise<void>;
+
 export function RevealMCPSensitive(arg1:string):Promise<string>;
 
 export function RevokeMCPToken(arg1:string):Promise<void>;
@@ -452,6 +512,10 @@ export function SaveClipboardImageForUpload(arg1:string):Promise<string>;
 
 export function SaveConfig(arg1:define.Root):Promise<void>;
 
+export function SaveFileRemoteText(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function SaveFileServer(arg1:define.FileServerForm):Promise<define.FileServer>;
+
 export function SaveGlobalAccounts(arg1:Array<data.GlobalAccount>):Promise<void>;
 
 export function SaveGlobalAccountsFromDTO(arg1:Array<data.GlobalAccountDTO>):Promise<void>;
@@ -459,6 +523,8 @@ export function SaveGlobalAccountsFromDTO(arg1:Array<data.GlobalAccountDTO>):Pro
 export function SaveGlobalConfig(arg1:data.GlobalConfig):Promise<void>;
 
 export function SaveKeyMapSettings(arg1:data.KeyMapSettings):Promise<void>;
+
+export function SaveLocalTextFile(arg1:string,arg2:string):Promise<void>;
 
 export function SaveMCPCustomDangerPatterns(arg1:Array<string>):Promise<void>;
 
@@ -530,6 +596,12 @@ export function StartAutoPortForwards():Promise<void>;
 
 export function StartContainerLogs(arg1:string,arg2:string,arg3:define.ShellDockerLogOptions):Promise<string>;
 
+export function StartFileDownload(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+
+export function StartFileFolderSync(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+
+export function StartFileUpload(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+
 export function StartPortForward(arg1:string):Promise<void>;
 
 export function StartShellCopyToOther(arg1:string,arg2:string,arg3:string,arg4:string):Promise<app.ShellCopyToOtherResult>;
@@ -539,6 +611,8 @@ export function StartShellDownload(arg1:string,arg2:string):Promise<string>;
 export function StartShellFolderSync(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
 
 export function StartShellUpload(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+
+export function StatFileRemotePath(arg1:string,arg2:string):Promise<define.SftpEntry>;
 
 export function StopAllCommands():Promise<void>;
 

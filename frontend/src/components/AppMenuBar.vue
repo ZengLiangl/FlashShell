@@ -107,7 +107,7 @@ export default {
     activeView: {
       type: String,
       default: 'home',
-      validator: (v) => ['home', 'task', 'shell'].includes(v),
+      validator: (v) => ['home', 'task', 'shell', 'files', 'audit'].includes(v),
     },
     hasProjects: { type: Boolean, default: false },
     hasTask: { type: Boolean, default: false },

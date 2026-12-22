@@ -54,12 +54,24 @@ export function ChangeVaultMasterPassword(arg1, arg2, arg3) {
   return window['go']['app']['App']['ChangeVaultMasterPassword'](arg1, arg2, arg3);
 }
 
+export function CheckFileDownloadConflict(arg1, arg2, arg3) {
+  return window['go']['app']['App']['CheckFileDownloadConflict'](arg1, arg2, arg3);
+}
+
+export function CheckFileUploadConflict(arg1, arg2, arg3) {
+  return window['go']['app']['App']['CheckFileUploadConflict'](arg1, arg2, arg3);
+}
+
 export function CheckForUpdates() {
   return window['go']['app']['App']['CheckForUpdates']();
 }
 
 export function CheckShellUploadConflict(arg1, arg2, arg3) {
   return window['go']['app']['App']['CheckShellUploadConflict'](arg1, arg2, arg3);
+}
+
+export function ChmodFileRemotePath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ChmodFileRemotePath'](arg1, arg2, arg3);
 }
 
 export function ChmodShellRemotePath(arg1, arg2, arg3) {
@@ -102,6 +114,10 @@ export function ConfirmQuit() {
   return window['go']['app']['App']['ConfirmQuit']();
 }
 
+export function ConnectFileSession(arg1) {
+  return window['go']['app']['App']['ConnectFileSession'](arg1);
+}
+
 export function ConnectLocalShell(arg1) {
   return window['go']['app']['App']['ConnectLocalShell'](arg1);
 }
@@ -116,6 +132,14 @@ export function ConnectShell(arg1) {
 
 export function ConsumePendingConnectMachine() {
   return window['go']['app']['App']['ConsumePendingConnectMachine']();
+}
+
+export function CopyFileRemotePath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['CopyFileRemotePath'](arg1, arg2, arg3);
+}
+
+export function CopyLocalPath(arg1, arg2) {
+  return window['go']['app']['App']['CopyLocalPath'](arg1, arg2);
 }
 
 export function CopyShellRemotePath(arg1, arg2, arg3) {
@@ -136,6 +160,18 @@ export function DecideMCPApproval(arg1, arg2, arg3, arg4) {
 
 export function DecideMCPApprovalBatch(arg1, arg2, arg3) {
   return window['go']['app']['App']['DecideMCPApprovalBatch'](arg1, arg2, arg3);
+}
+
+export function DeleteFileRemotePath(arg1, arg2) {
+  return window['go']['app']['App']['DeleteFileRemotePath'](arg1, arg2);
+}
+
+export function DeleteFileServer(arg1) {
+  return window['go']['app']['App']['DeleteFileServer'](arg1);
+}
+
+export function DeleteLocalPath(arg1) {
+  return window['go']['app']['App']['DeleteLocalPath'](arg1);
 }
 
 export function DeleteMCPAudit(arg1) {
@@ -190,6 +226,10 @@ export function DiscardMCPSensitive(arg1) {
   return window['go']['app']['App']['DiscardMCPSensitive'](arg1);
 }
 
+export function DisconnectFileSession(arg1) {
+  return window['go']['app']['App']['DisconnectFileSession'](arg1);
+}
+
 export function DisconnectShell(arg1) {
   return window['go']['app']['App']['DisconnectShell'](arg1);
 }
@@ -234,6 +274,10 @@ export function ExportMachinesCSVPick() {
   return window['go']['app']['App']['ExportMachinesCSVPick']();
 }
 
+export function FileRemoteDirExists(arg1, arg2) {
+  return window['go']['app']['App']['FileRemoteDirExists'](arg1, arg2);
+}
+
 export function ForgetNginxCertState(arg1) {
   return window['go']['app']['App']['ForgetNginxCertState'](arg1);
 }
@@ -266,6 +310,14 @@ export function GetCurrentConfigPath() {
   return window['go']['app']['App']['GetCurrentConfigPath']();
 }
 
+export function GetFileServerDetail(arg1) {
+  return window['go']['app']['App']['GetFileServerDetail'](arg1);
+}
+
+export function GetFileServers() {
+  return window['go']['app']['App']['GetFileServers']();
+}
+
 export function GetGlobalAccounts() {
   return window['go']['app']['App']['GetGlobalAccounts']();
 }
@@ -296,6 +348,10 @@ export function GetLastTaskProject() {
 
 export function GetLocalHomeDir() {
   return window['go']['app']['App']['GetLocalHomeDir']();
+}
+
+export function GetLocalQuickPaths() {
+  return window['go']['app']['App']['GetLocalQuickPaths']();
 }
 
 export function GetMCPApprovalContext(arg1) {
@@ -570,6 +626,14 @@ export function ListAppIconPresets() {
   return window['go']['app']['App']['ListAppIconPresets']();
 }
 
+export function ListFileRemoteDir(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ListFileRemoteDir'](arg1, arg2, arg3);
+}
+
+export function ListFileSessions() {
+  return window['go']['app']['App']['ListFileSessions']();
+}
+
 export function ListLocalFiles(arg1, arg2) {
   return window['go']['app']['App']['ListLocalFiles'](arg1, arg2);
 }
@@ -646,8 +710,24 @@ export function MinimizeMainWindow() {
   return window['go']['app']['App']['MinimizeMainWindow']();
 }
 
+export function MkdirFileRemotePath(arg1, arg2) {
+  return window['go']['app']['App']['MkdirFileRemotePath'](arg1, arg2);
+}
+
+export function MkdirLocalPath(arg1) {
+  return window['go']['app']['App']['MkdirLocalPath'](arg1);
+}
+
 export function MkdirShellRemotePath(arg1, arg2) {
   return window['go']['app']['App']['MkdirShellRemotePath'](arg1, arg2);
+}
+
+export function MoveFileRemotePath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['MoveFileRemotePath'](arg1, arg2, arg3);
+}
+
+export function MoveLocalPath(arg1, arg2) {
+  return window['go']['app']['App']['MoveLocalPath'](arg1, arg2);
 }
 
 export function MoveShellRemotePath(arg1, arg2, arg3) {
@@ -686,8 +766,28 @@ export function OpenDownloadsDirectory() {
   return window['go']['app']['App']['OpenDownloadsDirectory']();
 }
 
+export function OpenFileRemoteExternal(arg1, arg2) {
+  return window['go']['app']['App']['OpenFileRemoteExternal'](arg1, arg2);
+}
+
+export function OpenFileRemoteSystemDefault(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OpenFileRemoteSystemDefault'](arg1, arg2, arg3);
+}
+
+export function OpenFileRemoteWithApp(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['OpenFileRemoteWithApp'](arg1, arg2, arg3, arg4);
+}
+
 export function OpenGlobalConfigWithEvent() {
   return window['go']['app']['App']['OpenGlobalConfigWithEvent']();
+}
+
+export function OpenLocalPath(arg1) {
+  return window['go']['app']['App']['OpenLocalPath'](arg1);
+}
+
+export function OpenLocalPathWithApp(arg1, arg2) {
+  return window['go']['app']['App']['OpenLocalPathWithApp'](arg1, arg2);
 }
 
 export function OpenMCPPath(arg1) {
@@ -774,6 +874,14 @@ export function QueryMCPAudit(arg1) {
   return window['go']['app']['App']['QueryMCPAudit'](arg1);
 }
 
+export function ReadFileRemoteText(arg1, arg2) {
+  return window['go']['app']['App']['ReadFileRemoteText'](arg1, arg2);
+}
+
+export function ReadLocalTextFile(arg1) {
+  return window['go']['app']['App']['ReadLocalTextFile'](arg1);
+}
+
 export function ReadShellRemoteFile(arg1, arg2) {
   return window['go']['app']['App']['ReadShellRemoteFile'](arg1, arg2);
 }
@@ -830,6 +938,14 @@ export function RemoveShellTunnel(arg1, arg2) {
   return window['go']['app']['App']['RemoveShellTunnel'](arg1, arg2);
 }
 
+export function RenameFileRemotePath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['RenameFileRemotePath'](arg1, arg2, arg3);
+}
+
+export function RenameLocalPath(arg1, arg2) {
+  return window['go']['app']['App']['RenameLocalPath'](arg1, arg2);
+}
+
 export function RenameMachineGroup(arg1, arg2) {
   return window['go']['app']['App']['RenameMachineGroup'](arg1, arg2);
 }
@@ -874,6 +990,10 @@ export function ResumeShellTransfer(arg1) {
   return window['go']['app']['App']['ResumeShellTransfer'](arg1);
 }
 
+export function RevealLocalPath(arg1) {
+  return window['go']['app']['App']['RevealLocalPath'](arg1);
+}
+
 export function RevealMCPSensitive(arg1) {
   return window['go']['app']['App']['RevealMCPSensitive'](arg1);
 }
@@ -890,6 +1010,14 @@ export function SaveConfig(arg1) {
   return window['go']['app']['App']['SaveConfig'](arg1);
 }
 
+export function SaveFileRemoteText(arg1, arg2, arg3) {
+  return window['go']['app']['App']['SaveFileRemoteText'](arg1, arg2, arg3);
+}
+
+export function SaveFileServer(arg1) {
+  return window['go']['app']['App']['SaveFileServer'](arg1);
+}
+
 export function SaveGlobalAccounts(arg1) {
   return window['go']['app']['App']['SaveGlobalAccounts'](arg1);
 }
@@ -904,6 +1032,10 @@ export function SaveGlobalConfig(arg1) {
 
 export function SaveKeyMapSettings(arg1) {
   return window['go']['app']['App']['SaveKeyMapSettings'](arg1);
+}
+
+export function SaveLocalTextFile(arg1, arg2) {
+  return window['go']['app']['App']['SaveLocalTextFile'](arg1, arg2);
 }
 
 export function SaveMCPCustomDangerPatterns(arg1) {
@@ -1046,6 +1178,18 @@ export function StartContainerLogs(arg1, arg2, arg3) {
   return window['go']['app']['App']['StartContainerLogs'](arg1, arg2, arg3);
 }
 
+export function StartFileDownload(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['StartFileDownload'](arg1, arg2, arg3, arg4);
+}
+
+export function StartFileFolderSync(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['StartFileFolderSync'](arg1, arg2, arg3, arg4);
+}
+
+export function StartFileUpload(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['StartFileUpload'](arg1, arg2, arg3, arg4);
+}
+
 export function StartPortForward(arg1) {
   return window['go']['app']['App']['StartPortForward'](arg1);
 }
@@ -1064,6 +1208,10 @@ export function StartShellFolderSync(arg1, arg2, arg3, arg4) {
 
 export function StartShellUpload(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['StartShellUpload'](arg1, arg2, arg3, arg4);
+}
+
+export function StatFileRemotePath(arg1, arg2) {
+  return window['go']['app']['App']['StatFileRemotePath'](arg1, arg2);
 }
 
 export function StopAllCommands() {

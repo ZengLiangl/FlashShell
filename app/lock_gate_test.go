@@ -37,6 +37,11 @@ func TestListVaultGuardedMethodsNonEmpty(t *testing.T) {
 		"InstallNginxCertbot",
 		"RecheckNginxCertCapability",
 		"ForgetNginxCertState",
+		"ConnectFileSession",
+		"SaveFileServer",
+		"ListFileRemoteDir",
+		"StartFileUpload",
+		"StartFileDownload",
 	}
 	for _, n := range required {
 		if !seen[n] {

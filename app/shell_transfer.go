@@ -398,6 +398,10 @@ func (a *App) startTransferWorker(cp *define.SftpTransferRecord) {
 			a.finishTransfer(cp.ID, a.runCrossHostCopyTransfer(cp))
 			return
 		}
+		if machine.IsFileSessionID(cp.MachineName) {
+			a.finishTransfer(cp.ID, a.runFileSessionTransfer(cp))
+			return
+		}
 		aux, err := a.getShellAux(cp.MachineName)
 		if err != nil {
 			a.finishTransfer(cp.ID, err)

@@ -9,6 +9,7 @@ var ErrTransferPaused = errors.New("传输已暂停")
 type SftpTransferRecord struct {
 	ID                string  `json:"id"`
 	MachineName       string  `json:"machineName"`                 // 目标会话（copy 时）或本会话
+	SessionLabel      string  `json:"sessionLabel,omitempty"`      // 文件会话（fs:）展示名
 	SourceMachineName string  `json:"sourceMachineName,omitempty"` // 跨会话复制的源会话
 	Direction         string  `json:"direction"`                   // download | upload | copy
 	Name              string  `json:"name"`

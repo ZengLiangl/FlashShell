@@ -8,6 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"FlashDock/machine"
+
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -126,15 +128,26 @@ func (a *App) runExternalEditWatch(ctx context.Context, w *externalEditWatch) {
 		w.uploading = true
 		go func() {
 			defer func() { w.uploading = false }()
-			aux, err := a.getShellAux(w.machineName)
-			if err != nil {
-				a.emitExternalEdit(w.machineName, w.remotePath, "error", err.Error())
-				return
-			}
 			remotePath := w.remotePath
-			// 外置编辑回传必须整文件覆盖：UploadFile 会把「远端尺寸≥本地」当成续传完成而跳过
-			if err := aux.UploadFileOverwrite(context.Background(), w.localPath, remotePath, nil); err != nil {
-				a.emitExternalEdit(w.machineName, w.remotePath, "error", err.Error())
+			var upErr error
+			if machine.IsFileSessionID(w.machineName) {
+				client, err := a.fileClient(w.machineName)
+				if err != nil {
+					a.emitExternalEdit(w.machineName, w.remotePath, "error", err.Error())
+					return
+				}
+				upErr = client.UploadFile(context.Background(), w.localPath, remotePath, true, nil)
+			} else {
+				aux, err := a.getShellAux(w.machineName)
+				if err != nil {
+					a.emitExternalEdit(w.machineName, w.remotePath, "error", err.Error())
+					return
+				}
+				// 外置编辑回传必须整文件覆盖：UploadFile 会把「远端尺寸≥本地」当成续传完成而跳过
+				upErr = aux.UploadFileOverwrite(context.Background(), w.localPath, remotePath, nil)
+			}
+			if upErr != nil {
+				a.emitExternalEdit(w.machineName, w.remotePath, "error", upErr.Error())
 				return
 			}
 			if st, err := os.Stat(w.localPath); err == nil {

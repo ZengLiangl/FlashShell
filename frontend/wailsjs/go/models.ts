@@ -448,6 +448,7 @@ export namespace data {
 	    machineGroups?: string[];
 	    machineGroupDefaults?: MachineGroupDefaults[];
 	    globalAccounts?: GlobalAccount[];
+	    fileServers?: define.FileServer[];
 	    themeSettings: ThemeSettings;
 	    proxySettings: ProxySettings;
 	    shellMonitorIntervalMs: number;
@@ -496,6 +497,7 @@ export namespace data {
 	        this.machineGroups = source["machineGroups"];
 	        this.machineGroupDefaults = this.convertValues(source["machineGroupDefaults"], MachineGroupDefaults);
 	        this.globalAccounts = this.convertValues(source["globalAccounts"], GlobalAccount);
+	        this.fileServers = this.convertValues(source["fileServers"], define.FileServer);
 	        this.themeSettings = this.convertValues(source["themeSettings"], ThemeSettings);
 	        this.proxySettings = this.convertValues(source["proxySettings"], ProxySettings);
 	        this.shellMonitorIntervalMs = source["shellMonitorIntervalMs"];
@@ -992,6 +994,272 @@ export namespace define {
 	        this.output = source["output"];
 	    }
 	}
+	export class FileConnectSpec {
+	    serverId: string;
+	    machineName: string;
+	    protocol: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    password: string;
+	    keyFile: string;
+	    keyPassphrase: string;
+	    remotePath: string;
+	    encoding: string;
+	    ftpTlsMode: string;
+	    ftpSkipTlsVerify: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FileConnectSpec(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.serverId = source["serverId"];
+	        this.machineName = source["machineName"];
+	        this.protocol = source["protocol"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.password = source["password"];
+	        this.keyFile = source["keyFile"];
+	        this.keyPassphrase = source["keyPassphrase"];
+	        this.remotePath = source["remotePath"];
+	        this.encoding = source["encoding"];
+	        this.ftpTlsMode = source["ftpTlsMode"];
+	        this.ftpSkipTlsVerify = source["ftpSkipTlsVerify"];
+	    }
+	}
+	export class MachineProxyOverride {
+	    mode: string;
+	    type: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    password: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new MachineProxyOverride(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.mode = source["mode"];
+	        this.type = source["type"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.password = source["password"];
+	    }
+	}
+	export class FileServer {
+	    id: string;
+	    name: string;
+	    protocol: string;
+	    remotePath?: string;
+	    localPath?: string;
+	    keyFile?: string;
+	    encoding?: string;
+	    ftpTlsMode?: string;
+	    ftpSkipTlsVerify?: boolean;
+	    ftpDisableEpsv?: boolean;
+	    proxyOverride?: MachineProxyOverride;
+	    notes?: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    hasPassword: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FileServer(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.protocol = source["protocol"];
+	        this.remotePath = source["remotePath"];
+	        this.localPath = source["localPath"];
+	        this.keyFile = source["keyFile"];
+	        this.encoding = source["encoding"];
+	        this.ftpTlsMode = source["ftpTlsMode"];
+	        this.ftpSkipTlsVerify = source["ftpSkipTlsVerify"];
+	        this.ftpDisableEpsv = source["ftpDisableEpsv"];
+	        this.proxyOverride = this.convertValues(source["proxyOverride"], MachineProxyOverride);
+	        this.notes = source["notes"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.hasPassword = source["hasPassword"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class FileServerForm {
+	    id: string;
+	    name: string;
+	    protocol: string;
+	    remotePath?: string;
+	    localPath?: string;
+	    keyFile?: string;
+	    encoding?: string;
+	    ftpTlsMode?: string;
+	    ftpSkipTlsVerify?: boolean;
+	    ftpDisableEpsv?: boolean;
+	    proxyOverride?: MachineProxyOverride;
+	    notes?: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    hasPassword: boolean;
+	    password: string;
+	    keyPassphrase: string;
+	    clearPassword: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FileServerForm(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.protocol = source["protocol"];
+	        this.remotePath = source["remotePath"];
+	        this.localPath = source["localPath"];
+	        this.keyFile = source["keyFile"];
+	        this.encoding = source["encoding"];
+	        this.ftpTlsMode = source["ftpTlsMode"];
+	        this.ftpSkipTlsVerify = source["ftpSkipTlsVerify"];
+	        this.ftpDisableEpsv = source["ftpDisableEpsv"];
+	        this.proxyOverride = this.convertValues(source["proxyOverride"], MachineProxyOverride);
+	        this.notes = source["notes"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.hasPassword = source["hasPassword"];
+	        this.password = source["password"];
+	        this.keyPassphrase = source["keyPassphrase"];
+	        this.clearPassword = source["clearPassword"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class FileSessionStatus {
+	    sessionId: string;
+	    protocol: string;
+	    label: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    homeDir: string;
+	    initialDir: string;
+	    localPath?: string;
+	    serverId?: string;
+	    machineName?: string;
+	    canChmod: boolean;
+	    connected: boolean;
+	    connectedAt: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new FileSessionStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.sessionId = source["sessionId"];
+	        this.protocol = source["protocol"];
+	        this.label = source["label"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.homeDir = source["homeDir"];
+	        this.initialDir = source["initialDir"];
+	        this.localPath = source["localPath"];
+	        this.serverId = source["serverId"];
+	        this.machineName = source["machineName"];
+	        this.canChmod = source["canChmod"];
+	        this.connected = source["connected"];
+	        this.connectedAt = source["connectedAt"];
+	    }
+	}
+	export class FileTransferConflict {
+	    fileName: string;
+	    targetPath: string;
+	    localSize: number;
+	    localMtime: number;
+	    localIsDir: boolean;
+	    remoteSize: number;
+	    remoteMtime: number;
+	    isDir: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FileTransferConflict(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.fileName = source["fileName"];
+	        this.targetPath = source["targetPath"];
+	        this.localSize = source["localSize"];
+	        this.localMtime = source["localMtime"];
+	        this.localIsDir = source["localIsDir"];
+	        this.remoteSize = source["remoteSize"];
+	        this.remoteMtime = source["remoteMtime"];
+	        this.isDir = source["isDir"];
+	    }
+	}
+	export class LocalQuickPath {
+	    key: string;
+	    label: string;
+	    path: string;
+	    kind: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new LocalQuickPath(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.label = source["label"];
+	        this.path = source["path"];
+	        this.kind = source["kind"];
+	    }
+	}
 	export class SSHTunnel {
 	    enabled: boolean;
 	    name?: string;
@@ -1016,28 +1284,6 @@ export namespace define {
 	        this.remoteHost = source["remoteHost"];
 	        this.remotePort = source["remotePort"];
 	        this.temporary = source["temporary"];
-	    }
-	}
-	export class MachineProxyOverride {
-	    mode: string;
-	    type: string;
-	    host: string;
-	    port: number;
-	    user: string;
-	    password: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new MachineProxyOverride(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.mode = source["mode"];
-	        this.type = source["type"];
-	        this.host = source["host"];
-	        this.port = source["port"];
-	        this.user = source["user"];
-	        this.password = source["password"];
 	    }
 	}
 	export class Machine {
@@ -1768,6 +2014,7 @@ export namespace define {
 	export class SftpTransferRecord {
 	    id: string;
 	    machineName: string;
+	    sessionLabel?: string;
 	    sourceMachineName?: string;
 	    direction: string;
 	    name: string;
@@ -1797,6 +2044,7 @@ export namespace define {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.id = source["id"];
 	        this.machineName = source["machineName"];
+	        this.sessionLabel = source["sessionLabel"];
 	        this.sourceMachineName = source["sourceMachineName"];
 	        this.direction = source["direction"];
 	        this.name = source["name"];

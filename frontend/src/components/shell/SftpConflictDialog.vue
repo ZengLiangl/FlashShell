@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     :model-value="visible"
-    title="上传冲突"
+    :title="direction === 'download' ? '下载冲突' : '上传冲突'"
     width="480px"
     align-center
     :close-on-click-modal="false"
@@ -9,13 +9,14 @@
   >
     <div v-if="item" class="conflict-body">
       <p class="conflict-name">
-        <strong>{{ item.fileName }}</strong> 已存在于远端
+        <strong>{{ item.fileName }}</strong> 已存在于{{ direction === 'download' ? '本地' : '远端' }}
       </p>
       <div class="conflict-grid">
         <div class="conflict-card">
           <div class="card-title">本地</div>
           <div class="card-row"><span>类型</span><b>{{ item.localIsDir ? '目录' : '文件' }}</b></div>
           <div class="card-row"><span>大小</span><b>{{ sizeLabel(item.localSize, item.localIsDir) }}</b></div>
+          <div v-if="item.localMtime" class="card-row"><span>修改</span><b>{{ mtimeLabel(item.localMtime) }}</b></div>
         </div>
         <div class="conflict-card">
           <div class="card-title">远端</div>
@@ -34,7 +35,7 @@
         <el-button @click="resolve('duplicate', applyToAll)">保留两者</el-button>
         <el-button v-if="canMerge" type="primary" plain @click="resolve('merge', applyToAll)">合并</el-button>
         <el-button v-if="canReplace" type="primary" @click="resolve('replace', applyToAll)">覆盖</el-button>
-        <el-button v-if="canMerge" type="danger" plain @click="resolve('mirror', applyToAll)">镜像覆盖</el-button>
+        <el-button v-if="canMerge && allowMirror" type="danger" plain @click="resolve('mirror', applyToAll)">镜像覆盖</el-button>
         <el-button
           v-if="canReplace && applyToAllCount > 1"
           type="danger"
@@ -43,7 +44,7 @@
           全部覆盖
         </el-button>
         <el-button
-          v-if="canMerge && applyToAllCount > 1"
+          v-if="canMerge && allowMirror && applyToAllCount > 1"
           type="danger"
           @click="resolve('mirror', true)"
         >
@@ -64,6 +65,9 @@ export default {
     item: { type: Object, default: null },
     applyToAllCount: { type: Number, default: 1 },
     formatSize: { type: Function, required: true },
+    /** upload | download：决定标题与「已存在于」文案 */
+    direction: { type: String, default: 'upload' },
+    allowMirror: { type: Boolean, default: true },
   },
   emits: ['resolve'],
   setup(props, { emit }) {

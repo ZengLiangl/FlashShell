@@ -37,6 +37,18 @@
         <path d="M4 17l6-6-6-6M12 19h8" />
       </svg>
     </button>
+    <button
+      type="button"
+      class="nav-item"
+      :class="{ active: activeView === 'files' }"
+      title="文件传输（SFTP / FTP）"
+      aria-label="文件传输"
+      @click="$emit('change-view', 'files')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 13h6M13 11l2 2-2 2" />
+      </svg>
+    </button>
 
     <button
       v-if="showAudit"
@@ -90,7 +102,7 @@ export default {
     activeView: {
       type: String,
       default: 'home',
-      validator: (v) => ['home', 'task', 'shell', 'audit'].includes(v),
+      validator: (v) => ['home', 'task', 'shell', 'files', 'audit'].includes(v),
     },
     openSessionCount: { type: Number, default: 0 },
     connectedCount: { type: Number, default: 0 },

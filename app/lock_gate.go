@@ -35,6 +35,29 @@ var vaultGuardedMethods = []string{
 	"StartShellUpload",
 	"StartShellFolderSync",
 	"StartShellCopyToOther",
+	// 独立文件管理（SFTP / FTP）
+	"SaveFileServer",
+	"DeleteFileServer",
+	"ConnectFileSession",
+	"ListFileRemoteDir",
+	"StatFileRemotePath",
+	"FileRemoteDirExists",
+	"MkdirFileRemotePath",
+	"RenameFileRemotePath",
+	"ChmodFileRemotePath",
+	"DeleteFileRemotePath",
+	"CopyFileRemotePath",
+	"MoveFileRemotePath",
+	"ReadFileRemoteText",
+	"SaveFileRemoteText",
+	"OpenFileRemoteExternal",
+	"OpenFileRemoteWithApp",
+	"OpenFileRemoteSystemDefault",
+	"CheckFileUploadConflict",
+	"CheckFileDownloadConflict",
+	"StartFileUpload",
+	"StartFileDownload",
+	"StartFileFolderSync",
 	"AddShellTemporaryTunnel",
 	"StartPortForward",
 	"SavePortForwards",
@@ -136,7 +159,7 @@ func (a *App) requireUnlocked() error {
 	return nil
 }
 
-// onVaultLocked 锁定副作用：清内存凭据缓存、断开远程 Shell / 辅助通道（本地终端保留）
+// onVaultLocked 锁定副作用：清内存凭据缓存、断开远程 Shell / 辅助通道 / 文件会话（本地终端保留）
 func (a *App) onVaultLocked() {
 	a.clearCredentialCaches()
 	a.disconnectRemoteSessionsOnLock()
@@ -167,5 +190,13 @@ func (a *App) disconnectRemoteSessionsOnLock() {
 			continue
 		}
 		_ = a.DisconnectShell(id)
+	}
+	if a.fileSessions != nil {
+		for _, st := range a.fileSessions.List() {
+			if a.externalEdits != nil {
+				a.externalEdits.stopForMachine(st.SessionID)
+			}
+		}
+		a.fileSessions.DisconnectAll()
 	}
 }

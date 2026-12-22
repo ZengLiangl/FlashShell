@@ -5,6 +5,7 @@ import (
 
 	"FlashDock/crypto"
 	"FlashDock/data"
+	"FlashDock/define"
 
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -234,6 +235,20 @@ func (a *App) migrateLegacyCredentials() error {
 			}
 		}
 	}
+	for i := range gc.FileServers {
+		fs := &gc.FileServers[i]
+		for _, enc := range fileServerCiphertexts(fs) {
+			out, ok, err := crypto.MigrateLegacyCiphertext(*enc)
+			if err != nil {
+				return err
+			}
+			if ok {
+				*enc = out
+				changed = true
+			}
+		}
+		fs.ClearSensitiveData()
+	}
 	if gc.ProxySettings.EncryptedPassword != "" {
 		out, ok, err := crypto.MigrateLegacyCiphertext(gc.ProxySettings.EncryptedPassword)
 		if err != nil {
@@ -294,6 +309,15 @@ func (a *App) reencryptAllCredentials(oldDecrypt, newEncrypt func(string) (strin
 			return err
 		}
 	}
+	for i := range gc.FileServers {
+		fs := &gc.FileServers[i]
+		for _, enc := range fileServerCiphertexts(fs) {
+			if err := re(enc); err != nil {
+				return err
+			}
+		}
+		fs.ClearSensitiveData()
+	}
 	if err := re(&gc.ProxySettings.EncryptedPassword); err != nil {
 		return err
 	}
@@ -318,9 +342,30 @@ func (a *App) wipeAllCredentialSecrets() error {
 		gc.GlobalAccounts[i].EncryptedPassword = ""
 		gc.GlobalAccounts[i].EncryptedKeyPassphrase = ""
 	}
+	for i := range gc.FileServers {
+		for _, enc := range fileServerCiphertexts(&gc.FileServers[i]) {
+			*enc = ""
+		}
+		gc.FileServers[i].ClearSensitiveData()
+	}
 	gc.ProxySettings.EncryptedPassword = ""
 	if err := a.configManager.SaveGlobalConfig(gc); err != nil {
 		return err
 	}
 	return a.wipeNginxCertACMESecrets()
+}
+
+// fileServerCiphertexts 文件服务器上需随保险库迁移 / 重加密 / 擦除的密文字段
+func fileServerCiphertexts(fs *define.FileServer) []*string {
+	if fs == nil {
+		return nil
+	}
+	out := make([]*string, 0, 2)
+	if fs.EncryptedData != "" {
+		out = append(out, &fs.EncryptedData)
+	}
+	if fs.ProxyOverride != nil && fs.ProxyOverride.EncryptedPassword != "" {
+		out = append(out, &fs.ProxyOverride.EncryptedPassword)
+	}
+	return out
 }
