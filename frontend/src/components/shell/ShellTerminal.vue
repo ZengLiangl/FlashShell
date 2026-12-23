@@ -1679,7 +1679,7 @@ export default {
 
     const setupObservers = () => {
       if (resizeObserver) return
-      const target = containerRef.value || terminalRef.value
+      const target = terminalRef.value || containerRef.value
       if (target && window.ResizeObserver) {
         resizeObserver = new ResizeObserver(() => {
           if (props.suppressResizeObserverFit) return
@@ -1959,7 +1959,7 @@ export default {
   flex: 1;
   min-height: 0;
   width: 100%;
-  padding: 4px 8px;
+  padding: 4px 8px 0;
   box-sizing: border-box;
   overflow: hidden;
   /* 终端区禁止被窗口拖拽区域吞掉鼠标 */
@@ -1968,7 +1968,8 @@ export default {
 
 .terminal-bottom-gap {
   flex-shrink: 0;
-  height: 16px;
+  /* 有底部浮动工具栏时由外层按工具栏实际占用高度传入，无工具栏时不额外占位 */
+  height: var(--terminal-dock-reserve, 0px);
   background: inherit;
 }
 

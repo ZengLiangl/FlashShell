@@ -131,7 +131,8 @@
       <slot name="empty" />
     </div>
     <template v-else>
-      <div class="terminal-body" :class="{ 'has-aux-bars': broadcastEnabled || composeEnabled }">
+      <div ref="terminalBodyRef" class="terminal-body" :class="{ 'has-aux-bars': broadcastEnabled || composeEnabled }"
+        :style="dockReserve ? { '--terminal-dock-reserve': `${dockReserve}px` } : null">
         <!-- 浮层：不占文档流，避免挤压终端高度触发 fit 抖动 -->
         <Transition name="fd-aux-bar">
           <div v-if="broadcastEnabled || composeEnabled" class="shell-aux-bars">
@@ -179,6 +180,7 @@
           'is-split-hidden': splitViewVisible && !splitSessionIds.includes(session.machineName),
           'is-focused': activeTab === session.machineName,
           'is-zoomed': zoomedSessionId === session.machineName,
+          'is-dock-row': dockRowSessionIds.includes(session.machineName),
         }">
           <div v-if="splitViewVisible && splitSessionIds.includes(session.machineName)" class="split-pane-header"
             draggable="true" @dragstart="onPaneDragStart($event, session.machineName)" @dragend="onPaneDragEnd"
@@ -576,8 +578,68 @@ export default {
       if (e.target?.closest?.('.pane-ctx-menu')) return
       hideAllCtxMenus()
     }
-    onMounted(() => document.addEventListener('mousedown', onDocPointerDown, true))
+    /** 底部浮动工具栏覆盖终端区域的实际高度：按按钮撑开的 dock 实测位置自适应预留，不写死高度 */
+    const terminalBodyRef = ref(null)
+    const dockReserve = ref(0)
+    let dockResizeObserver = null
+    let dockMutationObserver = null
+    let observedDock = null
+    const cleanupDockObservers = () => {
+      dockResizeObserver?.disconnect()
+      dockResizeObserver = null
+      dockMutationObserver?.disconnect()
+      dockMutationObserver = null
+      observedDock = null
+    }
+    const measureDockReserve = () => {
+      const body = terminalBodyRef.value
+      const dock = body?.querySelector('.shell-floating-dock') || null
+      if (dock !== observedDock) {
+        if (observedDock) dockResizeObserver?.unobserve(observedDock)
+        if (dock) dockResizeObserver?.observe(dock)
+        observedDock = dock
+      }
+      if (!body || !dock) {
+        if (dockReserve.value !== 0) {
+          dockReserve.value = 0
+          nextTick(() => fitActive())
+        }
+        return
+      }
+      const bodyRect = body.getBoundingClientRect()
+      const dockRect = dock.getBoundingClientRect()
+      // 隐藏态（如切到 Docker 视图）不覆盖上次有效测量值，避免切回时闪动
+      if (bodyRect.height <= 0 || dockRect.height <= 0) return
+      const overlap = bodyRect.bottom - dockRect.top
+      const nextReserve = overlap > 0 ? Math.ceil(overlap) : 0
+      if (nextReserve !== dockReserve.value) {
+        dockReserve.value = nextReserve
+        nextTick(() => fitActive())
+      }
+    }
+    watch(terminalBodyRef, (body) => {
+      cleanupDockObservers()
+      if (!body) {
+        dockReserve.value = 0
+        return
+      }
+      if (window.ResizeObserver) {
+        dockResizeObserver = new ResizeObserver(measureDockReserve)
+        dockResizeObserver.observe(body)
+      }
+      if (window.MutationObserver) {
+        dockMutationObserver = new MutationObserver(measureDockReserve)
+        dockMutationObserver.observe(body, { childList: true })
+      }
+      nextTick(measureDockReserve)
+    }, { flush: 'post' })
+
+    onMounted(() => {
+      document.addEventListener('mousedown', onDocPointerDown, true)
+      nextTick(measureDockReserve)
+    })
     onUnmounted(() => {
+      cleanupDockObservers()
       document.removeEventListener('mousedown', onDocPointerDown, true)
       document.body.classList.remove('tab-drag-active', 'tab-reorder-active')
     })
@@ -773,6 +835,16 @@ export default {
         emit('update:broadcast-targets', ids)
       }
     }
+
+    /** 分屏网格最底行的窗格：需要给底部浮动工具栏预留空间 */
+    const dockRowSessionIds = computed(() => {
+      if (!splitViewVisible.value) return []
+      if (zoomedSessionId.value) return [zoomedSessionId.value]
+      const visible = orderedSessions.value
+        .map((s) => s.machineName)
+        .filter((id) => props.splitSessionIds.includes(id))
+      return visible.length <= 2 ? visible : visible.slice(2)
+    })
 
     const splitGridStyle = computed(() => {
       if (!splitViewVisible.value) return {}
@@ -1116,6 +1188,9 @@ export default {
       isLocalSession,
       isTerminalActive,
       splitGridStyle,
+      dockRowSessionIds,
+      terminalBodyRef,
+      dockReserve,
       selectTab,
       onTabClick,
       onFocusSession,
@@ -1658,6 +1733,11 @@ html.dark .session-tab.active.is-connected {
   flex-direction: column;
   position: relative;
   overflow: hidden;
+}
+
+/* 分屏时仅最底行窗格贴着工具栏，上方窗格不额外占位 */
+.terminal-stack.is-split .terminal-pane:not(.is-dock-row) {
+  --terminal-dock-reserve: 0px;
 }
 
 /* 广播 / 撰写：浮在终端上方，不改变 xterm 容器尺寸，走 GPU 合成平滑进出 */

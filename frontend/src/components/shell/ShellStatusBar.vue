@@ -99,7 +99,7 @@ export default {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 12px;
+  bottom: 4px;
   z-index: 30;
   display: flex;
   justify-content: center;
@@ -113,9 +113,9 @@ export default {
   align-items: center;
   gap: 0;
   max-width: 100%;
-  height: 36px;
-  padding: 0 6px;
-  border-radius: 12px;
+  height: auto;
+  padding: 2px 4px;
+  border-radius: 10px;
   background: var(--material-popover-bg, color-mix(in oklch, var(--surface) 88%, transparent));
   backdrop-filter: var(--material-popover-blur, blur(20px) saturate(175%));
   -webkit-backdrop-filter: var(--material-popover-blur, blur(20px) saturate(175%));
@@ -184,12 +184,13 @@ export default {
   flex-shrink: 0;
 }
 
-/* 融入玻璃胶囊：去掉工具栏内层重复边框与背景，完全跟随深浅主题变量 */
+/* 融入玻璃胶囊：去掉工具栏内层重复边框与背景，高度随内部按钮自适应 */
 .shell-floating-dock :deep(.shell-action-toolbar) {
+  --tool-size: 26px;
   background: transparent;
   border: none;
   padding: 0;
-  height: 28px;
+  height: auto;
 }
 
 .shell-floating-dock :deep(.tool-btn) {

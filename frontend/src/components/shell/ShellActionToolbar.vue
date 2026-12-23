@@ -258,7 +258,8 @@ export default {
   align-items: center;
   gap: 0;
   flex-shrink: 0;
-  height: var(--tool-size);
+  min-height: var(--tool-size);
+  height: auto;
   padding: 0 4px;
   border-radius: 8px;
   background: var(--surface, var(--app-panel-bg));

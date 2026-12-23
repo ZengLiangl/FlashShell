@@ -41,6 +41,7 @@ func nativeMainHWND() uintptr {
 }
 
 func nativeGetWindowBounds() (x, y, w, h int, ok bool) {
+	nativeSavedBoundsDPI = 0
 	hwnd := nativeMainHWND()
 	if hwnd == 0 {
 		return 0, 0, 0, 0, false
@@ -60,8 +61,12 @@ func nativeGetWindowBounds() (x, y, w, h int, ok bool) {
 	if w < 200 || h < 200 {
 		return 0, 0, 0, 0, false
 	}
+	nativeSavedBoundsDPI = nativeWindowDPI(hwnd)
 	return int(rc.Left), int(rc.Top), w, h, true
 }
+
+// nativeSavedBoundsDPI 是最近一次 nativeGetWindowBounds 取到的窗口 DPI；保存的宽高是该 DPI 下的物理像素。
+var nativeSavedBoundsDPI int
 
 func nativeWindowMonitorWorkRect(hwnd uintptr) (windowRect, bool) {
 	hMon, _, _ := procMonitorFromWindow.Call(hwnd, monitorDefaultToNearest)
@@ -111,6 +116,12 @@ func nativeRestoreNormalWindow(saved bool, savedX, savedY, savedW, savedH int) b
 	}
 	if dpi <= 0 {
 		dpi = nativeWindowDPI(hwnd)
+	}
+	// 最大化期间换到了缩放比例不同的显示器：原尺寸是旧 DPI 下的物理像素，需按新 DPI 换算后再居中
+	if saved && hasWork && nativeSavedBoundsDPI > 0 && dpi != nativeSavedBoundsDPI &&
+		!(savedX < work.Right && savedX+savedW > work.Left && savedY < work.Bottom && savedY+savedH > work.Top) {
+		savedW = (savedW*dpi + nativeSavedBoundsDPI/2) / nativeSavedBoundsDPI
+		savedH = (savedH*dpi + nativeSavedBoundsDPI/2) / nativeSavedBoundsDPI
 	}
 
 	x, y, w, h := resolveNativeRestoreBounds(saved, savedX, savedY, savedW, savedH, work, hasWork, dpi)
