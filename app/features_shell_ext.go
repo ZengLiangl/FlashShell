@@ -484,13 +484,21 @@ func (a *App) runFolderSync(id, machineName, localDir, remoteDir, direction stri
 	rec.Total = int64(len(jobs))
 	a.upsertTransfer(rec)
 	ctx := context.Background()
+	onFileSpeed := func(_, _ int64, speedBPS float64) {
+		if speedBPS <= 0 {
+			return
+		}
+		rec.SpeedBPS = speedBPS
+		rec.UpdatedAt = time.Now().Unix()
+		a.upsertTransfer(rec)
+	}
 	var done int64
 	for _, job := range jobs {
 		parentRemote := path.Dir(job.remotePath)
 		parentLocal := filepath.Dir(job.localPath)
 		if job.action == "upload" {
 			_ = aux.MkdirRemotePath(parentRemote)
-			if upErr := aux.UploadFileOverwrite(ctx, job.localPath, job.remotePath, nil); upErr != nil {
+			if upErr := aux.UploadFileOverwrite(ctx, job.localPath, job.remotePath, onFileSpeed); upErr != nil {
 				rec.Status = "error"
 				rec.Error = upErr.Error()
 				rec.FinishedAt = time.Now().Unix()
@@ -502,7 +510,7 @@ func (a *App) runFolderSync(id, machineName, localDir, remoteDir, direction stri
 			}
 		} else {
 			_ = os.MkdirAll(parentLocal, 0o755)
-			if dlErr := aux.DownloadFile(ctx, job.remotePath, job.localPath, nil); dlErr != nil {
+			if dlErr := aux.DownloadFile(ctx, job.remotePath, job.localPath, onFileSpeed); dlErr != nil {
 				rec.Status = "error"
 				rec.Error = dlErr.Error()
 				rec.FinishedAt = time.Now().Unix()

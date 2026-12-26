@@ -61,17 +61,19 @@ func uploadFile(rm *define.RemoteMachine, localPath, remotePath, targetFileName 
 		remotePath = remotePath + fileInfo.Name()
 	}
 
-	transferID := fmt.Sprintf("task-upload-%d", time.Now().UnixNano())
+	startTime := time.Now()
+	startedAt := startTime.Unix()
+	transferID := fmt.Sprintf("task-upload-%d", startTime.UnixNano())
 	reportTransfer(&define.SftpTransferRecord{
 		ID: transferID, Direction: "upload", Name: targetFileName,
 		LocalPath: localPath, RemotePath: remotePath, Status: "running",
-		Total: fileInfo.Size(), StartedAt: time.Now().Unix(),
+		Total: fileInfo.Size(), StartedAt: startedAt,
 	})
 
 	fail := func(err error) error {
 		reportTransfer(&define.SftpTransferRecord{
 			ID: transferID, Direction: "upload", Name: targetFileName, Status: "error",
-			Error: err.Error(), FinishedAt: time.Now().Unix(),
+			Error: err.Error(), StartedAt: startedAt, FinishedAt: time.Now().Unix(),
 		})
 		return err
 	}
@@ -104,22 +106,28 @@ func uploadFile(rm *define.RemoteMachine, localPath, remotePath, targetFileName 
 	}
 
 	totalSize := fileInfo.Size()
-	startTime := time.Now()
 	progressID := fmt.Sprintf("upload_%d_%s", time.Now().UnixNano(), targetFileName)
 	var written atomic.Int64
 	stopProgress := make(chan struct{})
 	go runUploadProgressDisplay(outputChan, progressID, targetFileName, totalSize, startTime, stopProgress, written.Load)
 
-	reader := utils.NewCountingReader(srcFile, totalSize, 0, func(transferred, total int64, _ float64) {
+	reader := utils.NewCountingReader(srcFile, totalSize, 0, func(transferred, total int64, speedBPS float64) {
 		written.Store(transferred)
 		if total <= 0 {
 			return
+		}
+		if speedBPS <= 0 {
+			if elapsed := time.Since(startTime).Seconds(); elapsed > 0 {
+				speedBPS = float64(transferred) / elapsed
+			}
 		}
 		reportTransfer(&define.SftpTransferRecord{
 			ID: transferID, Direction: "upload", Name: targetFileName,
 			LocalPath: localPath, RemotePath: remotePath, Status: "running",
 			Total: total, Transferred: transferred,
 			Percent:   float64(transferred) / float64(total) * 100,
+			SpeedBPS:  speedBPS,
+			StartedAt: startedAt,
 			UpdatedAt: time.Now().Unix(),
 		})
 	})
@@ -134,10 +142,16 @@ func uploadFile(rm *define.RemoteMachine, localPath, remotePath, targetFileName 
 	if err := utils.CommitRemoteUpload(sftpClient, partRemote, remotePath); err != nil {
 		return fail(err)
 	}
+	avgSpeed := reader.SpeedBPS()
+	if elapsed := time.Since(startTime).Seconds(); elapsed > 0 && totalSize > 0 {
+		avgSpeed = float64(totalSize) / elapsed
+	}
 	reportTransfer(&define.SftpTransferRecord{
 		ID: transferID, Direction: "upload", Name: targetFileName,
 		LocalPath: localPath, RemotePath: remotePath, Status: "done",
 		Total: totalSize, Transferred: totalSize, Percent: 100,
+		SpeedBPS:   avgSpeed,
+		StartedAt:  startedAt,
 		FinishedAt: time.Now().Unix(),
 	})
 	return nil

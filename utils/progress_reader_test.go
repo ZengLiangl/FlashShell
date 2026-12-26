@@ -41,3 +41,21 @@ func TestCountingReader_ReportsThrottledProgress(t *testing.T) {
 		t.Fatalf("progress called too often: %d", calls.Load())
 	}
 }
+
+func TestCountingReader_ReportsSpeedForShortTransfer(t *testing.T) {
+	var lastSpeed float64
+	r := NewCountingReader(bytes.NewReader(bytes.Repeat([]byte("a"), 4096)), 4096, 0, func(_, _ int64, speedBPS float64) {
+		lastSpeed = speedBPS
+	})
+	buf := make([]byte, 2048)
+	if _, err := r.Read(buf); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(15 * time.Millisecond)
+	if _, err := r.Read(buf); err != nil && err != io.EOF {
+		t.Fatal(err)
+	}
+	if lastSpeed <= 0 {
+		t.Fatalf("expected positive speedBPS for short transfer, got %v", lastSpeed)
+	}
+}

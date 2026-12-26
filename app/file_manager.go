@@ -756,13 +756,21 @@ func (a *App) runFileFolderSync(id, sessionID, localDir, remoteDir, direction st
 	rec.Total = int64(len(jobs))
 	a.upsertTransfer(rec)
 	ctx := context.Background()
+	onFileSpeed := func(_, _ int64, speedBPS float64) {
+		if speedBPS <= 0 {
+			return
+		}
+		rec.SpeedBPS = speedBPS
+		rec.UpdatedAt = time.Now().Unix()
+		a.upsertTransfer(rec)
+	}
 	for i, job := range jobs {
 		if job.action == "upload" {
 			if err := client.MkdirAll(path.Dir(job.remotePath)); err != nil {
 				fail(err)
 				return
 			}
-			if err := client.UploadFile(ctx, job.localPath, job.remotePath, true, nil); err != nil {
+			if err := client.UploadFile(ctx, job.localPath, job.remotePath, true, onFileSpeed); err != nil {
 				fail(err)
 				return
 			}
@@ -770,7 +778,7 @@ func (a *App) runFileFolderSync(id, sessionID, localDir, remoteDir, direction st
 				_ = client.SetModTime(job.remotePath, info.ModTime())
 			}
 		} else {
-			if err := client.DownloadFile(ctx, job.remotePath, job.localPath, nil); err != nil {
+			if err := client.DownloadFile(ctx, job.remotePath, job.localPath, onFileSpeed); err != nil {
 				fail(err)
 				return
 			}

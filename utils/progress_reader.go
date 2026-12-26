@@ -67,6 +67,9 @@ func (c *CountingReader) Read(p []byte) (int, error) {
 		}
 		done := err == io.EOF || (c.total > 0 && c.transferred >= c.total)
 		if c.onProgress != nil && (now.Sub(c.lastReport) >= 400*time.Millisecond || done) {
+			if c.speedBPS <= 0 && elapsed > 0 {
+				c.speedBPS = float64(c.windowBytes) / elapsed
+			}
 			c.lastReport = now
 			c.onProgress(c.transferred, c.total, c.speedBPS)
 		}

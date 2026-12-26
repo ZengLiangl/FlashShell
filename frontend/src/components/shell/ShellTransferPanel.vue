@@ -61,7 +61,7 @@
                   <span v-else-if="item.status === 'running' || item.status === 'pending'">
                     {{ formatSize(item.transferred) }}
                     <template v-if="item.total > 0"> / {{ formatSize(item.total) }}</template>
-                    <template v-if="item.speedBps > 0"> · {{ formatSpeed(item.speedBps) }}</template>
+                    <template v-if="item.speedBps > 0"> · <span class="transfer-speed">{{ formatSpeed(item.speedBps) }}</span></template>
                   </span>
                   <span v-else-if="item.status === 'done'">
                     {{ formatSize(item.total || item.transferred) }} · 完成
@@ -334,7 +334,7 @@ export default {
 
     const formatSize = (n) => {
       if (n == null || n <= 0) return '0 B'
-      const units = ['B', 'KB', 'MB', 'GB', 'TB']
+      const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
       let v = n
       let i = 0
       while (v >= 1024 && i < units.length - 1) {
@@ -346,7 +346,7 @@ export default {
 
     const formatSpeed = (bps) => {
       if (!bps || bps <= 0) return ''
-      const units = ['B/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s']
+      const units = ['B/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s', 'PB/s']
       let v = bps
       let i = 0
       while (v >= 1024 && i < units.length - 1) {
@@ -414,7 +414,7 @@ export default {
 
     const formatCompactSpeed = (bps) => {
       if (!bps || bps <= 0) return ''
-      const units = ['B/s', 'K/s', 'M/s', 'G/s']
+      const units = ['B/s', 'K/s', 'M/s', 'G/s', 'T/s', 'P/s']
       let v = bps
       let i = 0
       while (v >= 1024 && i < units.length - 1) {
@@ -741,6 +741,12 @@ export default {
   min-width: 0;
   font-size: var(--type-footnote-size, 11px);
   color: var(--fg-2, var(--app-text-secondary));
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-speed {
+  color: var(--fg, var(--app-text, var(--el-text-color-primary)));
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 

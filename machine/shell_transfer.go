@@ -58,6 +58,9 @@ func (c *countingReader) Read(p []byte) (int, error) {
 			c.windowBytes = 0
 		}
 		if c.onProgress != nil && (now.Sub(c.lastReport) >= 400*time.Millisecond || err == io.EOF || (c.total > 0 && c.transferred >= c.total)) {
+			if c.speedBPS <= 0 && elapsed > 0 {
+				c.speedBPS = float64(c.windowBytes) / elapsed
+			}
 			c.lastReport = now
 			c.onProgress(c.transferred, c.total, c.speedBPS)
 		}
@@ -96,6 +99,9 @@ func (c *countingWriter) Write(p []byte) (int, error) {
 			c.windowBytes = 0
 		}
 		if c.onProgress != nil && (now.Sub(c.lastReport) >= 400*time.Millisecond || (c.total > 0 && c.transferred >= c.total)) {
+			if c.speedBPS <= 0 && elapsed > 0 {
+				c.speedBPS = float64(c.windowBytes) / elapsed
+			}
 			c.lastReport = now
 			c.onProgress(c.transferred, c.total, c.speedBPS)
 		}
